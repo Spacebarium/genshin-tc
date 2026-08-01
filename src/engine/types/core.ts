@@ -47,9 +47,28 @@ export type DamageBonuses = {
   byCategory: Partial<Record<AttackCategory, number>>;
 };
 
+/** Damage types that can receive their own Elevation multiplier (2026-era). */
+export type ElevationDamageType =
+  | "lunar-charged"
+  | "lunar-bloom"
+  | "lunar-crystallize"
+  | "stellar-conduct";
+
+/**
+ * Elevation is a separate multiplicative slot in the damage formula:
+ * (1 + Elevation), distinct from DMG Bonus. Additive only with other
+ * Elevation instances. Currently from certain 5-star constellations only.
+ * byDamageType is reserved until Lunar/Stellar damage is modeled (step 17).
+ */
+export type Elevation = {
+  all: number;
+  byDamageType: Partial<Record<ElevationDamageType, number>>;
+};
+
 export type ResolvedCharacter = {
   stats: CharacterStats;
   damageBonuses: DamageBonuses;
+  elevation: Elevation;
 };
 
 // Stat modifiers
@@ -84,12 +103,32 @@ export type ResistanceReductionModifier = {
   value: ModifierValue;
 };
 
+/** Reduces the target's DEF (the k factor in the DEF multiplier). */
+export type DefenseReductionModifier = {
+  type: "defense-reduction";
+  value: ModifierValue;
+};
+
+/**
+ * "Additive Base DMG Bonus" — flat DMG added to base DMG before all
+ * multipliers (e.g. Aggravate/Spread, Xianyun-type flat adds). Not
+ * amplified by Vaporize/Melt.
+ */
+export type FlatDamageModifier = {
+  type: "flat-damage";
+  element?: DamageElement;
+  value: ModifierValue;
+  category?: AttackCategory;
+};
+
 export type Modifier =
   | BaseStatModifier
   | PercentStatModifier
   | AdditiveStatModifier
   | DamageBonusModifier
-  | ResistanceReductionModifier;
+  | ResistanceReductionModifier
+  | DefenseReductionModifier
+  | FlatDamageModifier;
 
 // Dynamic modifier values
 export type ConstantValue = {
