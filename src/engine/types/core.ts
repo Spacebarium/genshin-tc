@@ -213,64 +213,57 @@ export type ModifierBase = {
 /**
  * e.g. Mavuika C2: 200 Base ATK
  */
-export type BaseStatModifier = {
+export type BaseStatModifier = ModifierBase & {
   type: "base-stat";
   stat: BaseStatKey;
-  value: ModifierValue;
 };
 
 /**
  * e.g. 4p Noblesse Oblige: 20% ATK
  */
-export type PercentStatModifier = {
+export type PercentStatModifier = ModifierBase & {
   type: "percent-stat";
   stat: BaseStatKey;
-  value: ModifierValue;
 };
 
 /**
  * e.g. Bennett Burst adding ATK based on Bennett's Base ATK
  */
-export type AdditiveStatModifier = {
+export type AdditiveStatModifier = ModifierBase & {
   type: "additive-stat";
   stat: CharacterStatKey;
-  value: ModifierValue;
 };
 
 /**
  * e.g. Hu Tao A4: 33% Pyro DMG Bonus at <50% HP
  */
-export type DamageBonusModifier = {
+export type DamageBonusModifier = ModifierBase & {
   type: "damage-bonus";
   element?: DamageElement;
-  value: ModifierValue;
   category?: AttackCategory;
 };
 
 /**
  * e.g. 4 Viridescent Venerer, Zhongli shield
  */
-export type ResistanceReductionModifier = {
+export type ResistanceReductionModifier = ModifierBase & {
   type: "resistance-reduction";
   element?: DamageElement;
-  value: ModifierValue;
 };
 
 /**
  * e.g. Nahida C2: -30% DEF Shred
  */
-export type DefenseReductionModifier = {
+export type DefenseReductionModifier = ModifierBase & {
   type: "defense-reduction";
-  value: ModifierValue;
 };
 
 /**
  * e.g. Shenhe, Xianyun, Yun Jin; Spread and Aggravate reactions; Hunter's Path; Song of Days Past
  */
-export type FlatDamageModifier = {
+export type FlatDamageModifier = ModifierBase & {
   type: "flat-damage";
   element?: DamageElement;
-  value: ModifierValue;
   category?: AttackCategory;
 };
 
