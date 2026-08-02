@@ -48,16 +48,9 @@ export type DamageBonuses = {
   byCategory: Partial<Record<AttackCategory, number>>;
 };
 
-/** Damage types that can receive their own Elevation multiplier (2026-era). */
 export type ElevationDamageType =
   "lunar-charged" | "lunar-bloom" | "lunar-crystallize" | "stellar-conduct";
 
-/**
- * Elevation is a separate multiplicative slot in the damage formula:
- * (1 + Elevation), distinct from DMG Bonus. Additive only with other
- * Elevation instances. Currently from certain 5-star constellations only.
- * byDamageType is reserved until Lunar/Stellar damage is modeled (step 17).
- */
 export type Elevation = {
   all: number;
   byDamageType: Partial<Record<ElevationDamageType, number>>;
@@ -80,7 +73,7 @@ export type BaseStatModifier = {
 };
 
 /**
- * e.g. 4p Noblesse Oblige: 20% ATK 
+ * e.g. 4p Noblesse Oblige: 20% ATK
  */
 export type PercentStatModifier = {
   type: "percent-stat";
@@ -108,11 +101,11 @@ export type DamageBonusModifier = {
 };
 
 /**
- * e.g. 4 Viridescent Venerer
+ * e.g. 4 Viridescent Venerer, Zhongli shield
  */
 export type ResistanceReductionModifier = {
   type: "resistance-reduction";
-  element: DamageElement;
+  element?: DamageElement;
   value: ModifierValue;
 };
 
@@ -125,7 +118,7 @@ export type DefenseReductionModifier = {
 };
 
 /**
- * e.g. Shenhe, Xianyun, Yun Jin, Spread and Aggravate reactions, Hunter's Path, Song of Days Past
+ * e.g. Shenhe, Xianyun, Yun Jin; Spread and Aggravate reactions; Hunter's Path; Song of Days Past
  */
 export type FlatDamageModifier = {
   type: "flat-damage";
@@ -182,9 +175,14 @@ export type ModifierValue =
   | StatScalingValue
   | TalentScalingValue
   | StatTalentScalingValue
-  | InputScalingValue;
+  | InputScalingValue
+  | InputTalentScalingValue
+  | StackedValue;
 
 // Effect inputs
+/**
+ * e.g. Enable Bennett's Burst field
+ */
 export type ToggleInputDefinition = {
   type: "toggle";
   key: string;
@@ -192,6 +190,9 @@ export type ToggleInputDefinition = {
   defaultValue?: boolean;
 };
 
+/**
+ * e.g. Enter Furina's current Fanfare
+ */
 export type NumericInputDefinition = {
   type: "number";
   key: string;
@@ -207,6 +208,9 @@ export type EffectInputDefinition = ToggleInputDefinition | NumericInputDefiniti
 // Conditions
 export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
 
+/**
+ * e.g. Hu Tao A4: ≤50% HP
+ */
 export type StatThresholdCondition = {
   type: "stat-threshold";
   stat: CharacterStatKey;
@@ -214,11 +218,17 @@ export type StatThresholdCondition = {
   value: number;
 };
 
+/**
+ * e.g. "Inside Bennett's Inspiration Field"
+ */
 export type InputToggleCondition = {
   type: "input-toggle";
   key: string;
 };
 
+/**
+ * e.g. Fanfare > 0, stacks ≥ a chosen amount
+ */
 export type InputComparisonCondition = {
   type: "input-comparison";
   key: string;
@@ -231,12 +241,35 @@ export type ModifierCondition =
 
 // Input-derived modifier value
 /**
- * e.g. Furina Fanfare, Raiden Resolve
+ * e.g. Furina C2: each Fanfare point above the normal limit increases Furina's Max HP by 0.35%, up to 140%
  */
 export type InputScalingValue = {
   type: "input-scaling";
   key: string;
   multiplier: number;
+  maxValue?: number;
+};
+
+/**
+ * e.g. Furina Fanfare: Fanfare × talent-level DMG Bonus per point
+ */
+export type InputTalentScalingValue = {
+  type: "input-talent-scaling";
+  key: string;
+  talentId: string;
+  multipliers: readonly number[];
+  maxValue?: number;
+};
+
+/**
+ * e.g. 4pc Long Night's Oath: each stack grants 15% Plunging Attack DMG, max 5 stacks
+ */
+export type StackedValue = {
+  type: "stacked";
+  key: string;
+  maxStacks: number;
+  valuePerStack: ModifierValue;
+  maxValue?: number;
 };
 
 // Modifier base
