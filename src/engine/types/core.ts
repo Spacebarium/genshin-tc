@@ -1,3 +1,14 @@
+/**
+ * Core type model for the genshin-tc damage engine.
+ * Ordered to build up the combat system as you read down:
+ * vocabulary -> abilities -> a character's numbers -> modifiers
+ * (values, conditions, shapes) -> effects -> runtime state.
+ */
+
+// ============================================================================
+// 1. Combat vocabulary — the atoms of any damage event
+// ============================================================================
+
 export type BaseStatKey = "hp" | "atk" | "def";
 export type ScalingStatKey = "hp" | "atk" | "def" | "em";
 export type CharacterStatKey =
@@ -20,6 +31,10 @@ export type TransformativeReaction =
   | "hyperbloom"
   | "burgeon";
 
+// ============================================================================
+// 2. Abilities — how an attack is defined
+// ============================================================================
+
 // Ability scaling terms
 export type MotionValueTerm = {
   stat: ScalingStatKey;
@@ -38,6 +53,10 @@ export type AttackDefinition = {
   category: AttackCategory | null;
   motionValues: readonly MotionValueTable[];
 };
+
+// ============================================================================
+// 3. A character's numbers — raw and resolved stats
+// ============================================================================
 
 // Raw and resolved stats
 export type CharacterStats = Record<CharacterStatKey, number>;
@@ -62,7 +81,135 @@ export type ResolvedCharacter = {
   elevation: Elevation;
 };
 
-// Stat modifiers
+// ============================================================================
+// 4. Modifiers — how those numbers change
+//    4a. Modifier values: what a buff amount can be
+// ============================================================================
+
+/**
+ * e.g. Bennett C6: 15% Pyro DMG Bonus
+ */
+export type ConstantValue = {
+  type: "constant";
+  value: number;
+};
+
+/**
+ * e.g. Kazuha A4: 0.04% Elemental DMG Bonus per EM
+ */
+export type StatScalingValue = {
+  type: "stat-scaling";
+  stat: CharacterStatKey;
+  multiplier: number;
+};
+
+/**
+ * e.g. Xilonen Skill RES shred
+ */
+export type TalentScalingValue = {
+  type: "talent-scaling";
+  talentId: string;
+  values: readonly number[];
+};
+
+/**
+ * e.g. Bennett Burst ATK buff
+ */
+export type StatTalentScalingValue = {
+  type: "stat-talent-scaling";
+  stat: CharacterStatKey;
+  talentId: string;
+  multipliers: readonly number[];
+};
+
+/**
+ * e.g. Furina C2: each Fanfare point above the normal limit increases Furina's Max HP by 0.35%, up to 140%
+ */
+export type InputScalingValue = {
+  type: "input-scaling";
+  key: string;
+  multiplier: number;
+  maxValue?: number;
+};
+
+/**
+ * e.g. Furina Fanfare: Fanfare × talent-level DMG Bonus per point
+ */
+export type InputTalentScalingValue = {
+  type: "input-talent-scaling";
+  key: string;
+  talentId: string;
+  multipliers: readonly number[];
+  maxValue?: number;
+};
+
+/**
+ * e.g. 4pc Long Night's Oath: each stack grants 15% Plunging Attack DMG, max 5 stacks; Clorinde A1; Staff of Scarlet Sands
+ */
+export type StackedValue = {
+  type: "stacked";
+  key: string;
+  maxStacks: number;
+  valuePerStack: ModifierValue;
+  maxValue?: number;
+};
+
+export type ModifierValue =
+  | ConstantValue
+  | StatScalingValue
+  | TalentScalingValue
+  | StatTalentScalingValue
+  | InputScalingValue
+  | InputTalentScalingValue
+  | StackedValue;
+
+// ============================================================================
+//    4b. Modifier conditions — when a buff applies
+// ============================================================================
+
+export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
+
+/**
+ * e.g. Hu Tao A4: ≤50% HP
+ */
+export type StatThresholdCondition = {
+  type: "stat-threshold";
+  stat: CharacterStatKey;
+  operator: ComparisonOperator;
+  value: number;
+};
+
+/**
+ * e.g. "Inside Bennett's Inspiration Field"
+ */
+export type InputToggleCondition = {
+  type: "input-toggle";
+  key: string;
+};
+
+/**
+ * e.g. Fanfare > 0, stacks ≥ a chosen amount
+ */
+export type InputComparisonCondition = {
+  type: "input-comparison";
+  key: string;
+  operator: ComparisonOperator;
+  value: number;
+};
+
+export type ModifierCondition =
+  StatThresholdCondition | InputToggleCondition | InputComparisonCondition;
+
+// ============================================================================
+//    4c. Modifier shapes — the buff types themselves
+// ============================================================================
+
+// Modifier base
+export type ModifierBase = {
+  value: ModifierValue;
+  condition?: ModifierCondition;
+};
+
 /**
  * e.g. Mavuika C2: 200 Base ATK
  */
@@ -136,50 +283,10 @@ export type Modifier =
   | DefenseReductionModifier
   | FlatDamageModifier;
 
-// Dynamic modifier values
-/**
- * e.g. Bennett C6: 15% Pyro DMG Bonus
- */
-export type ConstantValue = {
-  type: "constant";
-  value: number;
-};
+// ============================================================================
+// 5. Effects — bundling buffs with player-controlled inputs
+// ============================================================================
 
-/**
- * e.g. Kazuha A4: 0.04% Elemental DMG Bonus per EM
- */
-export type StatScalingValue = {
-  type: "stat-scaling";
-  stat: CharacterStatKey;
-  multiplier: number;
-};
-
-export type TalentScalingValue = {
-  type: "talent-scaling";
-  talentId: string;
-  values: readonly number[];
-};
-
-/**
- * e.g. Bennett Burst ATK buff
- */
-export type StatTalentScalingValue = {
-  type: "stat-talent-scaling";
-  stat: CharacterStatKey;
-  talentId: string;
-  multipliers: readonly number[];
-};
-
-export type ModifierValue =
-  | ConstantValue
-  | StatScalingValue
-  | TalentScalingValue
-  | StatTalentScalingValue
-  | InputScalingValue
-  | InputTalentScalingValue
-  | StackedValue;
-
-// Effect inputs
 /**
  * e.g. Enable Bennett's Burst field
  */
@@ -205,80 +312,6 @@ export type NumericInputDefinition = {
 
 export type EffectInputDefinition = ToggleInputDefinition | NumericInputDefinition;
 
-// Conditions
-export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
-
-/**
- * e.g. Hu Tao A4: ≤50% HP
- */
-export type StatThresholdCondition = {
-  type: "stat-threshold";
-  stat: CharacterStatKey;
-  operator: ComparisonOperator;
-  value: number;
-};
-
-/**
- * e.g. "Inside Bennett's Inspiration Field"
- */
-export type InputToggleCondition = {
-  type: "input-toggle";
-  key: string;
-};
-
-/**
- * e.g. Fanfare > 0, stacks ≥ a chosen amount
- */
-export type InputComparisonCondition = {
-  type: "input-comparison";
-  key: string;
-  operator: ComparisonOperator;
-  value: number;
-};
-
-export type ModifierCondition =
-  StatThresholdCondition | InputToggleCondition | InputComparisonCondition;
-
-// Input-derived modifier value
-/**
- * e.g. Furina C2: each Fanfare point above the normal limit increases Furina's Max HP by 0.35%, up to 140%
- */
-export type InputScalingValue = {
-  type: "input-scaling";
-  key: string;
-  multiplier: number;
-  maxValue?: number;
-};
-
-/**
- * e.g. Furina Fanfare: Fanfare × talent-level DMG Bonus per point
- */
-export type InputTalentScalingValue = {
-  type: "input-talent-scaling";
-  key: string;
-  talentId: string;
-  multipliers: readonly number[];
-  maxValue?: number;
-};
-
-/**
- * e.g. 4pc Long Night's Oath: each stack grants 15% Plunging Attack DMG, max 5 stacks
- */
-export type StackedValue = {
-  type: "stacked";
-  key: string;
-  maxStacks: number;
-  valuePerStack: ModifierValue;
-  maxValue?: number;
-};
-
-// Modifier base
-export type ModifierBase = {
-  value: ModifierValue;
-  condition?: ModifierCondition;
-};
-
-// Character effect
 export type CharacterEffect = {
   id: string;
   name: string;
@@ -286,7 +319,10 @@ export type CharacterEffect = {
   modifiers: readonly Modifier[];
 };
 
-// Runtime input state
+// ============================================================================
+// 6. Runtime input state — the current values of each effect's inputs
+// ============================================================================
+
 export type EffectInputValue = boolean | number;
 export type EffectInputState = Record<string, EffectInputValue>;
 export type CharacterEffectState = Record<string, EffectInputState>;
