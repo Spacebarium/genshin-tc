@@ -1,6 +1,7 @@
 export type BaseStatKey = "hp" | "atk" | "def";
-export type ScalingStatKey = BaseStatKey | "em";
-export type CharacterStatKey = ScalingStatKey | "critRate" | "critDamage" | "energyRecharge";
+export type ScalingStatKey = "hp" | "atk" | "def" | "em";
+export type CharacterStatKey =
+  "hp" | "atk" | "def" | "em" | "critRate" | "critDamage" | "energyRecharge";
 
 export type DamageElement =
   "pyro" | "hydro" | "anemo" | "electro" | "dendro" | "cryo" | "geo" | "physical";
@@ -49,10 +50,7 @@ export type DamageBonuses = {
 
 /** Damage types that can receive their own Elevation multiplier (2026-era). */
 export type ElevationDamageType =
-  | "lunar-charged"
-  | "lunar-bloom"
-  | "lunar-crystallize"
-  | "stellar-conduct";
+  "lunar-charged" | "lunar-bloom" | "lunar-crystallize" | "stellar-conduct";
 
 /**
  * Elevation is a separate multiplicative slot in the damage formula:
@@ -72,24 +70,36 @@ export type ResolvedCharacter = {
 };
 
 // Stat modifiers
+/**
+ * e.g. Mavuika C2: 200 Base ATK
+ */
 export type BaseStatModifier = {
   type: "base-stat";
   stat: BaseStatKey;
   value: ModifierValue;
 };
 
+/**
+ * e.g. 4p Noblesse Oblige: 20% ATK 
+ */
 export type PercentStatModifier = {
   type: "percent-stat";
   stat: BaseStatKey;
   value: ModifierValue;
 };
 
+/**
+ * e.g. Bennett Burst adding ATK based on Bennett's Base ATK
+ */
 export type AdditiveStatModifier = {
   type: "additive-stat";
   stat: CharacterStatKey;
   value: ModifierValue;
 };
 
+/**
+ * e.g. Hu Tao A4: 33% Pyro DMG Bonus at <50% HP
+ */
 export type DamageBonusModifier = {
   type: "damage-bonus";
   element?: DamageElement;
@@ -97,22 +107,25 @@ export type DamageBonusModifier = {
   category?: AttackCategory;
 };
 
+/**
+ * e.g. 4 Viridescent Venerer
+ */
 export type ResistanceReductionModifier = {
   type: "resistance-reduction";
   element: DamageElement;
   value: ModifierValue;
 };
 
-/** Reduces the target's DEF (the k factor in the DEF multiplier). */
+/**
+ * e.g. Nahida C2: -30% DEF Shred
+ */
 export type DefenseReductionModifier = {
   type: "defense-reduction";
   value: ModifierValue;
 };
 
 /**
- * "Additive Base DMG Bonus" — flat DMG added to base DMG before all
- * multipliers (e.g. Aggravate/Spread, Xianyun-type flat adds). Not
- * amplified by Vaporize/Melt.
+ * e.g. Shenhe, Xianyun, Yun Jin, Spread and Aggravate reactions, Hunter's Path, Song of Days Past
  */
 export type FlatDamageModifier = {
   type: "flat-damage";
@@ -131,11 +144,17 @@ export type Modifier =
   | FlatDamageModifier;
 
 // Dynamic modifier values
+/**
+ * e.g. Bennett C6: 15% Pyro DMG Bonus
+ */
 export type ConstantValue = {
   type: "constant";
   value: number;
 };
 
+/**
+ * e.g. Kazuha A4: 0.04% Elemental DMG Bonus per EM
+ */
 export type StatScalingValue = {
   type: "stat-scaling";
   stat: CharacterStatKey;
@@ -148,6 +167,9 @@ export type TalentScalingValue = {
   values: readonly number[];
 };
 
+/**
+ * e.g. Bennett Burst ATK buff
+ */
 export type StatTalentScalingValue = {
   type: "stat-talent-scaling";
   stat: CharacterStatKey;
@@ -208,6 +230,9 @@ export type ModifierCondition =
   StatThresholdCondition | InputToggleCondition | InputComparisonCondition;
 
 // Input-derived modifier value
+/**
+ * e.g. Furina Fanfare, Raiden Resolve
+ */
 export type InputScalingValue = {
   type: "input-scaling";
   key: string;
