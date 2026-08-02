@@ -6,11 +6,11 @@
  */
 
 // ============================================================================
-// 1. Combat vocabulary — the atoms of any damage event
+// 1. Combat vocabulary - the atoms of any damage event
 // ============================================================================
 
 export type BaseStatKey = "hp" | "atk" | "def";
-export type ScalingStatKey = "hp" | "atk" | "def" | "em";
+export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
 export type CharacterStatKey =
   "hp" | "atk" | "def" | "em" | "critRate" | "critDamage" | "energyRecharge";
 
@@ -30,19 +30,21 @@ export type TransformativeReaction =
   | "bloom"
   | "hyperbloom"
   | "burgeon";
+export type LunarReaction = "lunar-charged" | "lunar-bloom" | "lunar-crystallize";
+export type StellarReaction = "stellar-conduct" | "stellar-swirl";
 
 // ============================================================================
-// 2. Abilities — how an attack is defined
+// 2. Abilities - how an attack is defined
 // ============================================================================
 
 // Ability scaling terms
 export type MotionValueTerm = {
-  stat: ScalingStatKey;
+  stat: MotionValueStatKey;
   multiplier: number;
 };
 
 export type MotionValueTable = {
-  stat: ScalingStatKey;
+  stat: MotionValueStatKey;
   multipliers: readonly number[];
 };
 
@@ -51,11 +53,29 @@ export type AttackDefinition = {
   name: string;
   element: DamageElement;
   category: AttackCategory | null;
+  damageFormula: AttackDamageFormula;
   motionValues: readonly MotionValueTable[];
 };
 
 // ============================================================================
-// 3. A character's numbers — raw and resolved stats
+// 3. Damage instances - what gets calculated in a rotation
+// ============================================================================
+
+export type AttackDamageInstance = {
+  type: "attack";
+  attackId: string;
+  reaction?: DirectHitReaction;
+};
+
+export type TransformativeReactionInstance = {
+  type: "transformative-reaction";
+  reaction: TransformativeReaction;
+};
+
+export type DamageInstance = AttackDamageInstance | TransformativeReactionInstance;
+
+// ============================================================================
+// 4. A character's numbers - raw and resolved stats
 // ============================================================================
 
 // Raw and resolved stats
@@ -67,23 +87,35 @@ export type DamageBonuses = {
   byCategory: Partial<Record<AttackCategory, number>>;
 };
 
-export type ElevationDamageType =
-  "lunar-charged" | "lunar-bloom" | "lunar-crystallize" | "stellar-conduct";
+export type LunarStats = {
+  baseDamageBonuses: {
+    all: number;
+    byReaction: Partial<Record<LunarReaction, number>>;
+  };
+
+  reactionBonuses: {
+    all: number;
+    byReaction: Partial<Record<LunarReaction, number>>;
+  };
+
+  additiveBaseDamage: Partial<Record<LunarReaction, number>>;
+};
 
 export type Elevation = {
   all: number;
-  byDamageType: Partial<Record<ElevationDamageType, number>>;
+  byReaction: Partial<Record<LunarReaction, number>>;
 };
 
 export type ResolvedCharacter = {
   stats: CharacterStats;
   damageBonuses: DamageBonuses;
+  lunar: LunarStats;
   elevation: Elevation;
 };
 
 // ============================================================================
-// 4. Modifiers — how those numbers change
-//    4a. Modifier values: what a buff amount can be
+// 5. Modifiers - how those numbers change
+//    5a. Modifier values: what a buff amount can be
 // ============================================================================
 
 /**
@@ -133,6 +165,15 @@ export type InputScalingValue = {
 };
 
 /**
+ * e.g. Neuvillette A1 at 1/2/3 stacks output 110%/125%/160%
+ */
+export type InputLookupValue = {
+  type: "input-lookup";
+  key: string;
+  values: readonly number[];
+};
+
+/**
  * e.g. Furina Fanfare: Fanfare × talent-level DMG Bonus per point
  */
 export type InputTalentScalingValue = {
@@ -160,11 +201,12 @@ export type ModifierValue =
   | TalentScalingValue
   | StatTalentScalingValue
   | InputScalingValue
+  | InputLookupValue
   | InputTalentScalingValue
   | StackedValue;
 
 // ============================================================================
-//    4b. Modifier conditions — when a buff applies
+//    5b. Modifier conditions - when a buff applies
 // ============================================================================
 
 export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
@@ -201,7 +243,7 @@ export type ModifierCondition =
   StatThresholdCondition | InputToggleCondition | InputComparisonCondition;
 
 // ============================================================================
-//    4c. Modifier shapes — the buff types themselves
+//    5c. Modifier shapes - the buff types themselves
 // ============================================================================
 
 // Modifier base
@@ -259,12 +301,46 @@ export type DefenseReductionModifier = ModifierBase & {
 };
 
 /**
+ * Commonly called flat damage or "quill" (bless Shenhe).  
  * e.g. Shenhe, Xianyun, Yun Jin; Spread and Aggravate reactions; Hunter's Path; Song of Days Past
  */
-export type FlatDamageModifier = ModifierBase & {
+export type AdditiveBaseDamageModifier = ModifierBase & {
   type: "flat-damage";
   element?: DamageElement;
   category?: AttackCategory;
+};
+
+/**
+ * MV multiplier
+ * e.g. Xingqiu C4, Yoimiya Skill, Neuvillette A1 stacks
+ */
+export type BaseDamageMultiplierModifier = ModifierBase & {
+  type: "base-damage-multiplier";
+  attackIds?: readonly string[];
+};
+
+/**
+ * Ineffa’s Moonsign Benediction: every 100 ATK increases Lunar-Charged Base DMG by 0.7%, up to 14%
+ */
+export type LunarBaseDamageBonusModifier = ModifierBase & {
+  type: "lunar-base-damage-bonus";
+  reaction?: LunarReaction;
+};
+
+/**
+ * e.g. Ineffa C1: increases Lunar-Charged DMG by 2.5% per 100 ATK, up to 50%
+ */
+export type LunarReactionBonusModifier = ModifierBase & {
+  type: "lunar-reaction-bonus";
+  reaction?: LunarReaction;
+};
+
+/**
+ * e.g. Columbina C4: adds extra Lunar Reaction base damage to her own Lunar attacks
+ */
+export type LunarAdditiveBaseDamageModifier = ModifierBase & {
+  type: "lunar-additive-base-damage";
+  reaction?: LunarReaction;
 };
 
 export type Modifier =
@@ -274,10 +350,13 @@ export type Modifier =
   | DamageBonusModifier
   | ResistanceReductionModifier
   | DefenseReductionModifier
-  | FlatDamageModifier;
+  | AdditiveBaseDamageModifier
+  | LunarBaseDamageBonusModifier
+  | LunarReactionBonusModifier
+  | LunarAdditiveBaseDamageModifier;
 
 // ============================================================================
-// 5. Effects — bundling buffs with player-controlled inputs
+// 6. Effects - bundling buffs with player-controlled inputs
 // ============================================================================
 
 /**
@@ -313,9 +392,20 @@ export type CharacterEffect = {
 };
 
 // ============================================================================
-// 6. Runtime input state — the current values of each effect's inputs
+// 7. Runtime input state - the current values of each effect's inputs
 // ============================================================================
 
 export type EffectInputValue = boolean | number;
 export type EffectInputState = Record<string, EffectInputValue>;
 export type CharacterEffectState = Record<string, EffectInputState>;
+
+// NEW STUFF FOR LUNAR
+
+export type AttackDamageFormula =
+  | {
+      type: "standard";
+    }
+  | {
+      type: "direct-lunar";
+      reaction: LunarReaction;
+    };
