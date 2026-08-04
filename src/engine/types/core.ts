@@ -1,12 +1,13 @@
 /**
  * Core type model for the genshin-tc damage engine.
+ *
  * Ordered to build up the combat system as you read down:
- * vocabulary -> abilities -> a character's numbers -> modifiers
+ * vocabulary -> abilities -> damage instances -> resolved numbers -> modifiers
  * (values, conditions, shapes) -> effects -> runtime state.
  */
 
 // ============================================================================
-// 1. Combat vocabulary - the atoms of any damage event
+// 1. Combat vocabulary - shared keys used throughout the engine
 // ============================================================================
 
 export type BaseStatKey = "hp" | "atk" | "def";
@@ -14,12 +15,16 @@ export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
 export type CharacterStatKey =
   "hp" | "atk" | "def" | "em" | "critRate" | "critDamage" | "energyRecharge";
 
+export type TalentKey = "normal" | "skill" | "burst";
+
 export type DamageElement =
   "pyro" | "hydro" | "anemo" | "electro" | "dendro" | "cryo" | "geo" | "physical";
+
 export type AttackCategory = "normal" | "charged" | "plunge" | "skill" | "burst";
 export type CritMode = "average" | "crit" | "non-crit";
 
 export type DirectHitReaction = "vaporize" | "melt" | "aggravate" | "spread";
+
 export type TransformativeReaction =
   | "overloaded"
   | "superconduct"
@@ -30,23 +35,40 @@ export type TransformativeReaction =
   | "bloom"
   | "hyperbloom"
   | "burgeon";
+
 export type LunarReaction = "lunar-charged" | "lunar-bloom" | "lunar-crystallize";
 export type StellarReaction = "stellar-conduct" | "stellar-swirl";
+
+export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
 
 // ============================================================================
 // 2. Abilities - how an attack is defined
 // ============================================================================
 
-// Ability scaling terms
+/** A resolved motion-value term at one selected talent level. */
 export type MotionValueTerm = {
   stat: MotionValueStatKey;
   multiplier: number;
 };
 
+/** A motion-value table indexed by the attack's talent level. */
 export type MotionValueTable = {
   stat: MotionValueStatKey;
   multipliers: readonly number[];
 };
+
+export type AttackDamageFormula =
+  | {
+      type: "standard";
+    }
+  | {
+      type: "direct-lunar";
+      reaction: LunarReaction;
+    }
+  | {
+      type: "direct-stellar";
+      reaction: StellarReaction;
+    };
 
 export type AttackDefinition = {
   id: string;
@@ -78,8 +100,8 @@ export type DamageInstance = AttackDamageInstance | TransformativeReactionInstan
 // 4. A character's numbers - raw and resolved stats
 // ============================================================================
 
-// Raw and resolved stats
 export type CharacterStats = Record<CharacterStatKey, number>;
+export type TalentLevels = Record<TalentKey, number>;
 
 export type DamageBonuses = {
   all: number;
@@ -101,71 +123,90 @@ export type LunarStats = {
   additiveBaseDamage: Partial<Record<LunarReaction, number>>;
 };
 
+// TODO: confirm whether Stellar-Swirl requires per-reaction fields
+export type StellarStats = {
+  baseReactionCoefficient: number;
+  baseDamageBonus: number;
+  reactionBonus: number;
+  additiveBaseDamage: number;
+};
+
 export type Elevation = {
   all: number;
-  byReaction: Partial<Record<LunarReaction, number>>;
+  byReaction: Partial<Record<LunarReaction | StellarReaction, number>>;
 };
 
 export type ResolvedCharacter = {
   stats: CharacterStats;
   damageBonuses: DamageBonuses;
   lunar: LunarStats;
+  stellar: StellarStats;
   elevation: Elevation;
 };
 
 // ============================================================================
 // 5. Modifiers - how those numbers change
-//    5a. Modifier values: what a buff amount can be
+//    5a. Modifier values - how a modifier's numeric amount is calculated
 // ============================================================================
 
 /**
- * e.g. Bennett C6: 15% Pyro DMG Bonus
+ * A fixed value.
+ * e.g. Bennett C6: 15% Pyro DMG Bonus.
  */
 export type ConstantValue = {
   type: "constant";
   value: number;
 };
 
-/**
- * e.g. Kazuha A4: 0.04% Elemental DMG Bonus per EM
- */
-export type StatScalingValue = {
-  type: "stat-scaling";
+/** A fixed factor inside a ProductValue. */
+export type ConstantFactor = {
+  type: "constant";
+  value: number;
+};
+
+/** Reads one resolved character stat. */
+export type StatFactor = {
+  type: "stat";
   stat: CharacterStatKey;
-  multiplier: number;
 };
 
 /**
- * e.g. Xilonen Skill RES shred
+ * Reads one player-controlled numeric input.
+ * maxInputValue clamps the input before it participates in the product.
  */
-export type TalentScalingValue = {
-  type: "talent-scaling";
-  talentId: string;
+export type InputFactor = {
+  type: "input";
+  key: string;
+  maxInputValue?: number;
+};
+
+/** Reads one value from a talent-level table belonging to the current character. */
+export type TalentFactor = {
+  type: "talent";
+  talent: TalentKey;
   values: readonly number[];
 };
 
+export type ValueFactor = ConstantFactor | StatFactor | InputFactor | TalentFactor;
+
 /**
- * e.g. Bennett Burst ATK buff
+ * Multiplies simple factors together.
+ *
+ * Examples:
+ * - Kazuha A4: EM x 0.0004
+ * - Bennett Burst: Base ATK x Burst talent ratio
+ * - Furina Fanfare: Fanfare x Burst talent ratio
+ * - Arlecchino BoL: ATK x Bond of Life x Normal Attack talent ratio
+ * - Iansan below 42 Nightsoul: ATK x Nightsoul points x 0.005
  */
-export type StatTalentScalingValue = {
-  type: "stat-talent-scaling";
-  stat: CharacterStatKey;
-  talentId: string;
-  multipliers: readonly number[];
+export type ProductValue = {
+  type: "product";
+  factors: readonly ValueFactor[];
 };
 
 /**
- * e.g. Furina C2: each Fanfare point above the normal limit increases Furina's Max HP by 0.35%, up to 140%
- */
-export type InputScalingValue = {
-  type: "input-scaling";
-  key: string;
-  multiplier: number;
-  maxValue?: number;
-};
-
-/**
- * e.g. Neuvillette A1 at 1/2/3 stacks output 110%/125%/160%
+ * Selects a value by a player-controlled numeric input.
+ * e.g. Neuvillette A1 at 1/2/3 stacks -> 110%/125%/160%.
  */
 export type InputLookupValue = {
   type: "input-lookup";
@@ -174,55 +215,78 @@ export type InputLookupValue = {
 };
 
 /**
- * e.g. Furina Fanfare: Fanfare × talent-level DMG Bonus per point
+ * Scales only from the portion of a stat above a baseline.
+ * The result itself can be capped by wrapping this in CappedValue.
+ *
+ * e.g. Nahida A4, Nilou A4, Arlecchino A4.
  */
-export type InputTalentScalingValue = {
-  type: "input-talent-scaling";
-  key: string;
-  talentId: string;
-  multipliers: readonly number[];
-  maxValue?: number;
+export type StatAboveBaselineValue = {
+  type: "stat-above-baseline";
+  stat: CharacterStatKey;
+  baseline: number;
+  multiplier: number;
 };
 
 /**
- * e.g. 4pc Long Night's Oath: each stack grants 15% Plunging Attack DMG, max 5 stacks; Clorinde A1; Staff of Scarlet Sands
+ * Resolves a per-stack value using a player-controlled stack count.
+ * maxStacks clamps the stack count before multiplication.
+ *
+ * e.g. 4pc Long Night's Oath, Clorinde A1, Staff of the Scarlet Sands.
  */
 export type StackedValue = {
   type: "stacked";
   key: string;
   maxStacks: number;
   valuePerStack: ModifierValue;
-  maxValue?: number;
+};
+
+export type InputBranchCase = {
+  operator: ComparisonOperator;
+  value: number;
+  result: ModifierValue;
+};
+
+/**
+ * Selects the first matching value branch using one numeric input.
+ * Cases are evaluated in declaration order.
+ *
+ * e.g. Iansan Burst using a different formula at 42 Nightsoul points.
+ */
+export type InputBranchValue = {
+  type: "input-branch";
+  key: string;
+  cases: readonly InputBranchCase[];
+  defaultResult: ModifierValue;
+};
+
+/**
+ * Resolves a value and limits its output to a separately resolved maximum.
+ *
+ * e.g. Iansan's Burst ATK buff capped by a talent-level value.
+ */
+export type CappedValue = {
+  type: "capped";
+  value: ModifierValue;
+  maximum: ModifierValue;
 };
 
 export type ModifierValue =
   | ConstantValue
-  | StatScalingValue
-  | TalentScalingValue
-  | StatTalentScalingValue
-  | InputScalingValue
+  | ProductValue
   | InputLookupValue
-  | InputTalentScalingValue
-  | StackedValue;
+  | StatAboveBaselineValue
+  | StackedValue
+  | InputBranchValue
+  | CappedValue;
 
 // ============================================================================
-//    5b. Modifier conditions - when a buff applies
+//    5b. Modifier conditions - whether a modifier is active
 // ============================================================================
 
-export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
-
 /**
- * e.g. Hu Tao A4: ≤50% HP
- */
-export type StatThresholdCondition = {
-  type: "stat-threshold";
-  stat: CharacterStatKey;
-  operator: ComparisonOperator;
-  value: number;
-};
-
-/**
- * e.g. "Inside Bennett's Inspiration Field"
+ * A player-declared binary state.
+ * e.g. inside Bennett's Inspiration Field, Jade Shield active,
+ * or a target being below an HP threshold that the engine does not track.
  */
 export type InputToggleCondition = {
   type: "input-toggle";
@@ -230,7 +294,8 @@ export type InputToggleCondition = {
 };
 
 /**
- * e.g. Fanfare > 0, stacks ≥ a chosen amount
+ * Compares a player-controlled numeric input with a fixed threshold.
+ * e.g. Bond of Life requirement, stack requirement, Nightsoul threshold.
  */
 export type InputComparisonCondition = {
   type: "input-comparison";
@@ -239,108 +304,97 @@ export type InputComparisonCondition = {
   value: number;
 };
 
-export type ModifierCondition =
-  StatThresholdCondition | InputToggleCondition | InputComparisonCondition;
+export type ModifierCondition = InputToggleCondition | InputComparisonCondition;
 
 // ============================================================================
-//    5c. Modifier shapes - the buff types themselves
+//    5c. Modifier shapes - where a resolved modifier value is applied
 // ============================================================================
 
-// Modifier base
 export type ModifierBase = {
   value: ModifierValue;
   condition?: ModifierCondition;
 };
 
-/**
- * e.g. Mavuika C2: 200 Base ATK
- */
+/** e.g. Mavuika C2: 200 Base ATK. */
 export type BaseStatModifier = ModifierBase & {
   type: "base-stat";
   stat: BaseStatKey;
 };
 
-/**
- * e.g. 4p Noblesse Oblige: 20% ATK
- */
+/** e.g. 4pc Noblesse Oblige: 20% ATK. */
 export type PercentStatModifier = ModifierBase & {
   type: "percent-stat";
   stat: BaseStatKey;
 };
 
-/**
- * e.g. Bennett Burst adding ATK based on Bennett's Base ATK
- */
+/** e.g. Bennett Burst adding ATK based on Bennett's Base ATK. */
 export type AdditiveStatModifier = ModifierBase & {
   type: "additive-stat";
   stat: CharacterStatKey;
 };
 
-/**
- * e.g. Hu Tao A4: 33% Pyro DMG Bonus at <50% HP
- */
+/** e.g. Hu Tao A4: 33% Pyro DMG Bonus while its declared condition is active. */
 export type DamageBonusModifier = ModifierBase & {
   type: "damage-bonus";
   element?: DamageElement;
   category?: AttackCategory;
 };
 
-/**
- * e.g. 4 Viridescent Venerer, Zhongli shield
- */
+/** e.g. 4pc Viridescent Venerer or Zhongli's Jade Shield. */
 export type ResistanceReductionModifier = ModifierBase & {
   type: "resistance-reduction";
   element?: DamageElement;
 };
 
-/**
- * e.g. Nahida C2: -30% DEF Shred
- */
+/** e.g. Nahida C2: 30% DEF reduction. */
 export type DefenseReductionModifier = ModifierBase & {
   type: "defense-reduction";
 };
 
 /**
- * Commonly called flat damage or "quill" (bless Shenhe).  
- * e.g. Shenhe, Xianyun, Yun Jin; Spread and Aggravate reactions; Hunter's Path; Song of Days Past
+ * Additive base damage, commonly called flat damage or a quill.
+ * e.g. Shenhe, Xianyun, Yun Jin, Spread/Aggravate, Hunter's Path,
+ * and Song of Days Past.
  */
 export type AdditiveBaseDamageModifier = ModifierBase & {
-  type: "flat-damage";
+  type: "additive-base-damage";
   element?: DamageElement;
   category?: AttackCategory;
 };
 
 /**
- * MV multiplier
- * e.g. Xingqiu C4, Yoimiya Skill, Neuvillette A1 stacks
+ * Multiplies the motion-value-derived base damage of explicitly selected attacks.
+ * e.g. Xingqiu C4, Yoimiya Skill, Neuvillette A1, Sandrone A1.
  */
 export type BaseDamageMultiplierModifier = ModifierBase & {
   type: "base-damage-multiplier";
-  attackIds?: readonly string[];
+  attackIds: readonly string[];
 };
 
 /**
- * Ineffa’s Moonsign Benediction: every 100 ATK increases Lunar-Charged Base DMG by 0.7%, up to 14%
+ * e.g. Ineffa's Moonsign Benediction increasing Lunar-Charged Base DMG.
  */
 export type LunarBaseDamageBonusModifier = ModifierBase & {
   type: "lunar-base-damage-bonus";
   reaction?: LunarReaction;
 };
 
-/**
- * e.g. Ineffa C1: increases Lunar-Charged DMG by 2.5% per 100 ATK, up to 50%
- */
+/** e.g. Ineffa C1 increasing Lunar-Charged DMG. */
 export type LunarReactionBonusModifier = ModifierBase & {
   type: "lunar-reaction-bonus";
   reaction?: LunarReaction;
 };
 
-/**
- * e.g. Columbina C4: adds extra Lunar Reaction base damage to her own Lunar attacks
- */
+/** e.g. Columbina C4 adding base damage to her own Lunar attacks. */
 export type LunarAdditiveBaseDamageModifier = ModifierBase & {
   type: "lunar-additive-base-damage";
   reaction?: LunarReaction;
+};
+
+/** Sets the base reaction coefficient used by a direct Stellar reaction. */
+export type StellarBaseReactionCoefficientModifier = ModifierBase & {
+  type: "stellar-base-reaction-coefficient";
+  reaction: StellarReaction;
 };
 
 export type Modifier =
@@ -351,17 +405,17 @@ export type Modifier =
   | ResistanceReductionModifier
   | DefenseReductionModifier
   | AdditiveBaseDamageModifier
+  | BaseDamageMultiplierModifier
   | LunarBaseDamageBonusModifier
   | LunarReactionBonusModifier
-  | LunarAdditiveBaseDamageModifier;
+  | LunarAdditiveBaseDamageModifier
+  | StellarBaseReactionCoefficientModifier;
 
 // ============================================================================
-// 6. Effects - bundling buffs with player-controlled inputs
+// 6. Effects - bundling modifiers with player-controlled inputs
 // ============================================================================
 
-/**
- * e.g. Enable Bennett's Burst field
- */
+/** e.g. enable Bennett's Burst field. */
 export type ToggleInputDefinition = {
   type: "toggle";
   key: string;
@@ -369,9 +423,7 @@ export type ToggleInputDefinition = {
   defaultValue?: boolean;
 };
 
-/**
- * e.g. Enter Furina's current Fanfare
- */
+/** e.g. enter Furina's current Fanfare or Arlecchino's Bond of Life. */
 export type NumericInputDefinition = {
   type: "number";
   key: string;
@@ -392,20 +444,14 @@ export type CharacterEffect = {
 };
 
 // ============================================================================
-// 7. Runtime input state - the current values of each effect's inputs
+// 7. Runtime state - selected inputs and talent levels
 // ============================================================================
 
 export type EffectInputValue = boolean | number;
 export type EffectInputState = Record<string, EffectInputValue>;
 export type CharacterEffectState = Record<string, EffectInputState>;
 
-// NEW STUFF FOR LUNAR
-
-export type AttackDamageFormula =
-  | {
-      type: "standard";
-    }
-  | {
-      type: "direct-lunar";
-      reaction: LunarReaction;
-    };
+export type CharacterRuntimeState = {
+  talentLevels: TalentLevels;
+  effects: CharacterEffectState;
+};
