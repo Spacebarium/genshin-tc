@@ -165,10 +165,16 @@ export type ConstantFactor = {
 };
 
 /** Reads one resolved character stat. */
-export type StatFactor = {
-  type: "stat";
-  stat: CharacterStatKey;
-};
+export type StatFactor =
+  | {
+      type: "stat";
+      stat: CharacterStatKey;
+    }
+  | {
+      type: "stat-above-baseline";
+      stat: CharacterStatKey;
+      baseline: number;
+    };
 
 /**
  * Reads one player-controlled numeric input.
@@ -187,7 +193,14 @@ export type TalentFactor = {
   values: readonly number[];
 };
 
-export type ValueFactor = ConstantFactor | StatFactor | InputFactor | TalentFactor;
+/** R1 - R5. */
+export type RefinementFactor = {
+  type: "refinement";
+  values: readonly number[];
+};
+
+export type ValueFactor =
+  ConstantFactor | StatFactor | InputFactor | TalentFactor | RefinementFactor;
 
 /**
  * Multiplies simple factors together.
@@ -198,6 +211,7 @@ export type ValueFactor = ConstantFactor | StatFactor | InputFactor | TalentFact
  * - Furina Fanfare: Fanfare x Burst talent ratio
  * - Arlecchino BoL: ATK x Bond of Life x Normal Attack talent ratio
  * - Iansan below 42 Nightsoul: ATK x Nightsoul points x 0.005
+ * - Nahida A4: baseline 200EM for TKP buff
  */
 export type ProductValue = {
   type: "product";
@@ -211,20 +225,7 @@ export type ProductValue = {
 export type InputLookupValue = {
   type: "input-lookup";
   key: string;
-  values: readonly number[];
-};
-
-/**
- * Scales only from the portion of a stat above a baseline.
- * The result itself can be capped by wrapping this in CappedValue.
- *
- * e.g. Nahida A4, Nilou A4, Arlecchino A4.
- */
-export type StatAboveBaselineValue = {
-  type: "stat-above-baseline";
-  stat: CharacterStatKey;
-  baseline: number;
-  multiplier: number;
+  values: Readonly<Record<number, ModifierValue>>;
 };
 
 /**
@@ -256,7 +257,6 @@ export type InputBranchValue = {
   type: "input-branch";
   key: string;
   cases: readonly InputBranchCase[];
-  defaultResult: ModifierValue;
 };
 
 /**
@@ -271,13 +271,7 @@ export type CappedValue = {
 };
 
 export type ModifierValue =
-  | ConstantValue
-  | ProductValue
-  | InputLookupValue
-  | StatAboveBaselineValue
-  | StackedValue
-  | InputBranchValue
-  | CappedValue;
+  ConstantValue | ProductValue | InputLookupValue | StackedValue | InputBranchValue | CappedValue;
 
 // ============================================================================
 //    5b. Modifier conditions - whether a modifier is active
@@ -415,6 +409,8 @@ export type Modifier =
 // 6. Effects - bundling modifiers with player-controlled inputs
 // ============================================================================
 
+export type EffectRecipientScope = "source" | "all-party-members" | "other-party-members";
+
 /** e.g. enable Bennett's Burst field. */
 export type ToggleInputDefinition = {
   type: "toggle";
@@ -436,9 +432,10 @@ export type NumericInputDefinition = {
 
 export type EffectInputDefinition = ToggleInputDefinition | NumericInputDefinition;
 
-export type CharacterEffect = {
+export type EffectDefinition = {
   id: string;
   name: string;
+  recipientScope: EffectRecipientScope;
   inputs?: readonly EffectInputDefinition[];
   modifiers: readonly Modifier[];
 };
@@ -451,7 +448,13 @@ export type EffectInputValue = boolean | number;
 export type EffectInputState = Record<string, EffectInputValue>;
 export type CharacterEffectState = Record<string, EffectInputState>;
 
-export type CharacterRuntimeState = {
-  talentLevels: TalentLevels;
-  effects: CharacterEffectState;
+export type ModifierValueContext = {
+  character: {
+    stats: CharacterStats;
+    talentLevels: TalentLevels;
+  };
+  weapon: {
+    refinement: number;
+  };
+  inputs: EffectInputState;
 };
