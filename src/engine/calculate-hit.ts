@@ -1,4 +1,6 @@
 import type {
+  BasicStats,
+  CharacterStatKey,
   ComparisonOperator,
   EffectInputState,
   ModifierCondition,
@@ -28,16 +30,33 @@ function compareNumbers(left: number, operator: ComparisonOperator, right: numbe
   return assertNever(operator);
 }
 
+function resolveBasicStat(stats: BasicStats, stat: CharacterStatKey): number {
+  switch (stat) {
+    case "hp":
+    case "atk":
+    case "def":
+      return stats.base[stat] * (1 + stats.percent[stat]) + stats.additive[stat];
+
+    case "em":
+    case "critRate":
+    case "critDamage":
+    case "energyRecharge":
+      return stats.additive[stat];
+  }
+
+  return assertNever(stat);
+}
+
 function resolveValueFactor(factor: ValueFactor, context: ModifierValueContext): number {
   switch (factor.type) {
     case "constant":
       return factor.value;
 
     case "stat":
-      return context.character.stats[factor.stat];
+      return resolveBasicStat(context.character.basic, factor.stat);
 
     case "stat-above-baseline":
-      return Math.max(0, context.character.stats[factor.stat] - factor.baseline);
+      return Math.max(0, resolveBasicStat(context.character.basic, factor.stat) - factor.baseline);
 
     case "input": {
       const rawValue = context.inputs[factor.key];

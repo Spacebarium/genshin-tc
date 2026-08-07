@@ -100,6 +100,12 @@ export type DamageInstance = AttackDamageInstance | TransformativeReactionInstan
 // 4. A character's numbers - raw and resolved stats
 // ============================================================================
 
+export type BasicStats = {
+  base: Record<BaseStatKey, number>;
+  percent: Record<BaseStatKey, number>;
+  additive: CharacterStats;
+};
+
 export type CharacterStats = Record<CharacterStatKey, number>;
 export type TalentLevels = Record<TalentKey, number>;
 
@@ -136,8 +142,13 @@ export type Elevation = {
   byReaction: Partial<Record<LunarReaction | StellarReaction, number>>;
 };
 
-export type ResolvedCharacter = {
-  stats: CharacterStats;
+/**
+ * All resolved numeric attributes of a character used by damage calculations.
+ * Basic stats retain their base, percent, and additive components so their
+ * final values can be derived when needed.
+ */
+export type ResolvedCharacterStats = {
+  basic: BasicStats;
   damageBonuses: DamageBonuses;
   lunar: LunarStats;
   stellar: StellarStats;
@@ -448,9 +459,14 @@ export type EffectInputValue = boolean | number;
 export type EffectInputState = Record<string, EffectInputValue>;
 export type CharacterEffectState = Record<string, EffectInputState>;
 
+/**
+ * Runtime data available when resolving a ModifierValue.
+ * Intentionally narrower than ResolvedCharacterStats; only includes data
+ * that ModifierValue factors can currently reference.
+ */
 export type ModifierValueContext = {
   character: {
-    stats: CharacterStats;
+    basic: BasicStats;
     talentLevels: TalentLevels;
   };
   weapon: {
