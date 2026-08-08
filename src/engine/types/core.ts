@@ -1,3 +1,5 @@
+import type { DamageElement } from "../constants/elements";
+
 /**
  * Core type model for the genshin-tc damage engine.
  *
@@ -16,9 +18,6 @@ export type CharacterStatKey =
   "hp" | "atk" | "def" | "em" | "critRate" | "critDamage" | "energyRecharge";
 
 export type TalentKey = "normal" | "skill" | "burst";
-
-export type DamageElement =
-  "pyro" | "hydro" | "anemo" | "electro" | "dendro" | "cryo" | "geo" | "physical";
 
 export type AttackCategory = "normal" | "charged" | "plunge" | "skill" | "burst";
 export type CritMode = "average" | "crit" | "non-crit";
@@ -98,7 +97,7 @@ export type TransformativeReactionInstance = {
 export type DamageInstance = AttackDamageInstance | TransformativeReactionInstance;
 
 // ============================================================================
-// 4. A character's numbers - raw and resolved stats
+// 4. Resolved calculation stats
 // ============================================================================
 
 export type BasicStats = {
@@ -138,6 +137,16 @@ export type ResolvedCharacterStats = {
   damageBonuses: DamageBonuses;
   specialReactions: SpecialReactionStats;
   elevation: Elevation;
+};
+
+export type ResolvedEnemyStats = {
+  resistanceReduction: Partial<Record<DamageElement, number>>;
+  defenseReduction: number;
+};
+
+export type ResolvedAttackStats = {
+  additiveBaseDamage: number;
+  baseDamageMultiplier: number;
 };
 
 // ============================================================================
@@ -333,7 +342,7 @@ export type DamageBonusModifier = ModifierBase & {
 /** e.g. 4pc Viridescent Venerer or Zhongli's Jade Shield. */
 export type ResistanceReductionModifier = ModifierBase & {
   type: "resistance-reduction";
-  element?: DamageElement;
+  element: DamageElement;
 };
 
 /** e.g. Nahida C2: 30% DEF reduction. */

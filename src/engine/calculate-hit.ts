@@ -4,11 +4,15 @@ import type {
   CharacterStatKey,
   ComparisonOperator,
   EffectInputState,
+  EnemyModifier,
+  ResolvedEnemyStats,
   ModifierCondition,
   ModifierValue,
   ModifierValueContext,
   ResolvedCharacterStats,
   ValueFactor,
+  ResolvedAttackStats,
+  AttackModifier,
 } from "./types/core";
 
 function assertNever(value: never): never {
@@ -244,6 +248,43 @@ function applyCharacterModifier(
     case "special-reaction-additive-base-damage":
       stats.specialReactions.additiveBaseDamage[modifier.reaction] =
         (stats.specialReactions.additiveBaseDamage[modifier.reaction] ?? 0) + value;
+      return;
+  }
+
+  return assertNever(modifier);
+}
+
+function applyEnemyModifier(
+  modifier: EnemyModifier,
+  value: number,
+  enemy: ResolvedEnemyStats,
+): void {
+  switch (modifier.type) {
+    case "resistance-reduction":
+      enemy.resistanceReduction[modifier.element] =
+        (enemy.resistanceReduction[modifier.element] ?? 0) + value;
+      return;
+
+    case "defense-reduction":
+      enemy.defenseReduction += value;
+      return;
+  }
+
+  return assertNever(modifier);
+}
+
+function applyAttackModifier(
+  modifier: AttackModifier,
+  value: number,
+  stats: ResolvedAttackStats,
+): void {
+  switch (modifier.type) {
+    case "additive-base-damage":
+      stats.additiveBaseDamage += value;
+      return;
+
+    case "base-damage-multiplier":
+      stats.baseDamageMultiplier += value;
       return;
   }
 
