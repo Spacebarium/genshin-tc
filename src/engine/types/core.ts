@@ -474,3 +474,22 @@ export type ModifierValueContext = {
   };
   inputs: EffectInputState;
 };
+
+// ============================================================================
+// 8. Damage sheet - rows and calculation inputs
+// ============================================================================
+
+export type EnemyDefinition = {
+  level: number;
+  resistances: Record<DamageElement, number>;
+};
+
+export type DamageRow = {
+  damage: DamageInstance;
+  effects: CharacterEffectState;
+};
+
+export type DamageSheet = {
+  enemy: EnemyDefinition;
+  rows: readonly DamageRow[];
+};

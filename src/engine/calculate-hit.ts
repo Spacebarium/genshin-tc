@@ -13,6 +13,8 @@ import type {
   ValueFactor,
   ResolvedAttackStats,
   AttackModifier,
+  AttackDefinition,
+  Modifier,
 } from "./types/core";
 
 function assertNever(value: never): never {
@@ -285,6 +287,53 @@ function applyAttackModifier(
 
     case "base-damage-multiplier":
       stats.baseDamageMultiplier += value;
+      return;
+  }
+
+  return assertNever(modifier);
+}
+
+function doesAttackModifierApply(modifier: AttackModifier, attack: AttackDefinition): boolean {
+  switch (modifier.type) {
+    case "additive-base-damage":
+      if (modifier.element !== undefined && modifier.element !== attack.element) return false;
+      if (modifier.category !== undefined && modifier.category !== attack.category) return false;
+      return true;
+
+    case "base-damage-multiplier":
+      return modifier.attackIds.includes(attack.id);
+  }
+
+  return assertNever(modifier);
+}
+
+function applyModifier(
+  modifier: Modifier,
+  value: number,
+  character: ResolvedCharacterStats,
+  enemy: ResolvedEnemyStats,
+  attack: ResolvedAttackStats,
+): void {
+  switch (modifier.type) {
+    case "base-stat":
+    case "percent-stat":
+    case "additive-stat":
+    case "damage-bonus":
+    case "special-reaction-coefficient":
+    case "special-reaction-base-damage-bonus":
+    case "special-reaction-bonus":
+    case "special-reaction-additive-base-damage":
+      applyCharacterModifier(modifier, value, character);
+      return;
+
+    case "resistance-reduction":
+    case "defense-reduction":
+      applyEnemyModifier(modifier, value, enemy);
+      return;
+
+    case "additive-base-damage":
+    case "base-damage-multiplier":
+      applyAttackModifier(modifier, value, attack);
       return;
   }
 
