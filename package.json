@@ -10,9 +10,13 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",
-    
     "format": "prettier --write src scripts",
-    "format:check": "prettier --check src scripts"
+    "format:check": "prettier --check src scripts",
+    "data:fetch": "tsx scripts/fetch-datamine.ts",
+    "data:generate": "tsx scripts/generate-data.ts",
+    "data:update": "pnpm data:fetch && pnpm data:generate",
+
+    "data:test": "tsx scripts/grow-curves.ts"
   },
   "dependencies": {
     "react": "^19.2.7",
@@ -29,6 +33,7 @@
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.7.0",
     "prettier": "^3.9.6",
+    "tsx": "^4.23.10",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.62.0",
     "vite": "^8.1.1",

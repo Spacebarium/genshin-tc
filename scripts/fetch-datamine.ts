@@ -4,13 +4,16 @@ import path from "node:path";
 const CACHE_DIR = path.resolve(".datamine-cache");
 
 const files = [
-  "ExcelBinOutput/AvatarCurveExcelConfigData.json",
   "ExcelBinOutput/AvatarExcelConfigData.json",
+  "ExcelBinOutput/AvatarCurveExcelConfigData.json",
   "ExcelBinOutput/AvatarPromoteExcelConfigData.json",
+  "ExcelBinOutput/WeaponExcelConfigData.json",
+  "ExcelBinOutput/WeaponCurveExcelConfigData.json",
+  "ExcelBinOutput/WeaponPromoteExcelConfigData.json",
 ];
 
 async function fetchFile(filePath: string) {
-  const url = `https://gitlab.com/Dimbreath/AnimeGameData2/-/raw/main/${filePath}`;
+  const url = `https://gitlab.com/Dimbreath/animegamedata2/-/raw/main/${filePath}`;
 
   const response = await fetch(url);
 

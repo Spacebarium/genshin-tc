@@ -509,7 +509,3 @@ export type DamageSheet = {
 // ============================================================================
 // 9. Game data definitions
 // ============================================================================
-
-export type GrowCurve = Readonly<Record<number, number>>;
-
-export type GrowCurveData = Readonly<Record<string, GrowCurve>>;
