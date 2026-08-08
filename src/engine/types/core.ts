@@ -38,6 +38,7 @@ export type TransformativeReaction =
 
 export type LunarReaction = "lunar-charged" | "lunar-bloom" | "lunar-crystallize";
 export type StellarReaction = "stellar-conduct" | "stellar-swirl";
+export type SpecialReaction = LunarReaction | StellarReaction;
 
 export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
 
@@ -115,26 +116,11 @@ export type DamageBonuses = {
   byCategory: Partial<Record<AttackCategory, number>>;
 };
 
-export type LunarStats = {
-  baseDamageBonuses: {
-    all: number;
-    byReaction: Partial<Record<LunarReaction, number>>;
-  };
-
-  reactionBonuses: {
-    all: number;
-    byReaction: Partial<Record<LunarReaction, number>>;
-  };
-
-  additiveBaseDamage: Partial<Record<LunarReaction, number>>;
-};
-
-// TODO: confirm whether Stellar-Swirl requires per-reaction fields
-export type StellarStats = {
-  baseReactionCoefficient: number;
-  baseDamageBonus: number;
-  reactionBonus: number;
-  additiveBaseDamage: number;
+export type SpecialReactionStats = {
+  reactionCoefficients: Record<SpecialReaction, number>;
+  baseDamageBonuses: Partial<Record<SpecialReaction, number>>;
+  reactionBonuses: Partial<Record<SpecialReaction, number>>;
+  additiveBaseDamage: Partial<Record<SpecialReaction, number>>;
 };
 
 export type Elevation = {
@@ -150,8 +136,7 @@ export type Elevation = {
 export type ResolvedCharacterStats = {
   basic: BasicStats;
   damageBonuses: DamageBonuses;
-  lunar: LunarStats;
-  stellar: StellarStats;
+  specialReactions: SpecialReactionStats;
   elevation: Elevation;
 };
 
@@ -338,7 +323,7 @@ export type AdditiveStatModifier = ModifierBase & {
   stat: CharacterStatKey;
 };
 
-/** e.g. Hu Tao A4: 33% Pyro DMG Bonus while its declared condition is active. */
+/** e.g. Hu Tao A4: 33% Pyro DMG Bonus. */
 export type DamageBonusModifier = ModifierBase & {
   type: "damage-bonus";
   element?: DamageElement;
@@ -376,45 +361,51 @@ export type BaseDamageMultiplierModifier = ModifierBase & {
   attackIds: readonly string[];
 };
 
-/**
- * e.g. Ineffa's Moonsign Benediction increasing Lunar-Charged Base DMG.
- */
+/** e.g. Ineffa's Moonsign Benediction */
 export type LunarBaseDamageBonusModifier = ModifierBase & {
   type: "lunar-base-damage-bonus";
   reaction?: LunarReaction;
 };
 
-/** e.g. Ineffa C1 increasing Lunar-Charged DMG. */
-export type LunarReactionBonusModifier = ModifierBase & {
-  type: "lunar-reaction-bonus";
-  reaction?: LunarReaction;
-};
-
-/** e.g. Columbina C4 adding base damage to her own Lunar attacks. */
-export type LunarAdditiveBaseDamageModifier = ModifierBase & {
-  type: "lunar-additive-base-damage";
-  reaction?: LunarReaction;
-};
-
-/** Sets the base reaction coefficient used by a direct Stellar reaction. */
-export type StellarBaseReactionCoefficientModifier = ModifierBase & {
-  type: "stellar-base-reaction-coefficient";
+/**
+ * e.g. Polestar Field modifying the coefficient used by a Stellar reaction.  
+ * Currently static values for Lunar reactions, so only allow Stellar as modifier.
+ */
+export type SpecialReactionCoefficientModifier = ModifierBase & {
+  type: "special-reaction-coefficient";
   reaction: StellarReaction;
 };
 
-export type Modifier =
+/** e.g. Ineffa's Moonsign Benediction, Sandrone A1. */
+export type SpecialReactionBaseDamageBonusModifier = ModifierBase & {
+  type: "special-reaction-base-damage-bonus";
+  reaction: SpecialReaction;
+};
+
+/** e.g. Ineffa C1, Sandrone C1. */
+export type SpecialReactionBonusModifier = ModifierBase & {
+  type: "special-reaction-bonus";
+  reaction: SpecialReaction;
+};
+
+/** e.g. Columbina C4. */
+export type SpecialReactionAdditiveBaseDamageModifier = ModifierBase & {
+  type: "special-reaction-additive-base-damage";
+  reaction: SpecialReaction;
+};
+
+export type CharacterModifier =
   | BaseStatModifier
   | PercentStatModifier
   | AdditiveStatModifier
   | DamageBonusModifier
-  | ResistanceReductionModifier
-  | DefenseReductionModifier
-  | AdditiveBaseDamageModifier
-  | BaseDamageMultiplierModifier
-  | LunarBaseDamageBonusModifier
-  | LunarReactionBonusModifier
-  | LunarAdditiveBaseDamageModifier
-  | StellarBaseReactionCoefficientModifier;
+  | SpecialReactionCoefficientModifier
+  | SpecialReactionBaseDamageBonusModifier
+  | SpecialReactionBonusModifier
+  | SpecialReactionAdditiveBaseDamageModifier;
+export type EnemyModifier = ResistanceReductionModifier | DefenseReductionModifier;
+export type AttackModifier = AdditiveBaseDamageModifier | BaseDamageMultiplierModifier;
+export type Modifier = CharacterModifier | EnemyModifier | AttackModifier;
 
 // ============================================================================
 // 6. Effects - bundling modifiers with player-controlled inputs

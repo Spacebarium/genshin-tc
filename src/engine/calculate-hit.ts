@@ -1,11 +1,13 @@
 import type {
   BasicStats,
+  CharacterModifier,
   CharacterStatKey,
   ComparisonOperator,
   EffectInputState,
   ModifierCondition,
   ModifierValue,
   ModifierValueContext,
+  ResolvedCharacterStats,
   ValueFactor,
 } from "./types/core";
 
@@ -189,4 +191,61 @@ function resolveModifierCondition(condition: ModifierCondition, inputs: EffectIn
   }
 
   return assertNever(condition);
+}
+
+function applyCharacterModifier(
+  modifier: CharacterModifier,
+  value: number,
+  stats: ResolvedCharacterStats,
+): void {
+  switch (modifier.type) {
+    case "base-stat":
+      stats.basic.base[modifier.stat] += value;
+      return;
+
+    case "percent-stat":
+      stats.basic.percent[modifier.stat] += value;
+      return;
+
+    case "additive-stat":
+      stats.basic.additive[modifier.stat] += value;
+      return;
+
+    case "damage-bonus":
+      if (modifier.element !== undefined) {
+        stats.damageBonuses.byElement[modifier.element] =
+          (stats.damageBonuses.byElement[modifier.element] ?? 0) + value;
+        return;
+      }
+
+      if (modifier.category !== undefined) {
+        stats.damageBonuses.byCategory[modifier.category] =
+          (stats.damageBonuses.byCategory[modifier.category] ?? 0) + value;
+        return;
+      }
+
+      stats.damageBonuses.all += value;
+      return;
+
+    case "special-reaction-coefficient":
+      stats.specialReactions.reactionCoefficients[modifier.reaction] += value;
+      return;
+
+    case "special-reaction-base-damage-bonus":
+      stats.specialReactions.baseDamageBonuses[modifier.reaction] =
+        (stats.specialReactions.baseDamageBonuses[modifier.reaction] ?? 0) + value;
+      return;
+
+    case "special-reaction-bonus":
+      stats.specialReactions.reactionBonuses[modifier.reaction] =
+        (stats.specialReactions.reactionBonuses[modifier.reaction] ?? 0) + value;
+      return;
+
+    case "special-reaction-additive-base-damage":
+      stats.specialReactions.additiveBaseDamage[modifier.reaction] =
+        (stats.specialReactions.additiveBaseDamage[modifier.reaction] ?? 0) + value;
+      return;
+  }
+
+  return assertNever(modifier);
 }
