@@ -19,7 +19,8 @@ export type CharacterStatKey =
 
 export type TalentKey = "normal" | "skill" | "burst";
 
-export type AttackCategory = "normal" | "charged" | "plunge" | "skill" | "burst";
+export type AttackCategory =
+  "normal" | "charged" | "plunge" | "skill" | "burst";
 export type CritMode = "average" | "crit" | "non-crit";
 
 export type DirectHitReaction = "vaporize" | "melt" | "aggravate" | "spread";
@@ -35,7 +36,8 @@ export type TransformativeReaction =
   | "hyperbloom"
   | "burgeon";
 
-export type LunarReaction = "lunar-charged" | "lunar-bloom" | "lunar-crystallize";
+export type LunarReaction =
+  "lunar-charged" | "lunar-bloom" | "lunar-crystallize";
 export type StellarReaction = "stellar-conduct" | "stellar-swirl";
 export type SpecialReaction = LunarReaction | StellarReaction;
 
@@ -94,7 +96,8 @@ export type TransformativeReactionInstance = {
   reaction: TransformativeReaction;
 };
 
-export type DamageInstance = AttackDamageInstance | TransformativeReactionInstance;
+export type DamageInstance =
+  AttackDamageInstance | TransformativeReactionInstance;
 
 // ============================================================================
 // 4. Resolved calculation stats
@@ -276,7 +279,12 @@ export type CappedValue = {
 };
 
 export type ModifierValue =
-  ConstantValue | ProductValue | InputLookupValue | StackedValue | InputBranchValue | CappedValue;
+  | ConstantValue
+  | ProductValue
+  | InputLookupValue
+  | StackedValue
+  | InputBranchValue
+  | CappedValue;
 
 // ============================================================================
 //    5b. Modifier conditions - whether a modifier is active
@@ -412,15 +420,18 @@ export type CharacterModifier =
   | SpecialReactionBaseDamageBonusModifier
   | SpecialReactionBonusModifier
   | SpecialReactionAdditiveBaseDamageModifier;
-export type EnemyModifier = ResistanceReductionModifier | DefenseReductionModifier;
-export type AttackModifier = AdditiveBaseDamageModifier | BaseDamageMultiplierModifier;
+export type EnemyModifier =
+  ResistanceReductionModifier | DefenseReductionModifier;
+export type AttackModifier =
+  AdditiveBaseDamageModifier | BaseDamageMultiplierModifier;
 export type Modifier = CharacterModifier | EnemyModifier | AttackModifier;
 
 // ============================================================================
 // 6. Effects - bundling modifiers with player-controlled inputs
 // ============================================================================
 
-export type EffectRecipientScope = "source" | "all-party-members" | "other-party-members";
+export type EffectRecipientScope =
+  "source" | "all-party-members" | "other-party-members";
 
 /** e.g. enable Bennett's Burst field. */
 export type ToggleInputDefinition = {
@@ -441,7 +452,8 @@ export type NumericInputDefinition = {
   defaultValue?: number;
 };
 
-export type EffectInputDefinition = ToggleInputDefinition | NumericInputDefinition;
+export type EffectInputDefinition =
+  ToggleInputDefinition | NumericInputDefinition;
 
 export type EffectDefinition = {
   id: string;
@@ -493,3 +505,11 @@ export type DamageSheet = {
   enemy: EnemyDefinition;
   rows: readonly DamageRow[];
 };
+
+// ============================================================================
+// 9. Game data definitions
+// ============================================================================
+
+export type GrowCurve = Readonly<Record<number, number>>;
+
+export type GrowCurveData = Readonly<Record<string, GrowCurve>>;

@@ -21,7 +21,11 @@ function assertNever(value: never): never {
   throw new Error(`Unhandled value factor: ${JSON.stringify(value)}`);
 }
 
-function compareNumbers(left: number, operator: ComparisonOperator, right: number): boolean {
+function compareNumbers(
+  left: number,
+  operator: ComparisonOperator,
+  right: number,
+): boolean {
   switch (operator) {
     case "<":
       return left < right;
@@ -43,7 +47,9 @@ function resolveBasicStat(stats: BasicStats, stat: CharacterStatKey): number {
     case "hp":
     case "atk":
     case "def":
-      return stats.base[stat] * (1 + stats.percent[stat]) + stats.additive[stat];
+      return (
+        stats.base[stat] * (1 + stats.percent[stat]) + stats.additive[stat]
+      );
 
     case "em":
     case "critRate":
@@ -55,7 +61,10 @@ function resolveBasicStat(stats: BasicStats, stat: CharacterStatKey): number {
   return assertNever(stat);
 }
 
-function resolveValueFactor(factor: ValueFactor, context: ModifierValueContext): number {
+function resolveValueFactor(
+  factor: ValueFactor,
+  context: ModifierValueContext,
+): number {
   switch (factor.type) {
     case "constant":
       return factor.value;
@@ -64,7 +73,11 @@ function resolveValueFactor(factor: ValueFactor, context: ModifierValueContext):
       return resolveBasicStat(context.character.basic, factor.stat);
 
     case "stat-above-baseline":
-      return Math.max(0, resolveBasicStat(context.character.basic, factor.stat) - factor.baseline);
+      return Math.max(
+        0,
+        resolveBasicStat(context.character.basic, factor.stat) -
+          factor.baseline,
+      );
 
     case "input": {
       const rawValue = context.inputs[factor.key];
@@ -91,7 +104,9 @@ function resolveValueFactor(factor: ValueFactor, context: ModifierValueContext):
       const resolved = factor.values[context.weapon.refinement - 1];
 
       if (resolved === undefined) {
-        throw new Error(`No value for refinement rank ${context.weapon.refinement}`);
+        throw new Error(
+          `No value for refinement rank ${context.weapon.refinement}`,
+        );
       }
 
       return resolved;
@@ -101,7 +116,10 @@ function resolveValueFactor(factor: ValueFactor, context: ModifierValueContext):
   return assertNever(factor);
 }
 
-function resolveModifierValue(value: ModifierValue, context: ModifierValueContext): number {
+function resolveModifierValue(
+  value: ModifierValue,
+  context: ModifierValueContext,
+): number {
   switch (value.type) {
     case "constant":
       return value.value;
@@ -120,7 +138,9 @@ function resolveModifierValue(value: ModifierValue, context: ModifierValueContex
       }
 
       if (!Number.isInteger(rawStacks)) {
-        throw new Error(`Expected integer stack input "${value.key}", received ${rawStacks}`);
+        throw new Error(
+          `Expected integer stack input "${value.key}", received ${rawStacks}`,
+        );
       }
 
       const stacks = Math.min(Math.max(0, rawStacks), value.maxStacks);
@@ -145,7 +165,9 @@ function resolveModifierValue(value: ModifierValue, context: ModifierValueContex
       const selectedValue = value.values[input];
 
       if (selectedValue === undefined) {
-        throw new Error(`No lookup value for "${value.key}" with input ${input}`);
+        throw new Error(
+          `No lookup value for "${value.key}" with input ${input}`,
+        );
       }
 
       return resolveModifierValue(selectedValue, context);
@@ -163,7 +185,9 @@ function resolveModifierValue(value: ModifierValue, context: ModifierValueContex
       );
 
       if (!matchingCase) {
-        throw new Error(`No branch matched input "${value.key}" with value ${input}`);
+        throw new Error(
+          `No branch matched input "${value.key}" with value ${input}`,
+        );
       }
 
       return resolveModifierValue(matchingCase.result, context);
@@ -173,7 +197,10 @@ function resolveModifierValue(value: ModifierValue, context: ModifierValueContex
   return assertNever(value);
 }
 
-function resolveModifierCondition(condition: ModifierCondition, inputs: EffectInputState): boolean {
+function resolveModifierCondition(
+  condition: ModifierCondition,
+  inputs: EffectInputState,
+): boolean {
   switch (condition.type) {
     case "input-toggle": {
       const value = inputs[condition.key];
@@ -239,17 +266,20 @@ function applyCharacterModifier(
 
     case "special-reaction-base-damage-bonus":
       stats.specialReactions.baseDamageBonuses[modifier.reaction] =
-        (stats.specialReactions.baseDamageBonuses[modifier.reaction] ?? 0) + value;
+        (stats.specialReactions.baseDamageBonuses[modifier.reaction] ?? 0) +
+        value;
       return;
 
     case "special-reaction-bonus":
       stats.specialReactions.reactionBonuses[modifier.reaction] =
-        (stats.specialReactions.reactionBonuses[modifier.reaction] ?? 0) + value;
+        (stats.specialReactions.reactionBonuses[modifier.reaction] ?? 0) +
+        value;
       return;
 
     case "special-reaction-additive-base-damage":
       stats.specialReactions.additiveBaseDamage[modifier.reaction] =
-        (stats.specialReactions.additiveBaseDamage[modifier.reaction] ?? 0) + value;
+        (stats.specialReactions.additiveBaseDamage[modifier.reaction] ?? 0) +
+        value;
       return;
   }
 
@@ -293,11 +323,19 @@ function applyAttackModifier(
   return assertNever(modifier);
 }
 
-function doesAttackModifierApply(modifier: AttackModifier, attack: AttackDefinition): boolean {
+function doesAttackModifierApply(
+  modifier: AttackModifier,
+  attack: AttackDefinition,
+): boolean {
   switch (modifier.type) {
     case "additive-base-damage":
-      if (modifier.element !== undefined && modifier.element !== attack.element) return false;
-      if (modifier.category !== undefined && modifier.category !== attack.category) return false;
+      if (modifier.element !== undefined && modifier.element !== attack.element)
+        return false;
+      if (
+        modifier.category !== undefined &&
+        modifier.category !== attack.category
+      )
+        return false;
       return true;
 
     case "base-damage-multiplier":
