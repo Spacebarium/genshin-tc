@@ -1,13 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import type {
+  GeneratedCharacterData,
+  GeneratedCharacterDatabase,
+} from "@/engine/types/character-data";
+import { CHARACTER_ID_MAP, type CharacterGameId } from "../src/engine/constants/character-map.ts";
 import { ASCENSION_PROP_MAP } from "./datamine/ascension-prop-map.ts";
 import { loadAvatarGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
-import { CHARACTER_ID_MAP, type CharacterGameId } from "../src/engine/constants/character-map.ts";
-import type {
-  GeneratedCharacterDatabase,
-  GeneratedCharacterData,
-} from "@/engine/types/character-data";
 
 type RawCharacter = {
   id: number;
@@ -115,7 +115,7 @@ function generateCharacterData(
   };
 }
 
-const generatedCharacters = Object.fromEntries(
+const generatedCharacters: GeneratedCharacterDatabase = Object.fromEntries(
   characters
     .filter((character) => character.id in CHARACTER_ID_MAP)
     .map((character) => {

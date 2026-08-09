@@ -6,10 +6,12 @@ export type CharacterAscensionBonus =
   | {
       type: "stat";
       stat: BasicStatKey;
+      value: number;
     }
   | {
       type: "damage-bonus";
       element: DamageElement;
+      value: number;
     };
 
 export type GeneratedCharacterData = {

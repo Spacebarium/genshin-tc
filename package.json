@@ -16,7 +16,7 @@
     "data:generate": "tsx scripts/generate-character-data.ts",
     "data:update": "pnpm data:fetch && pnpm data:generate",
 
-    "data:test": "tsx scripts/datamine/load-grow-curves.ts"
+    "test:char": "tsx --tsconfig tsconfig.node.json scripts/test-character.ts"
   },
   "dependencies": {
     "react": "^19.2.7",

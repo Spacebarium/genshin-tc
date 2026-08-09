@@ -20,7 +20,7 @@ export async function loadAvatarGrowCurves(): Promise<GrowCurves> {
 
   for (const { curveInfos, level } of obj) {
     for (const { type, value } of curveInfos) {
-      curves[type] ??= [];
+      curves[type] ??= [-1];
       curves[type][level] = value;
     }
   }
@@ -35,7 +35,7 @@ export async function loadWeaponGrowCurves(): Promise<GrowCurves> {
 
   for (const { curveInfos, level } of obj) {
     for (const { type, value } of curveInfos) {
-      curves[type] ??= [];
+      curves[type] ??= [-1];
       curves[type][level] = value;
     }
   }

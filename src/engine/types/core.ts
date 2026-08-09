@@ -493,3 +493,13 @@ export type DamageSheet = {
 // ============================================================================
 // 9. Game data definitions
 // ============================================================================
+
+export type ResolvedCharacterProgression = {
+  basic: BasicStats;
+  damageBonuses: DamageBonuses;
+};
+
+export type ArtifactStats = {
+  basic?: Partial<Record<BasicStatKey, number>>;
+  damageBonus?: Partial<Record<DamageElement, number>>;
+};
