@@ -1,3 +1,4 @@
+import { SPECIAL_REACTION_COEFFICIENTS } from "@/engine/constants/reactions";
 import { BASE_STAT_KEYS } from "@/engine/constants/stats";
 import type { GeneratedCharacterData } from "@/engine/types/character-data";
 import type {
@@ -6,9 +7,35 @@ import type {
   BasicStats,
   CharacterStatKey,
   DamageBonuses,
-  ResolvedCharacterProgression,
+  Elevation,
+  ResolvedCharacterStats,
+  SpecialReactionStats,
 } from "@/engine/types/core";
 import { typedEntries } from "@/util/typedEntries";
+
+function initDamageBonuses(): DamageBonuses {
+  return {
+    all: 0,
+    byElement: {},
+    byCategory: {},
+  };
+}
+
+function initSpecialReactionStats(): SpecialReactionStats {
+  return {
+    reactionCoefficients: { ...SPECIAL_REACTION_COEFFICIENTS },
+    baseDamageBonuses: {},
+    reactionBonuses: {},
+    additiveBaseDamage: {},
+  };
+}
+
+function initElevation(): Elevation {
+  return {
+    all: 0,
+    byReaction: {},
+  };
+}
 
 /**
  * Resolves the final value of a (possibly composed) character stat from its
@@ -28,7 +55,7 @@ export function resolveCharacterProgression(
   character: GeneratedCharacterData,
   level: number,
   ascension: number,
-): ResolvedCharacterProgression {
+): ResolvedCharacterStats {
   const promotion = character.ascensions[ascension];
 
   const isExtendedA6Level = ascension === 6 && (level === 95 || level === 100);
@@ -55,34 +82,32 @@ export function resolveCharacterProgression(
     healingBonus: 0,
   };
 
-  const damageBonuses: DamageBonuses = {
-    all: 0,
-    byElement: {},
-    byCategory: {},
-  };
+  const damageBonuses = initDamageBonuses();
 
   // ascension stat stuff
   const bonus = promotion.bonusStat;
   if (bonus.type === "stat") basic[bonus.stat] += bonus.value;
   if (bonus.type === "damage-bonus") damageBonuses.byElement[bonus.element] = bonus.value;
 
-  return { basic, damageBonuses };
+  return {
+    basic,
+    damageBonuses,
+    specialReactions: initSpecialReactionStats(),
+    elevation: initElevation(),
+  };
 }
 
 export function applyArtifactStats(
-  progression: ResolvedCharacterProgression,
+  stats: ResolvedCharacterStats,
   artifacts: ArtifactStats,
-): ResolvedCharacterProgression {
-  const result = structuredClone(progression);
-
+): ResolvedCharacterStats {
   for (const [stat, value] of typedEntries(artifacts.basic ?? {})) {
-    result.basic[stat] += value;
+    stats.basic[stat] += value;
   }
 
   for (const [element, value] of typedEntries(artifacts.damageBonus ?? {})) {
-    result.damageBonuses.byElement[element] =
-      (result.damageBonuses.byElement[element] ?? 0) + value;
+    stats.damageBonuses.byElement[element] = (stats.damageBonuses.byElement[element] ?? 0) + value;
   }
 
-  return result;
+  return stats;
 }

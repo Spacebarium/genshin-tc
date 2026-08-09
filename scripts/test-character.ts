@@ -3,11 +3,11 @@ import { applyArtifactStats, resolveCharacterProgression } from "@/engine/resolv
 import type { GeneratedCharacterDatabase } from "@/engine/types/character-data";
 
 const characters = rawCharacters as GeneratedCharacterDatabase;
-const charData = characters["qiqi"];
+const charData = characters.kamisatoAyaka;
 
-const progression = resolveCharacterProgression(charData!, 100, 6);
+const stats = resolveCharacterProgression(charData!, 100, 6);
 
-const withArtifacts = applyArtifactStats(progression, {
+applyArtifactStats(stats, {
   basic: {
     atkPercent: 0.466,
     critRate: 0.311,
@@ -17,4 +17,4 @@ const withArtifacts = applyArtifactStats(progression, {
   },
 });
 
-console.dir(withArtifacts, { depth: null });
+console.dir(stats, { depth: null });

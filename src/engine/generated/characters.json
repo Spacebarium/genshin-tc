@@ -1,5 +1,5 @@
 {
-  "kamisato-ayaka": {
+  "kamisatoAyaka": {
     "id": 10000002,
     "base": {
       "hp": 1000.986,
@@ -13599,7 +13599,7 @@
       }
     ]
   },
-  "hu-tao": {
+  "huTao": {
     "id": 10000046,
     "base": {
       "hp": 1210.7164,
@@ -14024,7 +14024,7 @@
       }
     ]
   },
-  "kaedehara-kazuha": {
+  "kaedeharaKazuha": {
     "id": 10000047,
     "base": {
       "hp": 1039.1188,
@@ -16149,7 +16149,7 @@
       }
     ]
   },
-  "raiden-shogun": {
+  "raidenShogun": {
     "id": 10000052,
     "base": {
       "hp": 1004.79926,
@@ -16999,7 +16999,7 @@
       }
     ]
   },
-  "sangonomiya-kokomi": {
+  "sangonomiyaKokomi": {
     "id": 10000054,
     "base": {
       "hp": 1048.652,
@@ -17849,7 +17849,7 @@
       }
     ]
   },
-  "kujou-sara": {
+  "kujouSara": {
     "id": 10000056,
     "base": {
       "hp": 802.3761,
@@ -18274,7 +18274,7 @@
       }
     ]
   },
-  "arataki-itto": {
+  "aratakiItto": {
     "id": 10000057,
     "base": {
       "hp": 1000.986,
@@ -18699,7 +18699,7 @@
       }
     ]
   },
-  "yae-miko": {
+  "yaeMiko": {
     "id": 10000058,
     "base": {
       "hp": 807.46204,
@@ -19124,7 +19124,7 @@
       }
     ]
   },
-  "shikanoin-heizou": {
+  "shikanoinHeizou": {
     "id": 10000059,
     "base": {
       "hp": 893.5552,
@@ -21249,7 +21249,7 @@
       }
     ]
   },
-  "yun-jin": {
+  "yunJin": {
     "id": 10000064,
     "base": {
       "hp": 893.5552,
@@ -21674,7 +21674,7 @@
       }
     ]
   },
-  "kuki-shinobu": {
+  "kukiShinobu": {
     "id": 10000065,
     "base": {
       "hp": 1030.3239,
@@ -22099,7 +22099,7 @@
       }
     ]
   },
-  "kamisato-ayato": {
+  "kamisatoAyato": {
     "id": 10000066,
     "base": {
       "hp": 1067.7184,
@@ -39949,7 +39949,7 @@
       }
     ]
   },
-  "lan-yan": {
+  "lanYan": {
     "id": 10000108,
     "base": {
       "hp": 775.02234,
@@ -40374,7 +40374,7 @@
       }
     ]
   },
-  "yumemizuki-mizuki": {
+  "yumemizukiMizuki": {
     "id": 10000109,
     "base": {
       "hp": 991.4528,

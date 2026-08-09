@@ -13,7 +13,8 @@
     "format": "prettier --write src scripts",
     "format:check": "prettier --check src scripts",
     "data:fetch": "tsx scripts/fetch-datamine.ts",
-    "data:generate": "tsx scripts/generate-character-data.ts",
+    "data:generate": "tsx --tsconfig tsconfig.node.json scripts/generate-character-data.ts",
+    "data:generate-weapon": "tsx --tsconfig tsconfig.node.json scripts/generate-weapon-data.ts",
     "data:update": "pnpm data:fetch && pnpm data:generate",
 
     "test:char": "tsx --tsconfig tsconfig.node.json scripts/test-character.ts"

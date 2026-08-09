@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { CHARACTER_ID_MAP, type CharacterGameId } from "@/engine/constants/character-map.ts";
 import type {
   GeneratedCharacterData,
   GeneratedCharacterDatabase,
 } from "@/engine/types/character-data";
-import { CHARACTER_ID_MAP, type CharacterGameId } from "../src/engine/constants/character-map.ts";
-import { ASCENSION_PROP_MAP } from "./datamine/ascension-prop-map.ts";
+import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map.ts";
 import { loadAvatarGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
 
 type RawCharacter = {
@@ -94,7 +94,7 @@ function generateCharacterData(
     ascensions: characterPromotions.map((promotion) => {
       const ascensionProp = promotion.addProps[3];
       const mappedAscensionProp =
-        ASCENSION_PROP_MAP[ascensionProp.propType as keyof typeof ASCENSION_PROP_MAP];
+        FIGHT_PROP_MAP[ascensionProp.propType as keyof typeof FIGHT_PROP_MAP];
 
       return {
         ascension: promotion.promoteLevel,
@@ -106,7 +106,7 @@ function generateCharacterData(
           def: getPromotionValue(promotion, "FIGHT_PROP_BASE_DEFENSE"),
         },
 
-        bonusStat: mappedAscensionProp && {
+        bonusStat: {
           ...mappedAscensionProp,
           value: ascensionProp.value,
         },

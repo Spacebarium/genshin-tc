@@ -30,7 +30,7 @@ export type BasicStatKey =
   | "healingBonus";
 export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
 export type CharacterStatKey =
-  "hp" | "atk" | "def" | "em" | "critRate" | "critDamage" | "energyRecharge";
+  "hp" | "atk" | "def" | "em" | "critRate" | "critDamage" | "energyRecharge" | "healingBonus";
 
 export type TalentKey = "normal" | "skill" | "burst";
 
@@ -134,7 +134,7 @@ export type SpecialReactionStats = {
 
 export type Elevation = {
   all: number;
-  byReaction: Partial<Record<LunarReaction | StellarReaction, number>>;
+  byReaction: Partial<Record<SpecialReaction, number>>;
 };
 
 /**
@@ -493,11 +493,6 @@ export type DamageSheet = {
 // ============================================================================
 // 9. Game data definitions
 // ============================================================================
-
-export type ResolvedCharacterProgression = {
-  basic: BasicStats;
-  damageBonuses: DamageBonuses;
-};
 
 export type ArtifactStats = {
   basic?: Partial<Record<BasicStatKey, number>>;
