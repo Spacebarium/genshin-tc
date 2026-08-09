@@ -9,8 +9,7 @@ type AscensionPropMapping =
   | {
       type: "damage-bonus";
       element: DamageElement;
-    }
-  | null;
+    };
 
 export const ASCENSION_PROP_MAP = {
   FIGHT_PROP_ATTACK_PERCENT: { type: "stat", stat: "atkPercent" },
@@ -22,7 +21,7 @@ export const ASCENSION_PROP_MAP = {
   FIGHT_PROP_ELEMENT_MASTERY: { type: "stat", stat: "em" },
   FIGHT_PROP_FIRE_ADD_HURT: { type: "damage-bonus", element: "pyro" },
   FIGHT_PROP_GRASS_ADD_HURT: { type: "damage-bonus", element: "dendro" },
-  FIGHT_PROP_HEAL_ADD: null, // currently not supported in engine hold on
+  FIGHT_PROP_HEAL_ADD: { type: "stat", stat: "healingBonus" },
   FIGHT_PROP_HP_PERCENT: { type: "stat", stat: "hpPercent" },
   FIGHT_PROP_ICE_ADD_HURT: { type: "damage-bonus", element: "cryo" },
   FIGHT_PROP_PHYSICAL_ADD_HURT: { type: "damage-bonus", element: "physical" },

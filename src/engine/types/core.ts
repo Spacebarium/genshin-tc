@@ -26,7 +26,8 @@ export type BasicStatKey =
   | "em"
   | "critRate"
   | "critDamage"
-  | "energyRecharge";
+  | "energyRecharge"
+  | "healingBonus";
 export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
 export type CharacterStatKey =
   "hp" | "atk" | "def" | "em" | "critRate" | "critDamage" | "energyRecharge";
