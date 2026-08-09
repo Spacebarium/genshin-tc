@@ -1,4 +1,4 @@
-import type { DamageElement } from "../constants/elements";
+import type { DamageElement } from "@/engine/constants/elements";
 
 /**
  * Core type model for the genshin-tc damage engine.
@@ -13,14 +13,27 @@ import type { DamageElement } from "../constants/elements";
 // ============================================================================
 
 export type BaseStatKey = "hp" | "atk" | "def";
+export type BasicStatKey =
+  | "baseHp"
+  | "hp"
+  | "hpPercent"
+  | "baseAtk"
+  | "atk"
+  | "atkPercent"
+  | "baseDef"
+  | "def"
+  | "defPercent"
+  | "em"
+  | "critRate"
+  | "critDamage"
+  | "energyRecharge";
 export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
 export type CharacterStatKey =
   "hp" | "atk" | "def" | "em" | "critRate" | "critDamage" | "energyRecharge";
 
 export type TalentKey = "normal" | "skill" | "burst";
 
-export type AttackCategory =
-  "normal" | "charged" | "plunge" | "skill" | "burst";
+export type AttackCategory = "normal" | "charged" | "plunge" | "skill" | "burst";
 export type CritMode = "average" | "crit" | "non-crit";
 
 export type DirectHitReaction = "vaporize" | "melt" | "aggravate" | "spread";
@@ -36,8 +49,7 @@ export type TransformativeReaction =
   | "hyperbloom"
   | "burgeon";
 
-export type LunarReaction =
-  "lunar-charged" | "lunar-bloom" | "lunar-crystallize";
+export type LunarReaction = "lunar-charged" | "lunar-bloom" | "lunar-crystallize";
 export type StellarReaction = "stellar-conduct" | "stellar-swirl";
 export type SpecialReaction = LunarReaction | StellarReaction;
 
@@ -96,19 +108,13 @@ export type TransformativeReactionInstance = {
   reaction: TransformativeReaction;
 };
 
-export type DamageInstance =
-  AttackDamageInstance | TransformativeReactionInstance;
+export type DamageInstance = AttackDamageInstance | TransformativeReactionInstance;
 
 // ============================================================================
 // 4. Resolved calculation stats
 // ============================================================================
 
-export type BasicStats = {
-  base: Record<BaseStatKey, number>;
-  percent: Record<BaseStatKey, number>;
-  additive: CharacterStats;
-};
-
+export type BasicStats = Record<BasicStatKey, number>;
 export type CharacterStats = Record<CharacterStatKey, number>;
 export type TalentLevels = Record<TalentKey, number>;
 
@@ -279,12 +285,7 @@ export type CappedValue = {
 };
 
 export type ModifierValue =
-  | ConstantValue
-  | ProductValue
-  | InputLookupValue
-  | StackedValue
-  | InputBranchValue
-  | CappedValue;
+  ConstantValue | ProductValue | InputLookupValue | StackedValue | InputBranchValue | CappedValue;
 
 // ============================================================================
 //    5b. Modifier conditions - whether a modifier is active
@@ -322,22 +323,10 @@ export type ModifierBase = {
   condition?: ModifierCondition;
 };
 
-/** e.g. Mavuika C2: 200 Base ATK. */
-export type BaseStatModifier = ModifierBase & {
-  type: "base-stat";
-  stat: BaseStatKey;
-};
-
-/** e.g. 4pc Noblesse Oblige: 20% ATK. */
-export type PercentStatModifier = ModifierBase & {
-  type: "percent-stat";
-  stat: BaseStatKey;
-};
-
-/** e.g. Bennett Burst adding ATK based on Bennett's Base ATK. */
-export type AdditiveStatModifier = ModifierBase & {
-  type: "additive-stat";
-  stat: CharacterStatKey;
+/** e.g. Mavuika C2, 4pc Noblesse Oblige, Bennett Burst. */
+export type StatModifier = ModifierBase & {
+  type: "stat";
+  stat: BasicStatKey;
 };
 
 /** e.g. Hu Tao A4: 33% Pyro DMG Bonus. */
@@ -412,26 +401,21 @@ export type SpecialReactionAdditiveBaseDamageModifier = ModifierBase & {
 };
 
 export type CharacterModifier =
-  | BaseStatModifier
-  | PercentStatModifier
-  | AdditiveStatModifier
+  | StatModifier
   | DamageBonusModifier
   | SpecialReactionCoefficientModifier
   | SpecialReactionBaseDamageBonusModifier
   | SpecialReactionBonusModifier
   | SpecialReactionAdditiveBaseDamageModifier;
-export type EnemyModifier =
-  ResistanceReductionModifier | DefenseReductionModifier;
-export type AttackModifier =
-  AdditiveBaseDamageModifier | BaseDamageMultiplierModifier;
+export type EnemyModifier = ResistanceReductionModifier | DefenseReductionModifier;
+export type AttackModifier = AdditiveBaseDamageModifier | BaseDamageMultiplierModifier;
 export type Modifier = CharacterModifier | EnemyModifier | AttackModifier;
 
 // ============================================================================
 // 6. Effects - bundling modifiers with player-controlled inputs
 // ============================================================================
 
-export type EffectRecipientScope =
-  "source" | "all-party-members" | "other-party-members";
+export type EffectRecipientScope = "source" | "all-party-members" | "other-party-members";
 
 /** e.g. enable Bennett's Burst field. */
 export type ToggleInputDefinition = {
@@ -452,8 +436,7 @@ export type NumericInputDefinition = {
   defaultValue?: number;
 };
 
-export type EffectInputDefinition =
-  ToggleInputDefinition | NumericInputDefinition;
+export type EffectInputDefinition = ToggleInputDefinition | NumericInputDefinition;
 
 export type EffectDefinition = {
   id: string;

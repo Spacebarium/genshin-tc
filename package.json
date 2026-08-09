@@ -13,10 +13,10 @@
     "format": "prettier --write src scripts",
     "format:check": "prettier --check src scripts",
     "data:fetch": "tsx scripts/fetch-datamine.ts",
-    "data:generate": "tsx scripts/generate-data.ts",
+    "data:generate": "tsx scripts/generate-character-stats.ts",
     "data:update": "pnpm data:fetch && pnpm data:generate",
 
-    "data:test": "tsx scripts/grow-curves.ts"
+    "data:test": "tsx scripts/datamine/load-grow-curves.ts"
   },
   "dependencies": {
     "react": "^19.2.7",

@@ -1,26 +1,9 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { loadAvatarGrowCurves, type GrowCurves } from "./load-grow-curves.ts";
-
-const ASCENSION_PROP_MAP = {
-  FIGHT_PROP_ATTACK_PERCENT: { type: "percent-stat", stat: "atk" },
-  FIGHT_PROP_CHARGE_EFFICIENCY: { type: "additive-stat", stat: "energyRecharge" },
-  FIGHT_PROP_CRITICAL: { type: "additive-stat", stat: "critRate" },
-  FIGHT_PROP_CRITICAL_HURT: { type: "additive-stat", stat: "critDamage" },
-  FIGHT_PROP_DEFENSE_PERCENT: { type: "percent-stat", stat: "def" },
-  FIGHT_PROP_ELEC_ADD_HURT: { type: "damage-bonus", element: "electro" },
-  FIGHT_PROP_ELEMENT_MASTERY: { type: "additive-stat", stat: "em" },
-  FIGHT_PROP_FIRE_ADD_HURT: { type: "damage-bonus", element: "pyro" },
-  FIGHT_PROP_GRASS_ADD_HURT: { type: "damage-bonus", element: "dendro" },
-  FIGHT_PROP_HEAL_ADD: null, // currently not supported in engine hold on
-  FIGHT_PROP_HP_PERCENT: { type: "percent-stat", stat: "hp" },
-  FIGHT_PROP_ICE_ADD_HURT: { type: "damage-bonus", element: "cryo" },
-  FIGHT_PROP_PHYSICAL_ADD_HURT: { type: "damage-bonus", element: "physical" },
-  FIGHT_PROP_ROCK_ADD_HURT: { type: "damage-bonus", element: "geo" },
-  FIGHT_PROP_WATER_ADD_HURT: { type: "damage-bonus", element: "hydro" },
-  FIGHT_PROP_WIND_ADD_HURT: { type: "damage-bonus", element: "anemo" },
-} as const;
+import { ASCENSION_PROP_MAP } from "./datamine/ascension-prop-map.ts";
+import { loadAvatarGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
+import { CHARACTER_ID_MAP } from "./datamine/character-map.ts";
 
 type RawCharacter = {
   id: number;
@@ -128,9 +111,21 @@ function generateCharacterStats(
   };
 }
 
-const CHAR_ID = 10000033;
-const char = characters.find((character) => character.id === CHAR_ID);
-if (!char) {
-  throw new Error("Char not found");
-}
-console.dir(generateCharacterStats(char, promotions, growCurves), { depth: null });
+// const CHAR_ID = 10000007;
+// const char = characters.find((character) => character.id === CHAR_ID);
+// if (!char) throw new Error("Char not found");
+// console.dir(generateCharacterStats(char, promotions, growCurves), { depth: null });
+
+const validCharacters = characters.filter((character) => character.id in CHARACTER_ID_MAP);
+
+const generatedCharacters = Object.fromEntries(
+  validCharacters.map((character) => {
+    const key = CHARACTER_ID_MAP[character.id as keyof typeof CHARACTER_ID_MAP];
+
+    return [key, generateCharacterStats(character, promotions, growCurves)];
+  }),
+);
+
+const outputPath = path.resolve("src/engine/generated/characters.json");
+await fs.mkdir(path.dirname(outputPath), { recursive: true });
+await fs.writeFile(outputPath, JSON.stringify(generatedCharacters, null, 2), "utf8");
