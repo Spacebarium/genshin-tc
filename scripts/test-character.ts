@@ -1,20 +1,22 @@
 import rawCharacters from "@/engine/generated/characters.json";
-import { applyArtifactStats, resolveCharacterProgression } from "@/engine/resolve-character";
+import rawWeapons from "@/engine/generated/weapons.json";
+import {
+  applyArtifactStats,
+  applyWeaponStats,
+  resolveCharacterProgression,
+} from "@/engine/resolve-character";
 import type { GeneratedCharacterDatabase } from "@/engine/types/character-data";
+import type { ArtifactStats } from "@/engine/types/core";
+import type { GeneratedWeaponDatabase } from "@/engine/types/weapon-data";
 
 const characters = rawCharacters as GeneratedCharacterDatabase;
-const charData = characters.kamisatoAyaka;
+const weapons = rawWeapons as GeneratedWeaponDatabase;
+const character = characters.mavuika;
+const weapon = weapons.aThousandBlazingSuns;
+const artifact: ArtifactStats = {};
 
-const stats = resolveCharacterProgression(charData!, 100, 6);
-
-applyArtifactStats(stats, {
-  basic: {
-    atkPercent: 0.466,
-    critRate: 0.311,
-  },
-  damageBonus: {
-    hydro: 0.466,
-  },
-});
+const stats = resolveCharacterProgression(character!, 90, 6);
+applyArtifactStats(stats, artifact);
+applyWeaponStats(stats, weapon!, 90, 6);
 
 console.dir(stats, { depth: null });

@@ -1,6 +1,7 @@
 import { SPECIAL_REACTION_COEFFICIENTS } from "@/engine/constants/reactions";
 import { BASE_STAT_KEYS } from "@/engine/constants/stats";
 import type { GeneratedCharacterData } from "@/engine/types/character-data";
+import type { GeneratedWeaponData } from "@/engine/types/weapon-data";
 import type {
   ArtifactStats,
   BaseStatKey,
@@ -107,6 +108,36 @@ export function applyArtifactStats(
 
   for (const [element, value] of typedEntries(artifacts.damageBonus ?? {})) {
     stats.damageBonuses.byElement[element] = (stats.damageBonuses.byElement[element] ?? 0) + value;
+  }
+
+  return stats;
+}
+
+export function applyWeaponStats(
+  stats: ResolvedCharacterStats,
+  weapon: GeneratedWeaponData,
+  level: number,
+  ascension: number,
+): ResolvedCharacterStats {
+  const promotion = weapon.ascensions[ascension];
+
+  const minLevel = ascension === 0 ? 1 : weapon.ascensions[ascension - 1].normalMaxLevel;
+  if (level < minLevel || level > promotion.normalMaxLevel) {
+    throw new Error(`Invalid weapon level ${level} at ascension level ${ascension}`);
+  }
+
+  stats.basic.baseAtk += weapon.baseAtk.base * weapon.baseAtk.curve[level] + promotion.baseAtk;
+
+  const secondary = weapon.secondaryStat;
+  if (secondary !== null) {
+    const value = secondary.base * secondary.curve[level];
+
+    if (secondary.type === "stat") {
+      stats.basic[secondary.stat] += value;
+    } else {
+      stats.damageBonuses.byElement[secondary.element] =
+        (stats.damageBonuses.byElement[secondary.element] ?? 0) + value;
+    }
   }
 
   return stats;
