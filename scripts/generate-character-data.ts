@@ -3,7 +3,11 @@ import path from "node:path";
 
 import { ASCENSION_PROP_MAP } from "./datamine/ascension-prop-map.ts";
 import { loadAvatarGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
-import { CHARACTER_ID_MAP } from "./datamine/character-map.ts";
+import { CHARACTER_ID_MAP, type CharacterGameId } from "../src/engine/constants/character-map.ts";
+import type {
+  GeneratedCharacterDatabase,
+  GeneratedCharacterData,
+} from "@/engine/types/character-data";
 
 type RawCharacter = {
   id: number;
@@ -52,11 +56,11 @@ const promotions: RawPromotion[] = JSON.parse(await fs.readFile(promotionPath, "
 
 const growCurves = await loadAvatarGrowCurves();
 
-function generateCharacterStats(
+function generateCharacterData(
   character: RawCharacter,
   promotions: RawPromotion[],
   growCurves: GrowCurves,
-) {
+): GeneratedCharacterData {
   const hpCurve = getGrowCurve(character, "FIGHT_PROP_BASE_HP");
   const atkCurve = getGrowCurve(character, "FIGHT_PROP_BASE_ATTACK");
   const defCurve = getGrowCurve(character, "FIGHT_PROP_BASE_DEFENSE");
@@ -111,19 +115,15 @@ function generateCharacterStats(
   };
 }
 
-// const CHAR_ID = 10000007;
-// const char = characters.find((character) => character.id === CHAR_ID);
-// if (!char) throw new Error("Char not found");
-// console.dir(generateCharacterStats(char, promotions, growCurves), { depth: null });
-
-const validCharacters = characters.filter((character) => character.id in CHARACTER_ID_MAP);
-
 const generatedCharacters = Object.fromEntries(
-  validCharacters.map((character) => {
-    const key = CHARACTER_ID_MAP[character.id as keyof typeof CHARACTER_ID_MAP];
+  characters
+    .filter((character) => character.id in CHARACTER_ID_MAP)
+    .map((character) => {
+      const id = character.id as CharacterGameId;
+      const key = CHARACTER_ID_MAP[id];
 
-    return [key, generateCharacterStats(character, promotions, growCurves)];
-  }),
+      return [key, generateCharacterData(character, promotions, growCurves)];
+    }),
 );
 
 const outputPath = path.resolve("src/engine/generated/characters.json");

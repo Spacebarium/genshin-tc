@@ -1,18 +1,21 @@
+import type { CharacterKey } from "@/engine/constants/character-map";
 import type { DamageElement } from "@/engine/constants/elements";
-import type { BasicStatKey } from "@/engine/types/core";
+import type { BaseStatKey, BasicStatKey } from "@/engine/types/core";
 
-export type GeneratedCharacterStats = {
-  base: {
-    hp: number;
-    atk: number;
-    def: number;
-  };
+export type CharacterAscensionBonus =
+  | {
+      type: "stat";
+      stat: BasicStatKey;
+    }
+  | {
+      type: "damage-bonus";
+      element: DamageElement;
+    };
 
-  curves: {
-    hp: number[];
-    atk: number[];
-    def: number[];
-  };
+export type GeneratedCharacterData = {
+  id: number;
+  base: Record<BaseStatKey, number>;
+  curves: Record<BaseStatKey, number[]>;
 
   inherent: {
     critRate: number;
@@ -24,24 +27,9 @@ export type GeneratedCharacterStats = {
   ascensions: {
     ascension: number;
     normalMaxLevel: number;
-
-    base: {
-      hp: number;
-      atk: number;
-      def: number;
-    };
-
-    bonusStat:
-      | {
-          type: "stat";
-          stat: BasicStatKey;
-          value: number;
-        }
-      | {
-          type: "damage-bonus";
-          element: DamageElement;
-          value: number;
-        }
-      | null;
+    base: Record<BaseStatKey, number>;
+    bonusStat: CharacterAscensionBonus;
   }[];
 };
+
+export type GeneratedCharacterDatabase = Partial<Record<CharacterKey, GeneratedCharacterData>>;

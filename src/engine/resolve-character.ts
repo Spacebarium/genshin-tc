@@ -1,5 +1,6 @@
-import type { BaseStatKey, BasicStats, CharacterStatKey } from "@/engine/types/core";
 import { BASE_STAT_KEYS } from "@/engine/constants/stats";
+import type { GeneratedCharacterData } from "@/engine/types/character-data";
+import type { BaseStatKey, BasicStats, CharacterStatKey } from "@/engine/types/core";
 
 /**
  * Resolves the final value of a (possibly composed) character stat from its
@@ -13,4 +14,12 @@ export function resolveBasicStat(stats: BasicStats, stat: CharacterStatKey): num
   }
 
   return stats[stat];
+}
+
+export function resolveCharacterProgression(
+  character: GeneratedCharacterData,
+  level: number,
+  ascension: number,
+) {
+  // ...
 }

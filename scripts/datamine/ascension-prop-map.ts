@@ -1,15 +1,4 @@
-import type { DamageElement } from "@/engine/constants/elements";
-import type { BasicStatKey } from "@/engine/types/core";
-
-type AscensionPropMapping =
-  | {
-      type: "stat";
-      stat: BasicStatKey;
-    }
-  | {
-      type: "damage-bonus";
-      element: DamageElement;
-    };
+import type { CharacterAscensionBonus } from "@/engine/types/character-data";
 
 export const ASCENSION_PROP_MAP = {
   FIGHT_PROP_ATTACK_PERCENT: { type: "stat", stat: "atkPercent" },
@@ -28,4 +17,4 @@ export const ASCENSION_PROP_MAP = {
   FIGHT_PROP_ROCK_ADD_HURT: { type: "damage-bonus", element: "geo" },
   FIGHT_PROP_WATER_ADD_HURT: { type: "damage-bonus", element: "hydro" },
   FIGHT_PROP_WIND_ADD_HURT: { type: "damage-bonus", element: "anemo" },
-} as const satisfies Record<string, AscensionPropMapping>;
+} as const satisfies Record<string, CharacterAscensionBonus>;
