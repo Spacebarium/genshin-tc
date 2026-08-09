@@ -3,19 +3,19 @@ import path from "node:path";
 
 import type { WeaponGameId } from "@/engine/constants/weapon-map";
 import { WEAPON_ID_MAP } from "@/engine/constants/weapon-map";
+import type { GeneratedWeaponData, GeneratedWeaponDatabase } from "@/engine/types/weapon-data";
 import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map.ts";
 import { loadWeaponGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
-
-type RawWeaponProp = {
-  initValue: number;
-  propType: string;
-  type: string;
-};
 
 type RawWeapon = {
   id: number;
   weaponPromoteId: number;
-  weaponProp: RawWeaponProp[];
+
+  weaponProp: {
+    initValue: number;
+    propType: string;
+    type: string;
+  }[];
 };
 
 type RawWeaponPromotion = {
@@ -29,9 +29,12 @@ type RawWeaponPromotion = {
   }[];
 };
 
-function getPromotionValue(promotion: RawWeaponPromotion, propType: string): number {
-  return promotion.addProps.find((prop) => prop.propType === propType)?.value ?? 0;
-}
+// Weapon promotion addProps has a fixed layout:
+// [0]=FIGHT_PROP_BASE_ATTACK, [1]=CRITICAL, [2]=CRITICAL_HURT,
+// [3]=CHARGE_EFFICIENCY, [4]=ELEMENT_MASTERY.
+// Only the base ATK at [0] is ever populated; the secondary stat does not
+// grow with ascension (its base+curve fully describe it), so no other field
+// is read here.
 
 const weaponPath = path.resolve(".datamine-cache/WeaponExcelConfigData.json");
 const promotionPath = path.resolve(".datamine-cache/WeaponPromoteExcelConfigData.json");
@@ -44,7 +47,7 @@ function generateWeaponData(
   weapon: RawWeapon,
   promotions: RawWeaponPromotion[],
   growCurves: GrowCurves,
-) {
+): GeneratedWeaponData {
   const baseAtkProp = weapon.weaponProp[0];
   const secondaryProp = weapon.weaponProp[1];
 
@@ -54,6 +57,16 @@ function generateWeaponData(
 
   const secondaryStat = FIGHT_PROP_MAP[secondaryProp.propType as keyof typeof FIGHT_PROP_MAP];
 
+  // Some 1-star starter weapons have FIGHT_PROP_NONE as their secondary prop,
+  // i.e. no secondary stat at all.
+  const resolvedSecondaryStat = secondaryStat
+    ? {
+        ...secondaryStat,
+        base: secondaryProp.initValue,
+        curve: growCurves[secondaryProp.type],
+      }
+    : null;
+
   return {
     id: weapon.id,
 
@@ -62,24 +75,17 @@ function generateWeaponData(
       curve: growCurves[baseAtkProp.type],
     },
 
-    secondaryStat: {
-      stat: secondaryStat,
-      base: secondaryProp.initValue,
-      curve: growCurves[secondaryProp.type],
-    },
+    secondaryStat: resolvedSecondaryStat,
 
     ascensions: weaponPromotions.map((promotion) => ({
       ascension: promotion.promoteLevel,
       normalMaxLevel: promotion.unlockMaxLevel,
-
-      baseAtk: getPromotionValue(promotion, "FIGHT_PROP_BASE_ATTACK"),
-
-      secondaryStat: secondaryProp ? getPromotionValue(promotion, secondaryProp.propType) : 0,
+      baseAtk: promotion.addProps[0].value,
     })),
   };
 }
 
-const generatedWeapons = Object.fromEntries(
+const generatedWeapons: GeneratedWeaponDatabase = Object.fromEntries(
   weapons
     .filter((weapon) => weapon.id in WEAPON_ID_MAP)
     .map((weawpon) => {

@@ -39,16 +39,6 @@ type RawPromotion = {
   }[];
 };
 
-function getGrowCurve(character: RawCharacter, propType: string): string {
-  const entry = character.propGrowCurves.find((curve) => curve.type === propType);
-  if (!entry) throw new Error(`Missing grow curve for ${propType}`);
-  return entry.growCurve;
-}
-
-function getPromotionValue(promotion: RawPromotion, propType: string): number {
-  return promotion.addProps.find((prop) => prop.propType === propType)?.value ?? 0;
-}
-
 const characterPath = path.resolve(".datamine-cache/AvatarExcelConfigData.json");
 const promotionPath = path.resolve(".datamine-cache/AvatarPromoteExcelConfigData.json");
 const characters: RawCharacter[] = JSON.parse(await fs.readFile(characterPath, "utf8"));
@@ -61,10 +51,6 @@ function generateCharacterData(
   promotions: RawPromotion[],
   growCurves: GrowCurves,
 ): GeneratedCharacterData {
-  const hpCurve = getGrowCurve(character, "FIGHT_PROP_BASE_HP");
-  const atkCurve = getGrowCurve(character, "FIGHT_PROP_BASE_ATTACK");
-  const defCurve = getGrowCurve(character, "FIGHT_PROP_BASE_DEFENSE");
-
   const characterPromotions = promotions
     .filter((promotion) => promotion.avatarPromoteId === character.avatarPromoteId)
     .sort((a, b) => a.promoteLevel - b.promoteLevel);
@@ -79,9 +65,9 @@ function generateCharacterData(
     },
 
     curves: {
-      hp: growCurves[hpCurve],
-      atk: growCurves[atkCurve],
-      def: growCurves[defCurve],
+      hp: growCurves[character.propGrowCurves[0].growCurve],
+      atk: growCurves[character.propGrowCurves[1].growCurve],
+      def: growCurves[character.propGrowCurves[2].growCurve],
     },
 
     inherent: {
@@ -96,15 +82,20 @@ function generateCharacterData(
       const mappedAscensionProp =
         FIGHT_PROP_MAP[ascensionProp.propType as keyof typeof FIGHT_PROP_MAP];
 
+      // Character promotion addProps has a fixed layout:
+      // [0]=FIGHT_PROP_BASE_HP, [1]=FIGHT_PROP_BASE_DEFENSE,
+      // [2]=FIGHT_PROP_BASE_ATTACK, [3]=ascension bonus stat.
+      const base = {
+        hp: promotion.addProps[0].value,
+        atk: promotion.addProps[2].value,
+        def: promotion.addProps[1].value,
+      };
+
       return {
         ascension: promotion.promoteLevel,
         normalMaxLevel: promotion.unlockMaxLevel,
 
-        base: {
-          hp: getPromotionValue(promotion, "FIGHT_PROP_BASE_HP"),
-          atk: getPromotionValue(promotion, "FIGHT_PROP_BASE_ATTACK"),
-          def: getPromotionValue(promotion, "FIGHT_PROP_BASE_DEFENSE"),
-        },
+        base,
 
         bonusStat: {
           ...mappedAscensionProp,
