@@ -1,4 +1,3 @@
-import type { CharacterKey } from "@/engine/constants/character-map";
 import type { DamageElement } from "@/engine/constants/elements";
 import type { BaseStatKey, BasicStatKey } from "@/engine/types/core";
 
@@ -34,4 +33,4 @@ export type GeneratedCharacterData = {
   }[];
 };
 
-export type GeneratedCharacterDatabase = Partial<Record<CharacterKey, GeneratedCharacterData>>;
+export type GeneratedCharacterDatabase = Record<string, GeneratedCharacterData>;

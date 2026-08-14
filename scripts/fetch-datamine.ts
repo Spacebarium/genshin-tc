@@ -16,7 +16,6 @@ const files = [
 
 async function fetchFile(filePath: string) {
   const url = `https://gitlab.com/Dimbreath/animegamedata2/-/raw/main/${filePath}`;
-
   const response = await fetch(url);
 
   if (!response.ok) {
@@ -24,7 +23,6 @@ async function fetchFile(filePath: string) {
   }
 
   const data = await response.text();
-
   const outputPath = path.join(CACHE_DIR, path.basename(filePath));
 
   await fs.writeFile(outputPath, data);

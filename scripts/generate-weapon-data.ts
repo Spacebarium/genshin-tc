@@ -1,14 +1,35 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import type { WeaponGameId } from "@/engine/constants/weapon-map";
-import { WEAPON_ID_MAP } from "@/engine/constants/weapon-map";
 import type { GeneratedWeaponData, GeneratedWeaponDatabase } from "@/engine/types/weapon-data";
 import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map.ts";
 import { loadWeaponGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
+import { nameToKey } from "./datamine/utils";
+import { loadTextMap } from "./load-text-map";
+
+const ID_BLACKLIST = [
+  11421, // Prized Isshin Blade
+  11429, // Sword of Narzissenkreuz
+  11506, // Primordial Jade Cutter
+  11507, // One Side
+  12304, // Quartz
+  13506, // Deicide
+  14306, // Amber Bead
+  15504, // Kunwu's Wyrmbane
+  15505, // Primordial Jade Vista
+  15506, // Mirror Breaker
+  12505, // Primordial Jade Greatsword
+  12506, // The Other Side
+  13304, // The Flagstaff
+  11420, // Prized Isshin Blade
+  15306, // Ebony Bow
+  14503, // Lost Ballade
+  11419, // Prized Isshin Blade
+];
 
 type RawWeapon = {
   id: number;
+  nameTextMapHash: number;
   weaponPromoteId: number;
 
   weaponProp: {
@@ -41,7 +62,7 @@ const promotionPath = path.resolve(".datamine-cache/WeaponPromoteExcelConfigData
 const weapons: RawWeapon[] = JSON.parse(await fs.readFile(weaponPath, "utf8"));
 const promotions: RawWeaponPromotion[] = JSON.parse(await fs.readFile(promotionPath, "utf8"));
 
-const growCurves = await loadWeaponGrowCurves();
+const [growCurves, textMap] = await Promise.all([loadWeaponGrowCurves(), loadTextMap()]);
 
 function generateWeaponData(
   weapon: RawWeapon,
@@ -77,25 +98,56 @@ function generateWeaponData(
 
     secondaryStat: resolvedSecondaryStat,
 
-    ascensions: weaponPromotions.map((promotion) => ({
-      ascension: promotion.promoteLevel,
+    ascensions: weaponPromotions.map((promotion, index) => ({
+      ascension: promotion.promoteLevel ?? index,
       normalMaxLevel: promotion.unlockMaxLevel,
-      baseAtk: promotion.addProps[0].value,
+      baseAtk: promotion.addProps[0]?.value ?? 0,
     })),
   };
 }
 
 const generatedWeapons: GeneratedWeaponDatabase = Object.fromEntries(
   weapons
-    .filter((weapon) => weapon.id in WEAPON_ID_MAP)
-    .map((weawpon) => {
-      const id = weawpon.id as WeaponGameId;
-      const key = WEAPON_ID_MAP[id];
+    .filter(
+      (weapon) => !!textMap[String(weapon.nameTextMapHash)] && !ID_BLACKLIST.includes(weapon.id),
+    )
+    .map((weapon) => {
+      const name = textMap[String(weapon.nameTextMapHash)];
+      const key = nameToKey(name);
 
-      return [key, generateWeaponData(weawpon, promotions, growCurves)];
+      return [key, generateWeaponData(weapon, promotions, growCurves)];
     }),
 );
 
 const outputPath = path.resolve("src/engine/generated/weapons.json");
+const previousWeapons: GeneratedWeaponDatabase = await fs
+  .readFile(outputPath, "utf8")
+  .then(JSON.parse)
+  .catch(() => ({}));
+
+const previousIds = new Set(Object.values(previousWeapons).map((character) => character.id));
+const newWeapons = Object.entries(generatedWeapons).filter(
+  ([, weapon]) => !previousIds.has(weapon.id),
+);
+
+if (newWeapons.length > 0) {
+  console.log(`\n${newWeapons.length} new weapons detected:`);
+  for (const [key, weapon] of newWeapons) {
+    console.log(`+ ${weapon.id}: ${key}`);
+  }
+}
+
+const currentIds = new Set(Object.values(generatedWeapons).map((character) => character.id));
+const removedWeapons = Object.entries(previousWeapons).filter(
+  ([, weapon]) => !currentIds.has(weapon.id),
+);
+
+if (removedWeapons.length > 0) {
+  console.log(`\n${removedWeapons.length} weapons removed:`);
+  for (const [key, weapon] of removedWeapons) {
+    console.log(`+ ${weapon.id}: ${key}`);
+  }
+}
+
 await fs.mkdir(path.dirname(outputPath), { recursive: true });
 await fs.writeFile(outputPath, JSON.stringify(generatedWeapons, null, 2), "utf8");
