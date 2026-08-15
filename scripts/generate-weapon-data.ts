@@ -1,7 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import type { GeneratedWeaponData, GeneratedWeaponDatabase } from "@/engine/types/weapon-data";
+import type {
+  GeneratedWeaponData,
+  GeneratedWeaponDatabase,
+  GeneratedWeaponRefinement,
+  RefinementValues,
+} from "@/engine/types/weapon-data";
 import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map.ts";
 import { loadWeaponGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
 import { nameToKey } from "./datamine/utils";
@@ -31,12 +36,25 @@ type RawWeapon = {
   id: number;
   nameTextMapHash: number;
   weaponPromoteId: number;
+  skillAffix: number[];
 
   weaponProp: {
     initValue: number;
     propType: string;
     type: string;
   }[];
+};
+
+type RawEquipAffix = {
+  id: number;
+  level?: number;
+
+  addProps: {
+    propType?: string;
+    value?: number;
+  }[];
+
+  paramList: number[];
 };
 
 type RawWeaponPromotion = {
@@ -59,14 +77,70 @@ type RawWeaponPromotion = {
 
 const weaponPath = path.resolve(".datamine-cache/WeaponExcelConfigData.json");
 const promotionPath = path.resolve(".datamine-cache/WeaponPromoteExcelConfigData.json");
+const affixPath = path.resolve(".datamine-cache/EquipAffixExcelConfigData.json");
 const weapons: RawWeapon[] = JSON.parse(await fs.readFile(weaponPath, "utf8"));
 const promotions: RawWeaponPromotion[] = JSON.parse(await fs.readFile(promotionPath, "utf8"));
+const affixes: RawEquipAffix[] = JSON.parse(await fs.readFile(affixPath, "utf8"));
 
 const [growCurves, textMap] = await Promise.all([loadWeaponGrowCurves(), loadTextMap()]);
+
+// removes trailing zeroes only
+function trimParams(params: number[]): number[] {
+  let end = params.length;
+  while (end > 0 && params[end - 1] === 0) end--;
+  return params.slice(0, end);
+}
+
+function buildRefinement(
+  affixes: RawEquipAffix[],
+  refinementId: number,
+): GeneratedWeaponRefinement {
+  const refinementRows = affixes
+    .filter((affix) => affix.id === refinementId)
+    .sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
+
+  const basic: GeneratedWeaponRefinement["basic"] = {};
+  const damageBonuses: GeneratedWeaponRefinement["damageBonuses"] = {};
+
+  const propTypes = Array.from(
+    new Set(
+      refinementRows.flatMap((row) => row.addProps.map((prop) => prop.propType).filter(Boolean)),
+    ),
+  );
+
+  for (const propType of propTypes) {
+    const mapped = FIGHT_PROP_MAP[propType as keyof typeof FIGHT_PROP_MAP];
+    if (!mapped) continue;
+
+    const values = [
+      -1,
+      ...refinementRows.map(
+        (row) => row.addProps.find((prop) => prop.propType === propType)?.value ?? 0,
+      ),
+    ] as RefinementValues;
+
+    if (mapped.type === "stat") {
+      basic[mapped.stat] = values;
+    } else {
+      damageBonuses[mapped.element] = values;
+    }
+  }
+
+  const trimmedParams = refinementRows.map((row) => trimParams(row.paramList));
+  const paramCount = Math.max(0, ...trimmedParams.map((params) => params.length));
+  const params: RefinementValues[] = Array.from(
+    { length: paramCount },
+    (_, paramIndex) =>
+      [-1, ...trimmedParams.map((row) => row[paramIndex] ?? 0)] as RefinementValues,
+  );
+
+  return { basic, damageBonuses, params };
+}
 
 function generateWeaponData(
   weapon: RawWeapon,
   promotions: RawWeaponPromotion[],
+  affixes: RawEquipAffix[],
   growCurves: GrowCurves,
 ): GeneratedWeaponData {
   const baseAtkProp = weapon.weaponProp[0];
@@ -103,6 +177,8 @@ function generateWeaponData(
       normalMaxLevel: promotion.unlockMaxLevel,
       baseAtk: promotion.addProps[0]?.value ?? 0,
     })),
+
+    refinement: buildRefinement(affixes, weapon.skillAffix[0] ?? 0),
   };
 }
 
@@ -115,7 +191,7 @@ const generatedWeapons: GeneratedWeaponDatabase = Object.fromEntries(
       const name = textMap[String(weapon.nameTextMapHash)];
       const key = nameToKey(name);
 
-      return [key, generateWeaponData(weapon, promotions, growCurves)];
+      return [key, generateWeaponData(weapon, promotions, affixes, growCurves)];
     }),
 );
 
@@ -125,7 +201,7 @@ const previousWeapons: GeneratedWeaponDatabase = await fs
   .then(JSON.parse)
   .catch(() => ({}));
 
-const previousIds = new Set(Object.values(previousWeapons).map((character) => character.id));
+const previousIds = new Set(Object.values(previousWeapons).map((weapon) => weapon.id));
 const newWeapons = Object.entries(generatedWeapons).filter(
   ([, weapon]) => !previousIds.has(weapon.id),
 );
@@ -137,7 +213,7 @@ if (newWeapons.length > 0) {
   }
 }
 
-const currentIds = new Set(Object.values(generatedWeapons).map((character) => character.id));
+const currentIds = new Set(Object.values(generatedWeapons).map((weapon) => weapon.id));
 const removedWeapons = Object.entries(previousWeapons).filter(
   ([, weapon]) => !currentIds.has(weapon.id),
 );
@@ -145,7 +221,7 @@ const removedWeapons = Object.entries(previousWeapons).filter(
 if (removedWeapons.length > 0) {
   console.log(`\n${removedWeapons.length} weapons removed:`);
   for (const [key, weapon] of removedWeapons) {
-    console.log(`+ ${weapon.id}: ${key}`);
+    console.log(`- ${weapon.id}: ${key}`);
   }
 }
 

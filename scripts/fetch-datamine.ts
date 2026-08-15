@@ -10,8 +10,9 @@ const files = [
   "ExcelBinOutput/WeaponExcelConfigData.json",
   "ExcelBinOutput/WeaponCurveExcelConfigData.json",
   "ExcelBinOutput/WeaponPromoteExcelConfigData.json",
+  "ExcelBinOutput/EquipAffixExcelConfigData.json",
   "TextMap/TextMapEN.json",
-  "TextMap/TextMap_MediumEN.json"
+  "TextMap/TextMap_MediumEN.json",
 ];
 
 async function fetchFile(filePath: string) {

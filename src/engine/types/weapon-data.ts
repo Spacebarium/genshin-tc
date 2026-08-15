@@ -15,6 +15,21 @@ export type WeaponSecondaryStat =
       curve: number[];
     };
 
+/**
+ * Sentinel-first refinement values: [-1, R1, ...].
+ * Not a fixed-length tuple because quest/event weapons can have fewer than 5
+ * refinements (e.g. R1 only). Also kept as plain number[] so it casts
+ * directly from JSON (tuples would require an `as unknown` bridge).
+ * Index by refinement rank: values[1] = R1 ... values[5] = R5.
+ */
+export type RefinementValues = number[];
+
+export type GeneratedWeaponRefinement = {
+  basic: Partial<Record<BasicStatKey, RefinementValues>>;
+  damageBonuses: Partial<Record<DamageElement, RefinementValues>>;
+  params: RefinementValues[];
+};
+
 export type GeneratedWeaponData = {
   id: number;
 
@@ -31,6 +46,8 @@ export type GeneratedWeaponData = {
     normalMaxLevel: number;
     baseAtk: number;
   }[];
+
+  refinement: GeneratedWeaponRefinement;
 };
 
 export type GeneratedWeaponDatabase = Record<string, GeneratedWeaponData>;
