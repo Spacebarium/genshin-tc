@@ -1,7 +1,5 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-
 import { transposeLevelledParams, trimParams } from "./params";
+import { readJson } from "./utils";
 
 const INHERENT_PROUD_SKILL_OPENS_KEY = "BOIOJNENKHP";
 const LOCKED_PROUD_SKILL_OPENS_KEY = "EIBOFEEGGID";
@@ -63,13 +61,6 @@ export type CharacterKitDatamine = {
   proudSkillsByGroup: Map<number, RawProudSkill[]>;
   talents: Map<number, RawTalent>;
 };
-
-async function readJson<T>(filename: string): Promise<T> {
-  const inputPath = path.resolve(".datamine-cache", filename);
-  const raw = await fs.readFile(inputPath, "utf8");
-
-  return JSON.parse(raw) as T;
-}
 
 export async function loadCharacterKitDatamine(): Promise<CharacterKitDatamine> {
   const [rawSkillDepots, rawSkills, rawProudSkills, rawTalents] = await Promise.all([

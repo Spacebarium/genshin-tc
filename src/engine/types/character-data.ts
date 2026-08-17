@@ -50,12 +50,12 @@ export type GeneratedCharacterParams = {
 
   lockedPassive?: number[];
 
-  constellation1: number[];
-  constellation2: number[];
-  constellation3: number[];
-  constellation4: number[];
-  constellation5: number[];
-  constellation6: number[];
+  c1: number[];
+  c2: number[];
+  c3: number[];
+  c4: number[];
+  c5: number[];
+  c6: number[];
 };
 
 /**
@@ -68,28 +68,28 @@ export type GeneratedCharacterParams = {
  *
  * Constellation ids are AvatarTalent ids.
  */
-export type GeneratedCharacterParamIds = {
-  skillDepot: number;
+// export type GeneratedCharacterParamIds = {
+//   skillDepot: number;
 
-  normal: number;
-  skill: number;
-  burst: number;
+//   normal: number;
+//   skill: number;
+//   burst: number;
 
-  sprint?: number;
+//   sprint?: number;
 
-  passive1?: number;
-  passive2?: number;
-  passive3?: number;
+//   passive1?: number;
+//   passive2?: number;
+//   passive3?: number;
 
-  lockedPassive?: number;
+//   lockedPassive?: number;
 
-  constellation1: number;
-  constellation2: number;
-  constellation3: number;
-  constellation4: number;
-  constellation5: number;
-  constellation6: number;
-};
+//   constellation1: number;
+//   constellation2: number;
+//   constellation3: number;
+//   constellation4: number;
+//   constellation5: number;
+//   constellation6: number;
+// };
 
 export type GeneratedCharacterData = {
   /**
@@ -115,7 +115,7 @@ export type GeneratedCharacterData = {
     bonusStat: CharacterAscensionBonus;
   }[];
 
-  paramIds: GeneratedCharacterParamIds;
+  // paramIds: GeneratedCharacterParamIds;
   params: GeneratedCharacterParams;
 };
 

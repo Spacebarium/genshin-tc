@@ -5,7 +5,6 @@ import stringify from "json-stringify-pretty-compact";
 import type {
   GeneratedCharacterData,
   GeneratedCharacterDatabase,
-  GeneratedCharacterParamIds,
   GeneratedCharacterParams,
 } from "@/engine/types/character-data";
 
@@ -21,7 +20,7 @@ import {
   type RawSkillDepot,
 } from "./datamine/load-character-kit-data";
 import { loadAvatarGrowCurves, type GrowCurves } from "./datamine/load-grow-curves";
-import { nameToKey } from "./datamine/utils";
+import { nameToKey, readJson } from "./datamine/utils";
 import { loadTextMap } from "./load-text-map";
 
 const TRAVELER_ID_MAP = {
@@ -30,7 +29,7 @@ const TRAVELER_ID_MAP = {
 } as const;
 
 const ID_BLACKLIST = [
-  10000117, // mannequin
+  10000117, // manekin
   10000118,
   10000134, // tps
   10000135,
@@ -44,7 +43,7 @@ const ID_BLACKLIST = [
  *   pyro,
  *   hydro,
  *   anemo,
- *   unused,
+ *   cryo,
  *   geo,
  *   electro,
  *   dendro,
@@ -54,6 +53,7 @@ const TRAVELER_DEPOT_INDEX = {
   pyro: 1,
   hydro: 2,
   anemo: 3,
+  cryo: 4,
   geo: 5,
   electro: 6,
   dendro: 7,
@@ -96,12 +96,9 @@ type RawPromotion = {
   }[];
 };
 
-const characterPath = path.resolve(".datamine-cache/AvatarExcelConfigData.json");
-const promotionPath = path.resolve(".datamine-cache/AvatarPromoteExcelConfigData.json");
-const characters: RawCharacter[] = JSON.parse(await fs.readFile(characterPath, "utf8"));
-const promotions: RawPromotion[] = JSON.parse(await fs.readFile(promotionPath, "utf8"));
-
-const [growCurves, textMap, kitDatamine] = await Promise.all([
+const [rawCharacters, rawPromotions, growCurves, textMap, kitDatamine] = await Promise.all([
+  readJson<RawCharacter[]>("AvatarExcelConfigData.json"),
+  readJson<RawPromotion[]>("AvatarPromoteExcelConfigData.json"),
   loadAvatarGrowCurves(),
   loadTextMap(),
   loadCharacterKitDatamine(),
@@ -130,10 +127,7 @@ function getCharacterKey(character: RawCharacter, textMap: Record<string, string
 function buildParams(
   datamine: CharacterKitDatamine,
   depot: RawSkillDepot,
-): {
-  paramIds: GeneratedCharacterParamIds;
-  params: GeneratedCharacterParams;
-} {
+): GeneratedCharacterParams {
   const normalId = depot.skills[0];
   const skillId = depot.skills[1];
   const sprintId = depot.skills[2] || undefined;
@@ -141,39 +135,32 @@ function buildParams(
 
   const passiveIds = getInherentProudSkillGroupIds(depot);
   const lockedPassiveIds = getLockedProudSkillGroupIds(depot);
-  const [
-    constellation1,
-    constellation2,
-    constellation3,
-    constellation4,
-    constellation5,
-    constellation6,
-  ] = depot.talents;
+  const [c1, c2, c3, c4, c5, c6] = depot.talents;
 
-  const paramIds: GeneratedCharacterParamIds = {
-    skillDepot: depot.id,
+  // const paramIds: GeneratedCharacterParamIds = {
+  //   skillDepot: depot.id,
 
-    normal: normalId,
-    skill: skillId,
-    burst: burstId,
+  //   normal: normalId,
+  //   skill: skillId,
+  //   burst: burstId,
 
-    ...(sprintId ? { sprint: sprintId } : {}),
-    ...(passiveIds[0] ? { passive1: passiveIds[0] } : {}),
-    ...(passiveIds[1] ? { passive2: passiveIds[1] } : {}),
-    ...(passiveIds[2] ? { passive3: passiveIds[2] } : {}),
-    ...(lockedPassiveIds[0]
-      ? {
-          lockedPassive: lockedPassiveIds[0],
-        }
-      : {}),
+  //   ...(sprintId ? { sprint: sprintId } : {}),
+  //   ...(passiveIds[0] ? { passive1: passiveIds[0] } : {}),
+  //   ...(passiveIds[1] ? { passive2: passiveIds[1] } : {}),
+  //   ...(passiveIds[2] ? { passive3: passiveIds[2] } : {}),
+  //   ...(lockedPassiveIds[0]
+  //     ? {
+  //         lockedPassive: lockedPassiveIds[0],
+  //       }
+  //     : {}),
 
-    constellation1,
-    constellation2,
-    constellation3,
-    constellation4,
-    constellation5,
-    constellation6,
-  };
+  //   constellation1,
+  //   constellation2,
+  //   constellation3,
+  //   constellation4,
+  //   constellation5,
+  //   constellation6,
+  // };
 
   const params: GeneratedCharacterParams = {
     normal: getSkillParams(datamine, normalId),
@@ -206,18 +193,15 @@ function buildParams(
         }
       : {}),
 
-    constellation1: getTalentParams(datamine, constellation1),
-    constellation2: getTalentParams(datamine, constellation2),
-    constellation3: getTalentParams(datamine, constellation3),
-    constellation4: getTalentParams(datamine, constellation4),
-    constellation5: getTalentParams(datamine, constellation5),
-    constellation6: getTalentParams(datamine, constellation6),
+    c1: getTalentParams(datamine, c1),
+    c2: getTalentParams(datamine, c2),
+    c3: getTalentParams(datamine, c3),
+    c4: getTalentParams(datamine, c4),
+    c5: getTalentParams(datamine, c5),
+    c6: getTalentParams(datamine, c6),
   };
 
-  return {
-    paramIds,
-    params,
-  };
+  return params;
 }
 
 function generateCharacterData(
@@ -231,7 +215,7 @@ function generateCharacterData(
     .filter((promotion) => promotion.avatarPromoteId === character.avatarPromoteId)
     .sort((a, b) => (a.promoteLevel ?? 0) - (b.promoteLevel ?? 0));
 
-  const { paramIds, params } = buildParams(kitDatamine, depot);
+  const params = buildParams(kitDatamine, depot);
 
   return {
     id: character.id,
@@ -278,7 +262,7 @@ function generateCharacterData(
       };
     }),
 
-    paramIds,
+    // paramIds,
     params,
   };
 }
@@ -296,7 +280,7 @@ function generateRegularCharacter(character: RawCharacter): [string, GeneratedCh
     throw new Error(`Missing skill depot ${character.skillDepotId} for ${key}`);
   }
 
-  return [key, generateCharacterData(character, depot, promotions, growCurves, kitDatamine)];
+  return [key, generateCharacterData(character, depot, rawPromotions, growCurves, kitDatamine)];
 }
 
 /**
@@ -326,7 +310,7 @@ function generateTravelerCharacters(character: RawCharacter): [string, Generated
 
     entries.push([
       `${baseKey}-${element}`,
-      generateCharacterData(character, depot, promotions, growCurves, kitDatamine),
+      generateCharacterData(character, depot, rawPromotions, growCurves, kitDatamine),
     ]);
   }
 
@@ -334,7 +318,7 @@ function generateTravelerCharacters(character: RawCharacter): [string, Generated
 }
 
 const generatedCharacters: GeneratedCharacterDatabase = Object.fromEntries(
-  characters
+  rawCharacters
     .filter(
       (character) =>
         character.id >= 10000002 &&

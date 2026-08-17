@@ -10,7 +10,7 @@ import type {
 } from "@/engine/types/weapon-data";
 import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map.ts";
 import { loadWeaponGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
-import { nameToKey } from "./datamine/utils";
+import { nameToKey, readJson } from "./datamine/utils";
 import { loadTextMap } from "./load-text-map";
 import { trimParams } from "./datamine/params";
 
@@ -77,14 +77,13 @@ type RawWeaponPromotion = {
 // grow with ascension (its base+curve fully describe it), so no other field
 // is read here.
 
-const weaponPath = path.resolve(".datamine-cache/WeaponExcelConfigData.json");
-const promotionPath = path.resolve(".datamine-cache/WeaponPromoteExcelConfigData.json");
-const affixPath = path.resolve(".datamine-cache/EquipAffixExcelConfigData.json");
-const weapons: RawWeapon[] = JSON.parse(await fs.readFile(weaponPath, "utf8"));
-const promotions: RawWeaponPromotion[] = JSON.parse(await fs.readFile(promotionPath, "utf8"));
-const affixes: RawEquipAffix[] = JSON.parse(await fs.readFile(affixPath, "utf8"));
-
-const [growCurves, textMap] = await Promise.all([loadWeaponGrowCurves(), loadTextMap()]);
+const [rawWeapons, rawWeaponPromotions, rawEquipAffixes, growCurves, textMap] = await Promise.all([
+  readJson<RawWeapon[]>("WeaponExcelConfigData.json"),
+  readJson<RawWeaponPromotion[]>("WeaponPromoteExcelConfigData.json"),
+  readJson<RawEquipAffix[]>("EquipAffixExcelConfigData.json"),
+  loadWeaponGrowCurves(),
+  loadTextMap(),
+]);
 
 function buildRefinement(
   affixes: RawEquipAffix[],
@@ -178,7 +177,7 @@ function generateWeaponData(
 }
 
 const generatedWeapons: GeneratedWeaponDatabase = Object.fromEntries(
-  weapons
+  rawWeapons
     .filter(
       (weapon) => !!textMap[String(weapon.nameTextMapHash)] && !ID_BLACKLIST.includes(weapon.id),
     )
@@ -186,7 +185,7 @@ const generatedWeapons: GeneratedWeaponDatabase = Object.fromEntries(
       const name = textMap[String(weapon.nameTextMapHash)];
       const key = nameToKey(name);
 
-      return [key, generateWeaponData(weapon, promotions, affixes, growCurves)];
+      return [key, generateWeaponData(weapon, rawWeaponPromotions, rawEquipAffixes, growCurves)];
     }),
 );
 
