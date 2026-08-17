@@ -1,43 +1,78 @@
 import type { DamageElement } from "@/engine/constants/elements";
 
 /**
- * Core type model for the genshin-tc damage engine.
+ * Core type model for the genshin-tc calculation engine.
  *
- * Ordered to build up the combat system as you read down:
- * vocabulary -> abilities -> damage instances -> resolved numbers -> modifiers
- * (values, conditions, shapes) -> effects -> runtime state.
+ * Core owns:
+ * - combat/calculation vocabulary
+ * - attack definitions
+ * - value expressions
+ * - contributions
+ * - effects
+ * - calculation state
+ *
+ * Core does NOT own:
+ * - timeline scheduling
+ * - durations
+ * - automatic combat simulation
+ * - buff activation/deactivation timing
  */
 
 // ============================================================================
-// 1. Combat vocabulary - shared keys used throughout the engine
+// 1. Combat vocabulary
 // ============================================================================
 
-export type BaseStatKey = "hp" | "atk" | "def";
-export type BasicStatKey =
+/**
+ * Writable components of character stats.
+ *
+ * Important:
+ * `flatAtk` means the additive ATK component.
+ * `atk` means the final derived ATK value.
+ */
+export type CharacterStatComponent =
   | "baseHp"
-  | "hp"
+  | "flatHp"
   | "hpPercent"
   | "baseAtk"
-  | "atk"
+  | "flatAtk"
   | "atkPercent"
   | "baseDef"
-  | "def"
+  | "flatDef"
   | "defPercent"
   | "em"
   | "critRate"
   | "critDamage"
   | "energyRecharge"
   | "healingBonus";
-export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
+
+/**
+ * Values that formulas and expressions may read.
+ *
+ * Base stats are readable because mechanics such as Bennett Burst
+ * explicitly scale from Base ATK.
+ */
 export type CharacterStatKey =
-  "hp" | "atk" | "def" | "em" | "critRate" | "critDamage" | "energyRecharge" | "healingBonus";
+  | "baseHp"
+  | "hp"
+  | "baseAtk"
+  | "atk"
+  | "baseDef"
+  | "def"
+  | "em"
+  | "critRate"
+  | "critDamage"
+  | "energyRecharge"
+  | "healingBonus";
 
+export type BaseStatKey = "hp" | "atk" | "def";
+export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
 export type TalentKey = "normal" | "skill" | "burst";
-
 export type AttackCategory = "normal" | "charged" | "plunge" | "skill" | "burst";
 export type CritMode = "average" | "crit" | "non-crit";
 
-export type DirectHitReaction = "vaporize" | "melt" | "aggravate" | "spread";
+export type AmplifyingReaction = "vaporize" | "melt";
+export type CatalyzeReaction = "aggravate" | "spread";
+export type DirectHitReaction = AmplifyingReaction | CatalyzeReaction;
 
 export type TransformativeReaction =
   | "overloaded"
@@ -53,54 +88,225 @@ export type TransformativeReaction =
 export type LunarReaction = "lunar-charged" | "lunar-bloom" | "lunar-crystallize";
 export type StellarReaction = "stellar-conduct" | "stellar-swirl";
 export type SpecialReaction = LunarReaction | StellarReaction;
+export type Reaction = DirectHitReaction | TransformativeReaction | SpecialReaction;
+
+export type SpecialReactionMode = "direct" | "indirect";
 
 export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
 
 // ============================================================================
-// 2. Abilities - how an attack is defined
+// 2. Value expressions
 // ============================================================================
 
-/** A resolved motion-value term at one selected talent level. */
-export type MotionValueTerm = {
-  stat: MotionValueStatKey;
-  multiplier: number;
+/**
+ * A value expression may need to read a character other than the character
+ * whose attack is currently being calculated.
+ *
+ * Examples:
+ *
+ * Bennett Burst:
+ *   stat("effect-owner", "baseAtk")
+ *
+ * Shenhe Quill:
+ *   stat("effect-owner", "atk")
+ *
+ * Hunter's Path:
+ *   stat("effect-owner", "em")
+ *
+ * An intrinsic attack formula:
+ *   stat("attack-owner", "hp")
+ */
+export type CharacterSubject =
+  | "effect-owner"
+  | "attack-owner"
+  | "recipient"
+  | {
+      type: "character";
+      id: string;
+    };
+
+export type ConstantValue = {
+  type: "constant";
+  value: number;
 };
 
-/** A motion-value table indexed by the attack's talent level. */
+export type ConstantFactor = {
+  type: "constant";
+  value: number;
+};
+
+export type StatFactor =
+  | {
+      type: "stat";
+      subject: CharacterSubject;
+      stat: CharacterStatKey;
+    }
+  | {
+      type: "stat-above-baseline";
+      subject: CharacterSubject;
+      stat: CharacterStatKey;
+      baseline: number;
+    };
+
+export type InputFactor = {
+  type: "input";
+  key: string;
+  maxInputValue?: number;
+};
+
+export type TalentFactor = {
+  type: "talent";
+  subject: CharacterSubject;
+  talent: TalentKey;
+  values: readonly number[];
+};
+
+export type RefinementFactor = {
+  type: "refinement";
+  subject: CharacterSubject;
+  values: readonly number[];
+};
+
+export type ValueFactor =
+  ConstantFactor | StatFactor | InputFactor | TalentFactor | RefinementFactor;
+
+export type ProductValue = {
+  type: "product";
+  factors: readonly ValueFactor[];
+};
+
+export type InputLookupValue = {
+  type: "input-lookup";
+  key: string;
+  values: Readonly<Record<number, ValueExpression>>;
+};
+
+export type StackedValue = {
+  type: "stacked";
+  key: string;
+  maxStacks: number;
+  valuePerStack: ValueExpression;
+};
+
+export type InputBranchCase = {
+  operator: ComparisonOperator;
+  value: number;
+  result: ValueExpression;
+};
+
+export type InputBranchValue = {
+  type: "input-branch";
+  key: string;
+  cases: readonly InputBranchCase[];
+};
+
+export type CappedValue = {
+  type: "capped";
+  value: ValueExpression;
+  maximum: ValueExpression;
+};
+
+export type ValueExpression =
+  ConstantValue | ProductValue | InputLookupValue | StackedValue | InputBranchValue | CappedValue;
+
+// ============================================================================
+// 3. Conditions
+// ============================================================================
+
+export type InputToggleCondition = {
+  type: "input-toggle";
+  key: string;
+};
+
+export type InputComparisonCondition = {
+  type: "input-comparison";
+  key: string;
+  operator: ComparisonOperator;
+  value: number;
+};
+
+export type Condition = InputToggleCondition | InputComparisonCondition;
+
+// ============================================================================
+// 4. Attack definitions
+// ============================================================================
+
 export type MotionValueTable = {
   stat: MotionValueStatKey;
   multipliers: readonly number[];
 };
 
+export type StandardDamageFormula = {
+  type: "standard";
+};
+
+export type DirectLunarDamageFormula = {
+  type: "direct-lunar";
+  reaction: LunarReaction;
+};
+
+export type DirectStellarDamageFormula = {
+  type: "direct-stellar";
+  reaction: StellarReaction;
+};
+
 export type AttackDamageFormula =
-  | {
-      type: "standard";
-    }
-  | {
-      type: "direct-lunar";
-      reaction: LunarReaction;
-    }
-  | {
-      type: "direct-stellar";
-      reaction: StellarReaction;
-    };
+  StandardDamageFormula | DirectLunarDamageFormula | DirectStellarDamageFormula;
+
+/**
+ * Modifications intrinsic to this particular attack's base formula.
+ *
+ * These are deliberately NOT generic Contributions.
+ *
+ * Examples:
+ * - Xingqiu C4 multiplying his Skill's MV-derived damage
+ * - Neuvillette A1 multiplying Judgment's scaling portion
+ * - Columbina C4 adding HP-based damage to Gravity Interference
+ */
+export type AttackFormulaModifiers = {
+  /**
+   * Multiplies the MV/stat-derived portion before additive base damage.
+   *
+   * Defaults to 1.
+   */
+  scalingMultiplier?: ValueExpression;
+
+  /**
+   * Flat amount intrinsic to this attack's base calculation.
+   *
+   * For a standard attack this participates as ordinary additive base damage.
+   * For a direct special reaction this participates as direct
+   * Reaction Additive Base DMG.
+   */
+  additiveBaseDamage?: ValueExpression;
+};
 
 export type AttackDefinition = {
   id: string;
   name: string;
+
   element: DamageElement;
   category: AttackCategory | null;
+
   damageFormula: AttackDamageFormula;
   motionValues: readonly MotionValueTable[];
+
+  formulaModifiers?: AttackFormulaModifiers;
 };
 
 // ============================================================================
-// 3. Damage instances - what gets calculated in a rotation
+// 5. Damage instances
 // ============================================================================
 
 export type AttackDamageInstance = {
   type: "attack";
   attackId: string;
+
+  /**
+   * Reaction applied to an otherwise standard hit.
+   *
+   * e.g. Vape, Melt, Spread, Aggravate.
+   */
   reaction?: DirectHitReaction;
 };
 
@@ -109,316 +315,209 @@ export type TransformativeReactionInstance = {
   reaction: TransformativeReaction;
 };
 
-export type DamageInstance = AttackDamageInstance | TransformativeReactionInstance;
+export type IndirectSpecialReactionInstance = {
+  type: "indirect-special-reaction";
+  reaction: SpecialReaction;
+};
+
+export type DamageInstance =
+  AttackDamageInstance | TransformativeReactionInstance | IndirectSpecialReactionInstance;
 
 // ============================================================================
-// 4. Resolved calculation stats
-// ============================================================================
-
-export type BasicStats = Record<BasicStatKey, number>;
-export type CharacterStats = Record<CharacterStatKey, number>;
-export type TalentLevels = Record<TalentKey, number>;
-
-export type DamageBonuses = {
-  all: number;
-  byElement: Partial<Record<DamageElement, number>>;
-  byCategory: Partial<Record<AttackCategory, number>>;
-};
-
-export type SpecialReactionStats = {
-  reactionCoefficients: Record<SpecialReaction, number>;
-  baseDamageBonuses: Partial<Record<SpecialReaction, number>>;
-  reactionBonuses: Partial<Record<SpecialReaction, number>>;
-  additiveBaseDamage: Partial<Record<SpecialReaction, number>>;
-};
-
-export type Elevation = {
-  all: number;
-  byReaction: Partial<Record<SpecialReaction, number>>;
-};
-
-/**
- * All resolved numeric attributes of a character used by damage calculations.
- * Basic stats retain their base, percent, and additive components so their
- * final values can be derived when needed.
- */
-export type ResolvedCharacterStats = {
-  basic: BasicStats;
-  damageBonuses: DamageBonuses;
-  specialReactions: SpecialReactionStats;
-  elevation: Elevation;
-};
-
-export type ResolvedEnemyStats = {
-  resistanceReduction: Partial<Record<DamageElement, number>>;
-  defenseReduction: number;
-};
-
-export type ResolvedAttackStats = {
-  additiveBaseDamage: number;
-  baseDamageMultiplier: number;
-};
-
-// ============================================================================
-// 5. Modifiers - how those numbers change
-//    5a. Modifier values - how a modifier's numeric amount is calculated
+// 6. Contribution applicability
 // ============================================================================
 
 /**
- * A fixed value.
- * e.g. Bennett C6: 15% Pyro DMG Bonus.
- */
-export type ConstantValue = {
-  type: "constant";
-  value: number;
-};
-
-/** A fixed factor inside a ProductValue. */
-export type ConstantFactor = {
-  type: "constant";
-  value: number;
-};
-
-/** Reads one resolved character stat. */
-export type StatFactor =
-  | {
-      type: "stat";
-      stat: CharacterStatKey;
-    }
-  | {
-      type: "stat-above-baseline";
-      stat: CharacterStatKey;
-      baseline: number;
-    };
-
-/**
- * Reads one player-controlled numeric input.
- * maxInputValue clamps the input before it participates in the product.
- */
-export type InputFactor = {
-  type: "input";
-  key: string;
-  maxInputValue?: number;
-};
-
-/** Reads one value from a talent-level table belonging to the current character. */
-export type TalentFactor = {
-  type: "talent";
-  talent: TalentKey;
-  values: readonly number[];
-};
-
-/** R1 - R5. */
-export type RefinementFactor = {
-  type: "refinement";
-  values: readonly number[];
-};
-
-export type ValueFactor =
-  ConstantFactor | StatFactor | InputFactor | TalentFactor | RefinementFactor;
-
-/**
- * Multiplies simple factors together.
+ * Describes which calculations are eligible to receive a contribution.
  *
- * Examples:
- * - Kazuha A4: EM x 0.0004
- * - Bennett Burst: Base ATK x Burst talent ratio
- * - Furina Fanfare: Fanfare x Burst talent ratio
- * - Arlecchino BoL: ATK x Bond of Life x Normal Attack talent ratio
- * - Iansan below 42 Nightsoul: ATK x Nightsoul points x 0.005
- * - Nahida A4: baseline 200EM for TKP buff
- */
-export type ProductValue = {
-  type: "product";
-  factors: readonly ValueFactor[];
-};
-
-/**
- * Selects a value by a player-controlled numeric input.
- * e.g. Neuvillette A1 at 1/2/3 stacks -> 110%/125%/160%.
- */
-export type InputLookupValue = {
-  type: "input-lookup";
-  key: string;
-  values: Readonly<Record<number, ModifierValue>>;
-};
-
-/**
- * Resolves a per-stack value using a player-controlled stack count.
- * maxStacks clamps the stack count before multiplication.
+ * This is deliberately separate from ContributionTarget.
  *
- * e.g. 4pc Long Night's Oath, Clorinde A1, Staff of the Scarlet Sands.
- */
-export type StackedValue = {
-  type: "stacked";
-  key: string;
-  maxStacks: number;
-  valuePerStack: ModifierValue;
-};
-
-export type InputBranchCase = {
-  operator: ComparisonOperator;
-  value: number;
-  result: ModifierValue;
-};
-
-/**
- * Selects the first matching value branch using one numeric input.
- * Cases are evaluated in declaration order.
+ * The target says:
+ *   "what numerical channel changes?"
  *
- * e.g. Iansan Burst using a different formula at 42 Nightsoul points.
+ * Applicability says:
+ *   "when does that contribution participate?"
  */
-export type InputBranchValue = {
-  type: "input-branch";
-  key: string;
-  cases: readonly InputBranchCase[];
+export type AttackApplicability = {
+  attackIds?: readonly string[];
+  elements?: readonly DamageElement[];
+  categories?: readonly AttackCategory[];
+
+  formulas?: readonly AttackDamageFormula["type"][];
 };
 
+export type Applicability = {
+  attack?: AttackApplicability;
+
+  /**
+   * Useful when applicability is reaction-dependent but the reaction
+   * is not itself part of the calculation channel.
+   */
+  reactions?: readonly Reaction[];
+};
+
+// ============================================================================
+// 7. Contribution targets
+// ============================================================================
+
 /**
- * Resolves a value and limits its output to a separately resolved maximum.
+ * The calculation destination of a numeric contribution.
  *
- * e.g. Iansan's Burst ATK buff capped by a talent-level value.
+ * These names intentionally follow Genshin / TC semantics instead of reducing
+ * everything to one generic stat map.
  */
-export type CappedValue = {
-  type: "capped";
-  value: ModifierValue;
-  maximum: ModifierValue;
-};
-
-export type ModifierValue =
-  ConstantValue | ProductValue | InputLookupValue | StackedValue | InputBranchValue | CappedValue;
-
-// ============================================================================
-//    5b. Modifier conditions - whether a modifier is active
-// ============================================================================
-
-/**
- * A player-declared binary state.
- * e.g. inside Bennett's Inspiration Field, Jade Shield active,
- * or a target being below an HP threshold that the engine does not track.
- */
-export type InputToggleCondition = {
-  type: "input-toggle";
-  key: string;
-};
-
-/**
- * Compares a player-controlled numeric input with a fixed threshold.
- * e.g. Bond of Life requirement, stack requirement, Nightsoul threshold.
- */
-export type InputComparisonCondition = {
-  type: "input-comparison";
-  key: string;
-  operator: ComparisonOperator;
-  value: number;
-};
-
-export type ModifierCondition = InputToggleCondition | InputComparisonCondition;
-
-// ============================================================================
-//    5c. Modifier shapes - where a resolved modifier value is applied
-// ============================================================================
-
-export type ModifierBase = {
-  value: ModifierValue;
-  condition?: ModifierCondition;
-};
-
-/** e.g. Mavuika C2, 4pc Noblesse Oblige, Bennett Burst. */
-export type StatModifier = ModifierBase & {
+export type StatContributionTarget = {
   type: "stat";
-  stat: BasicStatKey;
+  stat: CharacterStatComponent;
 };
 
-/** e.g. Hu Tao A4: 33% Pyro DMG Bonus. */
-export type DamageBonusModifier = ModifierBase & {
+export type DamageBonusContributionTarget = {
   type: "damage-bonus";
-  element?: DamageElement;
-  category?: AttackCategory;
 };
 
-/** e.g. 4pc Viridescent Venerer or Zhongli's Jade Shield. */
-export type ResistanceReductionModifier = ModifierBase & {
+export type AdditiveBaseDamageContributionTarget = {
+  type: "additive-base-damage";
+};
+
+export type ResistanceReductionContributionTarget = {
   type: "resistance-reduction";
   element: DamageElement;
 };
 
-/** e.g. Nahida C2: 30% DEF reduction. */
-export type DefenseReductionModifier = ModifierBase & {
+export type DefenseReductionContributionTarget = {
   type: "defense-reduction";
 };
 
 /**
- * Additive base damage, commonly called flat damage or a quill.
- * e.g. Shenhe, Xianyun, Yun Jin, Spread/Aggravate, Hunter's Path,
- * and Song of Days Past.
+ * Reaction Bonus.
+ *
+ * e.g. Ineffa C1.
+ *
+ * Participates alongside the reaction's EM-derived bonus.
  */
-export type AdditiveBaseDamageModifier = ModifierBase & {
-  type: "additive-base-damage";
-  element?: DamageElement;
-  category?: AttackCategory;
-};
-
-/**
- * Multiplies the motion-value-derived base damage of explicitly selected attacks.
- * e.g. Xingqiu C4, Yoimiya Skill, Neuvillette A1, Sandrone A1.
- */
-export type BaseDamageMultiplierModifier = ModifierBase & {
-  type: "base-damage-multiplier";
-  attackIds: readonly string[];
-};
-
-/** e.g. Ineffa's Moonsign Benediction */
-export type LunarBaseDamageBonusModifier = ModifierBase & {
-  type: "lunar-base-damage-bonus";
-  reaction?: LunarReaction;
-};
-
-/**
- * e.g. Polestar Field modifying the coefficient used by a Stellar reaction.  
- * Currently static values for Lunar reactions, so only allow Stellar as modifier.
- */
-export type SpecialReactionCoefficientModifier = ModifierBase & {
-  type: "special-reaction-coefficient";
-  reaction: StellarReaction;
-};
-
-/** e.g. Ineffa's Moonsign Benediction, Sandrone A1. */
-export type SpecialReactionBaseDamageBonusModifier = ModifierBase & {
-  type: "special-reaction-base-damage-bonus";
-  reaction: SpecialReaction;
-};
-
-/** e.g. Ineffa C1, Sandrone C1. */
-export type SpecialReactionBonusModifier = ModifierBase & {
+export type SpecialReactionBonusContributionTarget = {
   type: "special-reaction-bonus";
   reaction: SpecialReaction;
 };
 
-/** e.g. Columbina C4. */
-export type SpecialReactionAdditiveBaseDamageModifier = ModifierBase & {
-  type: "special-reaction-additive-base-damage";
+/**
+ * Reaction Base DMG Bonus.
+ *
+ * e.g. Ineffa's Moonsign passive.
+ *
+ * Multiplies only the multiplier-derived base portion.
+ */
+export type SpecialReactionBaseDamageBonusContributionTarget = {
+  type: "special-reaction-base-damage-bonus";
   reaction: SpecialReaction;
 };
 
-export type CharacterModifier =
-  | StatModifier
-  | DamageBonusModifier
-  | SpecialReactionCoefficientModifier
-  | SpecialReactionBaseDamageBonusModifier
-  | SpecialReactionBonusModifier
-  | SpecialReactionAdditiveBaseDamageModifier;
-export type EnemyModifier = ResistanceReductionModifier | DefenseReductionModifier;
-export type AttackModifier = AdditiveBaseDamageModifier | BaseDamageMultiplierModifier;
-export type Modifier = CharacterModifier | EnemyModifier | AttackModifier;
+/**
+ * Reaction Additive Base DMG Bonus.
+ *
+ * `mode` is required because direct and indirect special-reaction formulas
+ * can consume different additive terms.
+ */
+export type SpecialReactionAdditiveBaseDamageContributionTarget = {
+  type: "special-reaction-additive-base-damage";
+  reaction: SpecialReaction;
+  mode: SpecialReactionMode;
+};
+
+/**
+ * Elevation.
+ *
+ * A late independent multiplier applied to special-reaction damage.
+ */
+export type ElevationContributionTarget = {
+  type: "elevation";
+
+  /**
+   * Omit to affect all special reactions.
+   */
+  reaction?: SpecialReaction;
+};
+
+/**
+ * Special-reaction coefficient / reaction multiplier modification.
+ *
+ * Currently expected mainly for Stellar reactions.
+ */
+export type SpecialReactionCoefficientContributionTarget = {
+  type: "special-reaction-coefficient";
+  reaction: StellarReaction;
+};
+
+export type ContributionTarget =
+  | StatContributionTarget
+  | DamageBonusContributionTarget
+  | AdditiveBaseDamageContributionTarget
+  | ResistanceReductionContributionTarget
+  | DefenseReductionContributionTarget
+  | SpecialReactionBonusContributionTarget
+  | SpecialReactionBaseDamageBonusContributionTarget
+  | SpecialReactionAdditiveBaseDamageContributionTarget
+  | ElevationContributionTarget
+  | SpecialReactionCoefficientContributionTarget;
 
 // ============================================================================
-// 6. Effects - bundling modifiers with player-controlled inputs
+// 8. Contributions
 // ============================================================================
 
+/**
+ * A numeric rule that contributes to one semantic calculation channel.
+ *
+ * The origin of the contribution does not determine its arithmetic.
+ *
+ * Examples that can all target `additive-base-damage`:
+ * - Shenhe Icy Quill
+ * - Hunter's Path
+ * - Song of Days Past
+ * - other external flat-damage effects
+ */
+export type Contribution = {
+  /**
+   * Optional local identifier useful for debugging / breakdown UI.
+   */
+  id?: string;
+  label?: string;
+  target: ContributionTarget;
+  value: ValueExpression;
+  condition?: Condition;
+  appliesTo?: Applicability;
+};
+
+// ============================================================================
+// 9. Non-numeric effect properties
+// ============================================================================
+
+export type InfusionProperty = {
+  type: "infusion";
+  element: DamageElement;
+};
+
+export type EffectProperty = InfusionProperty;
+
+// ============================================================================
+// 10. Effects
+// ============================================================================
+
+/**
+ * An Effect is an active rule, not necessarily a "buff".
+ *
+ * Examples:
+ * - Bennett's Inspiration Field
+ * - Shenhe's Icy Quill
+ * - VV resistance reduction
+ * - Hunter's Path Tireless Hunt
+ * - Song of Days Past
+ * - an infusion
+ *
+ * Timing/duration is not part of the EffectDefinition.
+ * The scenario/timeline decides whether an effect is active.
+ */
 export type EffectRecipientScope = "source" | "all-party-members" | "other-party-members";
 
-/** e.g. enable Bennett's Burst field. */
 export type ToggleInputDefinition = {
   type: "toggle";
   key: string;
@@ -426,7 +525,6 @@ export type ToggleInputDefinition = {
   defaultValue?: boolean;
 };
 
-/** e.g. enter Furina's current Fanfare or Arlecchino's Bond of Life. */
 export type NumericInputDefinition = {
   type: "number";
   key: string;
@@ -442,13 +540,88 @@ export type EffectInputDefinition = ToggleInputDefinition | NumericInputDefiniti
 export type EffectDefinition = {
   id: string;
   name: string;
+
   recipientScope: EffectRecipientScope;
+
   inputs?: readonly EffectInputDefinition[];
-  modifiers: readonly Modifier[];
+
+  contributions?: readonly Contribution[];
+  properties?: readonly EffectProperty[];
 };
 
 // ============================================================================
-// 7. Runtime state - selected inputs and talent levels
+// 11. Character calculation state
+// ============================================================================
+
+export type CharacterStatComponents = Record<CharacterStatComponent, number>;
+
+export type TalentLevels = Record<TalentKey, number>;
+
+export type DamageBonuses = {
+  all: number;
+  byElement: Partial<Record<DamageElement, number>>;
+  byCategory: Partial<Record<AttackCategory, number>>;
+};
+
+/**
+ * Special-reaction-specific calculation channels.
+ *
+ * These are not all "character stats" in the in-game sense.
+ * They are calculation-relevant quantities associated with a character.
+ */
+export type SpecialReactionChannels = {
+  reactionCoefficients: Record<SpecialReaction, number>;
+  baseDamageBonuses: Partial<Record<SpecialReaction, number>>;
+  reactionBonuses: Partial<Record<SpecialReaction, number>>;
+  additiveBaseDamage: {
+    direct: Partial<Record<SpecialReaction, number>>;
+    indirect: Partial<Record<SpecialReaction, number>>;
+  };
+};
+
+export type ElevationState = {
+  all: number;
+  byReaction: Partial<Record<SpecialReaction, number>>;
+};
+
+/**
+ * Everything associated with a character that calculation formulas may query.
+ *
+ * This is intentionally called CalculationState instead of ResolvedCharacterStats
+ * because not everything in here is an in-game "character stat".
+ */
+export type CharacterCalculationState = {
+  stats: CharacterStatComponents;
+  damageBonuses: DamageBonuses;
+  specialReactions: SpecialReactionChannels;
+  elevation: ElevationState;
+};
+
+// ============================================================================
+// 12. Enemy calculation state
+// ============================================================================
+
+export type EnemyCalculationState = {
+  resistanceReduction: Partial<Record<DamageElement, number>>;
+  defenseReduction: number;
+};
+
+// ============================================================================
+// 13. Per-attack calculation state
+// ============================================================================
+
+/**
+ * Context-specific values accumulated for the current attack.
+ *
+ * Notice that baseDamageMultiplier is gone.
+ * Scaling multipliers intrinsic to an attack belong to AttackDefinition.
+ */
+export type AttackCalculationState = {
+  additiveBaseDamage: number;
+};
+
+// ============================================================================
+// 14. Runtime identities and value-resolution context
 // ============================================================================
 
 export type EffectInputValue = boolean | number;
@@ -456,32 +629,217 @@ export type EffectInputState = Record<string, EffectInputValue>;
 export type CharacterEffectState = Record<string, EffectInputState>;
 
 /**
- * Runtime data available when resolving a ModifierValue.
- * Intentionally narrower than ResolvedCharacterStats; only includes data
- * that ModifierValue factors can currently reference.
+ * Minimal runtime data needed to evaluate expressions for one character.
  */
-export type ModifierValueContext = {
-  character: {
-    basic: BasicStats;
-    talentLevels: TalentLevels;
-  };
+export type CharacterValueState = {
+  id: string;
+
+  calculation: CharacterCalculationState;
+
+  talentLevels: TalentLevels;
+
   weapon: {
     refinement: number;
   };
+};
+
+/**
+ * Bindings used while resolving ValueExpressions.
+ *
+ * This removes the old assumption that `context.character` is always both:
+ * - the owner of the effect
+ * - the owner of the attack
+ */
+export type ValueResolutionContext = {
+  effectOwner?: CharacterValueState;
+  attackOwner: CharacterValueState;
+  recipient: CharacterValueState;
+
+  characters?: Readonly<Record<string, CharacterValueState>>;
+
   inputs: EffectInputState;
 };
 
 // ============================================================================
-// 8. Damage sheet - rows and calculation inputs
+// 15. Attack / formula evaluation context
+// ============================================================================
+
+export type AttackContext = {
+  definition: AttackDefinition;
+
+  reaction?: DirectHitReaction;
+};
+
+export type SpecialReactionContext = {
+  reaction: SpecialReaction;
+  mode: SpecialReactionMode;
+};
+
+export type EvaluationContext = {
+  attacker: CharacterValueState;
+  recipient: CharacterValueState;
+
+  attack?: AttackContext;
+  specialReaction?: SpecialReactionContext;
+
+  enemy: EnemyCalculationState;
+
+  /**
+   * Already-selected active effects.
+   *
+   * The calculation engine does not care whether these came from:
+   * - a timeline
+   * - a manual sheet
+   * - a unit test
+   * - hardcoded assumptions
+   */
+  activeEffects: readonly ActiveEffect[];
+};
+
+// ============================================================================
+// 16. Active effects
+// ============================================================================
+
+/**
+ * Runtime binding of an EffectDefinition to its owner and selected inputs.
+ *
+ * No start/end timestamps here.
+ * A timeline may wrap this in its own interval type later.
+ */
+export type ActiveEffect = {
+  definition: EffectDefinition;
+
+  ownerId: string;
+
+  inputs: EffectInputState;
+};
+
+// ============================================================================
+// 17. Resolved contributions / provenance
+// ============================================================================
+
+export type ContributionSource =
+  | {
+      type: "effect";
+      effectId: string;
+      ownerId: string;
+    }
+  | {
+      type: "attack";
+      attackId: string;
+    }
+  | {
+      type: "reaction";
+      reaction: Reaction;
+    }
+  | {
+      type: "system";
+      id: string;
+    };
+
+/**
+ * Keep this around long enough to produce calculation breakdowns.
+ *
+ * The formula engine may eventually aggregate these to plain numbers,
+ * but provenance should not be destroyed immediately.
+ */
+export type ResolvedContribution = {
+  target: ContributionTarget;
+  value: number;
+
+  source: ContributionSource;
+
+  label?: string;
+};
+
+// ============================================================================
+// 18. Formula inputs
+// ============================================================================
+
+/**
+ * Formula evaluators should consume a resolved view like this rather than
+ * reaching directly into EffectDefinitions.
+ */
+export type StandardDamageInputs = {
+  motionValueBaseDamage: number;
+
+  scalingMultiplier: number;
+
+  additiveBaseDamage: number;
+
+  damageBonus: number;
+
+  critRate: number;
+  critDamage: number;
+
+  defenseMultiplier: number;
+  resistanceMultiplier: number;
+
+  amplifyingMultiplier: number;
+};
+
+export type SpecialReactionDamageInputs = {
+  reaction: SpecialReaction;
+  mode: SpecialReactionMode;
+
+  /**
+   * Ability MV x scaling stat for direct reactions,
+   * or level-based base for indirect reactions.
+   */
+  baseDamage: number;
+
+  reactionCoefficient: number;
+
+  reactionBonus: number;
+  reactionBaseDamageBonus: number;
+
+  reactionAdditiveBaseDamage: number;
+
+  elevation: number;
+
+  critRate: number;
+  critDamage: number;
+
+  resistanceMultiplier: number;
+};
+
+// ============================================================================
+// 19. Damage result / breakdown
+// ============================================================================
+
+export type DamageBreakdownEntry = {
+  label: string;
+  value: number;
+
+  source?: ContributionSource;
+};
+
+export type DamageResult = {
+  nonCrit: number;
+  crit: number;
+  average: number;
+
+  breakdown: readonly DamageBreakdownEntry[];
+};
+
+// ============================================================================
+// 20. Damage sheet / authored scenario inputs
 // ============================================================================
 
 export type EnemyDefinition = {
   level: number;
+
   resistances: Record<DamageElement, number>;
 };
 
 export type DamageRow = {
   damage: DamageInstance;
+
+  /**
+   * Transitional/manual state.
+   *
+   * Eventually the timeline can replace this as the producer of ActiveEffects.
+   */
   effects: CharacterEffectState;
 };
 
@@ -491,10 +849,11 @@ export type DamageSheet = {
 };
 
 // ============================================================================
-// 9. Game data definitions
+// 21. Game-data inputs
 // ============================================================================
 
 export type ArtifactStats = {
-  basic?: Partial<Record<BasicStatKey, number>>;
+  stats?: Partial<Record<CharacterStatComponent, number>>;
+
   damageBonus?: Partial<Record<DamageElement, number>>;
 };

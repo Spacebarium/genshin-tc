@@ -16,7 +16,6 @@
     "data:generate-char": "tsx --tsconfig tsconfig.node.json scripts/generate-character-data.ts",
     "data:generate-weapon": "tsx --tsconfig tsconfig.node.json scripts/generate-weapon-data.ts",
     "data:update": "pnpm data:fetch && pnpm data:generate-char && pnpm data:generate-weapon",
-
     "test:char": "tsx --tsconfig tsconfig.node.json scripts/test-character.ts"
   },
   "dependencies": {
@@ -33,6 +32,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.7.0",
+    "json-stringify-pretty-compact": "^4.0.0",
     "prettier": "^3.9.6",
     "tsx": "^4.23.10",
     "typescript": "~6.0.2",

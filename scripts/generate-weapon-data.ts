@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import stringify from "json-stringify-pretty-compact";
 
 import type {
   GeneratedWeaponData,
@@ -11,6 +12,7 @@ import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map.ts";
 import { loadWeaponGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
 import { nameToKey } from "./datamine/utils";
 import { loadTextMap } from "./load-text-map";
+import { trimParams } from "./datamine/params";
 
 const ID_BLACKLIST = [
   11421, // Prized Isshin Blade
@@ -83,13 +85,6 @@ const promotions: RawWeaponPromotion[] = JSON.parse(await fs.readFile(promotionP
 const affixes: RawEquipAffix[] = JSON.parse(await fs.readFile(affixPath, "utf8"));
 
 const [growCurves, textMap] = await Promise.all([loadWeaponGrowCurves(), loadTextMap()]);
-
-// removes trailing zeroes only
-function trimParams(params: number[]): number[] {
-  let end = params.length;
-  while (end > 0 && params[end - 1] === 0) end--;
-  return params.slice(0, end);
-}
 
 function buildRefinement(
   affixes: RawEquipAffix[],
@@ -226,4 +221,4 @@ if (removedWeapons.length > 0) {
 }
 
 await fs.mkdir(path.dirname(outputPath), { recursive: true });
-await fs.writeFile(outputPath, JSON.stringify(generatedWeapons, null, 2), "utf8");
+await fs.writeFile(outputPath, stringify(generatedWeapons), "utf8");
