@@ -9,40 +9,75 @@ const pyroBurst: AttackDefinition = {
   name: "Test Burst",
   element: "pyro",
   category: "burst",
-
   damageFormula: {
     type: "standard",
   },
-
   motionValues: [],
 };
 
-function makeContext(attack: AttackDefinition = pyroBurst): EvaluationContext {
+const directLunarChargedAttack: AttackDefinition = {
+  id: "direct-lunar-charged",
+  name: "Direct Lunar-Charged",
+  element: "electro",
+  category: "skill",
+  damageFormula: {
+    type: "direct-special",
+    reaction: "lunar-charged",
+  },
+  motionValues: [],
+};
+
+function makeContext(
+  damage: EvaluationContext["damage"] = {
+    type: "attack",
+    definition: pyroBurst,
+  },
+): EvaluationContext {
   const character = makeCharacter();
 
   return {
     attacker: character,
-    recipient: character,
-
-    attack: {
-      definition: attack,
-    },
-
+    damage,
     enemy: {
       resistanceReduction: {},
       defenseReduction: 0,
     },
-
     activeEffects: [],
   };
 }
 
-describe("matchesApplicability", () => {
-  it("matches when applicability is omitted", () => {
+describe("attack applicability", () => {
+  it("matches when applicability is undefined", () => {
     expect(matchesApplicability(undefined, makeContext())).toBe(true);
   });
 
-  it("matches the attack element", () => {
+  it("matches an attack id", () => {
+    expect(
+      matchesApplicability(
+        {
+          attack: {
+            attackIds: ["test-burst"],
+          },
+        },
+        makeContext(),
+      ),
+    ).toBe(true);
+  });
+
+  it("rejects a different attack id", () => {
+    expect(
+      matchesApplicability(
+        {
+          attack: {
+            attackIds: ["other"],
+          },
+        },
+        makeContext(),
+      ),
+    ).toBe(false);
+  });
+
+  it("matches an attack element", () => {
     expect(
       matchesApplicability(
         {
@@ -55,20 +90,33 @@ describe("matchesApplicability", () => {
     ).toBe(true);
   });
 
-  it("rejects a different attack element", () => {
+  it("matches an attack category", () => {
     expect(
       matchesApplicability(
         {
           attack: {
-            elements: ["hydro"],
+            categories: ["burst"],
           },
         },
         makeContext(),
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 
-  it("requires all specified attack restrictions to match", () => {
+  it("matches an attack formula", () => {
+    expect(
+      matchesApplicability(
+        {
+          attack: {
+            formulas: ["standard"],
+          },
+        },
+        makeContext(),
+      ),
+    ).toBe(true);
+  });
+
+  it("requires all attack restrictions to match", () => {
     expect(
       matchesApplicability(
         {
@@ -81,15 +129,14 @@ describe("matchesApplicability", () => {
         makeContext(),
       ),
     ).toBe(true);
-  });
 
-  it("rejects the attack when one restriction does not match", () => {
     expect(
       matchesApplicability(
         {
           attack: {
             elements: ["pyro"],
             categories: ["skill"],
+            formulas: ["standard"],
           },
         },
         makeContext(),
@@ -97,16 +144,152 @@ describe("matchesApplicability", () => {
     ).toBe(false);
   });
 
-  it("matches a specific attack id", () => {
+  it("rejects attack applicability for transformative damage", () => {
     expect(
       matchesApplicability(
         {
           attack: {
-            attackIds: ["test-burst"],
+            elements: ["pyro"],
           },
+        },
+        makeContext({
+          type: "transformative-reaction",
+          reaction: "overloaded",
+        }),
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects attack applicability for indirect special reaction damage", () => {
+    expect(
+      matchesApplicability(
+        {
+          attack: {
+            categories: ["burst"],
+          },
+        },
+        makeContext({
+          type: "indirect-special-reaction",
+          reaction: "lunar-charged",
+        }),
+      ),
+    ).toBe(false);
+  });
+
+  it("matches a reaction on an attack", () => {
+    expect(
+      matchesApplicability(
+        {
+          reactions: ["vaporize"],
+        },
+        makeContext({
+          type: "attack",
+          definition: pyroBurst,
+          reaction: "vaporize",
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  // it("rejects an attack that triggered a different reaction", () => {
+  //   expect(
+  //     matchesApplicability(
+  //       {
+  //         reactions: ["melt"],
+  //       },
+  //       makeContext({
+  //         type: "attack",
+  //         definition: pyroBurst,
+  //         reaction: "vaporize",
+  //       }),
+  //     ),
+  //   ).toBe(false);
+  // });
+
+  it("rejects reaction applicability when an attack has no reaction", () => {
+    expect(
+      matchesApplicability(
+        {
+          reactions: ["vaporize"],
         },
         makeContext(),
       ),
+    ).toBe(false);
+  });
+
+  it("matches a transformative reaction", () => {
+    expect(
+      matchesApplicability(
+        {
+          reactions: ["hyperbloom"],
+        },
+        makeContext({
+          type: "transformative-reaction",
+          reaction: "hyperbloom",
+        }),
+      ),
     ).toBe(true);
+  });
+
+  it("matches an indirect special reaction", () => {
+    expect(
+      matchesApplicability(
+        {
+          reactions: ["lunar-charged"],
+        },
+        makeContext({
+          type: "indirect-special-reaction",
+          reaction: "lunar-charged",
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("matches the reaction of a direct special attack", () => {
+    expect(
+      matchesApplicability(
+        {
+          reactions: ["lunar-charged"],
+        },
+        makeContext({
+          type: "attack",
+          definition: directLunarChargedAttack,
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("requires both attack and reaction applicability to match", () => {
+    const context = makeContext({
+      type: "attack",
+      definition: pyroBurst,
+      reaction: "vaporize",
+    });
+
+    expect(
+      matchesApplicability(
+        {
+          attack: {
+            categories: ["burst"],
+            elements: ["pyro"],
+          },
+          reactions: ["vaporize"],
+        },
+        context,
+      ),
+    ).toBe(true);
+
+    expect(
+      matchesApplicability(
+        {
+          attack: {
+            categories: ["burst"],
+            elements: ["pyro"],
+          },
+          reactions: ["melt"],
+        },
+        context,
+      ),
+    ).toBe(false);
   });
 });

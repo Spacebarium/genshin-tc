@@ -1,6 +1,6 @@
 import type { CharacterCalculationState, CharacterStatKey } from "@/engine/types/core";
 
-import { assertNever } from "@/util/assert-never";
+import { assertNever } from "@/util/calc";
 
 export function readCharacterStat(
   state: CharacterCalculationState,

@@ -120,8 +120,7 @@ export type CharacterSubject =
   | "effect-owner"
   | "attack-owner"
   | "recipient"
-  | {
-      type: "character";
+  | {type: "character";
       id: string;
     };
 
@@ -594,7 +593,7 @@ export type AttackCalculationState = {
 // ============================================================================
 
 export type EffectInputValue = boolean | number;
-export type EffectInputState = Record<string, EffectInputValue>;
+export type EffectInputState = Readonly<Record<string, EffectInputValue>>;
 export type CharacterEffectState = Record<string, EffectInputState>;
 
 /**
@@ -630,21 +629,28 @@ export type ValueResolutionContext = {
 // 15. Attack / formula evaluation context
 // ============================================================================
 
-export type AttackContext = {
+export type AttackDamageContext = {
+  type: "attack";
   definition: AttackDefinition;
   reaction?: DirectHitReaction;
 };
 
-export type SpecialReactionContext = {
-  reaction: SpecialReaction;
-  mode: SpecialReactionMode;
+export type TransformativeReactionDamageContext = {
+  type: "transformative-reaction";
+  reaction: TransformativeReaction;
 };
+
+export type IndirectSpecialReactionDamageContext = {
+  type: "indirect-special-reaction";
+  reaction: SpecialReaction;
+};
+
+export type DamageContext =
+  AttackDamageContext | TransformativeReactionDamageContext | IndirectSpecialReactionDamageContext;
 
 export type EvaluationContext = {
   attacker: CharacterState;
-  recipient: CharacterState;
-  attack?: AttackContext;
-  specialReaction?: SpecialReactionContext;
+  damage: DamageContext;
   enemy: EnemyCalculationState;
 
   /**
@@ -769,7 +775,6 @@ export type SpecialReactionDamageInputs = {
 export type DamageBreakdownEntry = {
   label: string;
   value: number;
-
   source?: ContributionSource;
 };
 
@@ -777,7 +782,6 @@ export type DamageResult = {
   nonCrit: number;
   crit: number;
   average: number;
-
   breakdown: readonly DamageBreakdownEntry[];
 };
 

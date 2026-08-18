@@ -1,12 +1,11 @@
 import type {
   CharacterSubject,
   CharacterState,
-  ComparisonOperator,
   ValueExpression,
   ValueResolutionContext,
 } from "@/engine/types/core";
 import { readCharacterStat } from "@/engine/calculation/read-character-stat";
-import { assertNever } from "@/util/assert-never";
+import { assertNever, compare } from "@/util/calc";
 
 function resolveNumericInput(key: string, context: ValueResolutionContext): number {
   const value = context.inputs[key];
@@ -40,23 +39,6 @@ function resolveSubject(
   }
 
   return character;
-}
-
-function compare(left: number, operator: ComparisonOperator, right: number): boolean {
-  switch (operator) {
-    case "<":
-      return left < right;
-    case "<=":
-      return left <= right;
-    case "==":
-      return left === right;
-    case ">=":
-      return left >= right;
-    case ">":
-      return left > right;
-  }
-
-  return assertNever(operator);
 }
 
 export function resolveValue(expression: ValueExpression, context: ValueResolutionContext): number {
