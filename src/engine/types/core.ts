@@ -622,9 +622,7 @@ export type ValueResolutionContext = {
   effectOwner?: CharacterState;
   attackOwner: CharacterState;
   recipient: CharacterState;
-
   characters?: Readonly<Record<string, CharacterState>>;
-
   inputs: EffectInputState;
 };
 
@@ -634,7 +632,6 @@ export type ValueResolutionContext = {
 
 export type AttackContext = {
   definition: AttackDefinition;
-
   reaction?: DirectHitReaction;
 };
 
@@ -646,10 +643,8 @@ export type SpecialReactionContext = {
 export type EvaluationContext = {
   attacker: CharacterState;
   recipient: CharacterState;
-
   attack?: AttackContext;
   specialReaction?: SpecialReactionContext;
-
   enemy: EnemyCalculationState;
 
   /**
@@ -676,9 +671,7 @@ export type EvaluationContext = {
  */
 export type ActiveEffect = {
   definition: EffectDefinition;
-
   ownerId: string;
-
   inputs: EffectInputState;
 };
 
@@ -736,6 +729,18 @@ export type StandardDamageInputs = {
   defenseMultiplier: number;
   resistanceMultiplier: number;
   amplifyingMultiplier: number;
+};
+
+export type TransformativeReactionDamageInputs = {
+  reaction: TransformativeReaction;
+  levelMultiplier: number;
+  reactionCoefficient: number;
+  emBonus: number;
+  reactionBonus: number;
+  reactionAdditiveBaseDamage: number;
+  critRate: number;
+  critDamage: number;
+  resistanceMultiplier: number;
 };
 
 export type SpecialReactionDamageInputs = {
