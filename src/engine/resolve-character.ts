@@ -12,7 +12,7 @@ import type {
   ResolvedCharacterStats,
   SpecialReactionStats,
 } from "@/engine/types/core";
-import { typedEntries } from "@/util/typedEntries";
+import { typedEntries } from "@/util/typed-entries";
 
 function initDamageBonuses(): DamageBonuses {
   return {

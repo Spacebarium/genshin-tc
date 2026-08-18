@@ -151,7 +151,6 @@ export type StatFactor =
 export type InputFactor = {
   type: "input";
   key: string;
-  maxInputValue?: number;
 };
 
 export type TalentFactor = {
@@ -184,7 +183,6 @@ export type InputLookupValue = {
 export type StackedValue = {
   type: "stacked";
   key: string;
-  maxStacks: number;
   valuePerStack: ValueExpression;
 };
 
@@ -240,18 +238,12 @@ export type StandardDamageFormula = {
   type: "standard";
 };
 
-export type DirectLunarDamageFormula = {
-  type: "direct-lunar";
-  reaction: LunarReaction;
+export type DirectSpecialReactionDamageFormula = {
+  type: "direct-special";
+  reaction: SpecialReaction;
 };
 
-export type DirectStellarDamageFormula = {
-  type: "direct-stellar";
-  reaction: StellarReaction;
-};
-
-export type AttackDamageFormula =
-  StandardDamageFormula | DirectLunarDamageFormula | DirectStellarDamageFormula;
+export type AttackDamageFormula = StandardDamageFormula | DirectSpecialReactionDamageFormula;
 
 /**
  * Modifications intrinsic to this particular attack's base formula.
@@ -391,13 +383,13 @@ export type DefenseReductionContributionTarget = {
 /**
  * Reaction Bonus.
  *
- * e.g. Ineffa C1.
+ * e.g. Ineffa C1, Mona C1, Aino C6, 4VV.
  *
  * Participates alongside the reaction's EM-derived bonus.
  */
-export type SpecialReactionBonusContributionTarget = {
-  type: "special-reaction-bonus";
-  reaction: SpecialReaction;
+export type ReactionBonusContributionTarget = {
+  type: "reaction-bonus";
+  reaction: Reaction;
 };
 
 /**
@@ -415,13 +407,11 @@ export type SpecialReactionBaseDamageBonusContributionTarget = {
 /**
  * Reaction Additive Base DMG Bonus.
  *
- * `mode` is required because direct and indirect special-reaction formulas
- * can consume different additive terms.
+ * e.g. Lauma, Illuga
  */
-export type SpecialReactionAdditiveBaseDamageContributionTarget = {
-  type: "special-reaction-additive-base-damage";
-  reaction: SpecialReaction;
-  mode: SpecialReactionMode;
+export type ReactionAdditiveBaseDamageContributionTarget = {
+  type: "reaction-additive-base-damage";
+  reaction: TransformativeReaction | SpecialReaction;
 };
 
 /**
@@ -438,27 +428,16 @@ export type ElevationContributionTarget = {
   reaction?: SpecialReaction;
 };
 
-/**
- * Special-reaction coefficient / reaction multiplier modification.
- *
- * Currently expected mainly for Stellar reactions.
- */
-export type SpecialReactionCoefficientContributionTarget = {
-  type: "special-reaction-coefficient";
-  reaction: StellarReaction;
-};
-
 export type ContributionTarget =
   | StatContributionTarget
   | DamageBonusContributionTarget
   | AdditiveBaseDamageContributionTarget
   | ResistanceReductionContributionTarget
   | DefenseReductionContributionTarget
-  | SpecialReactionBonusContributionTarget
+  | ReactionBonusContributionTarget
+  | ReactionAdditiveBaseDamageContributionTarget
   | SpecialReactionBaseDamageBonusContributionTarget
-  | SpecialReactionAdditiveBaseDamageContributionTarget
-  | ElevationContributionTarget
-  | SpecialReactionCoefficientContributionTarget;
+  | ElevationContributionTarget;
 
 // ============================================================================
 // 8. Contributions
@@ -564,27 +543,6 @@ export type DamageBonuses = {
 };
 
 /**
- * Special-reaction-specific calculation channels.
- *
- * These are not all "character stats" in the in-game sense.
- * They are calculation-relevant quantities associated with a character.
- */
-export type SpecialReactionChannels = {
-  reactionCoefficients: Record<SpecialReaction, number>;
-  baseDamageBonuses: Partial<Record<SpecialReaction, number>>;
-  reactionBonuses: Partial<Record<SpecialReaction, number>>;
-  additiveBaseDamage: {
-    direct: Partial<Record<SpecialReaction, number>>;
-    indirect: Partial<Record<SpecialReaction, number>>;
-  };
-};
-
-export type ElevationState = {
-  all: number;
-  byReaction: Partial<Record<SpecialReaction, number>>;
-};
-
-/**
  * Everything associated with a character that calculation formulas may query.
  *
  * This is intentionally called CalculationState instead of ResolvedCharacterStats
@@ -593,8 +551,19 @@ export type ElevationState = {
 export type CharacterCalculationState = {
   stats: CharacterStatComponents;
   damageBonuses: DamageBonuses;
-  specialReactions: SpecialReactionChannels;
-  elevation: ElevationState;
+  reactionBonuses: Partial<Record<Reaction, number>>;
+  reactionAdditiveBaseDamage: Partial<Record<TransformativeReaction | SpecialReaction, number>>;
+  transformativeReactionCrit: {
+    critRate: Partial<Record<TransformativeReaction, number>>;
+    critDamage: Partial<Record<TransformativeReaction, number>>;
+  };
+  specialReactions: {
+    baseDamageBonuses: Partial<Record<SpecialReaction, number>>;
+    elevation: {
+      all: number;
+      byReaction: Partial<Record<SpecialReaction, number>>;
+    };
+  };
 };
 
 // ============================================================================
@@ -629,15 +598,14 @@ export type EffectInputState = Record<string, EffectInputValue>;
 export type CharacterEffectState = Record<string, EffectInputState>;
 
 /**
- * Minimal runtime data needed to evaluate expressions for one character.
+ * Runtime state of one character participating in a calculation.
  */
-export type CharacterValueState = {
+export type CharacterState = {
   id: string;
-
-  calculation: CharacterCalculationState;
-
+  level: number;
+  constellation: number;
   talentLevels: TalentLevels;
-
+  calculation: CharacterCalculationState;
   weapon: {
     refinement: number;
   };
@@ -651,11 +619,11 @@ export type CharacterValueState = {
  * - the owner of the attack
  */
 export type ValueResolutionContext = {
-  effectOwner?: CharacterValueState;
-  attackOwner: CharacterValueState;
-  recipient: CharacterValueState;
+  effectOwner?: CharacterState;
+  attackOwner: CharacterState;
+  recipient: CharacterState;
 
-  characters?: Readonly<Record<string, CharacterValueState>>;
+  characters?: Readonly<Record<string, CharacterState>>;
 
   inputs: EffectInputState;
 };
@@ -676,8 +644,8 @@ export type SpecialReactionContext = {
 };
 
 export type EvaluationContext = {
-  attacker: CharacterValueState;
-  recipient: CharacterValueState;
+  attacker: CharacterState;
+  recipient: CharacterState;
 
   attack?: AttackContext;
   specialReaction?: SpecialReactionContext;
@@ -746,9 +714,7 @@ export type ContributionSource =
 export type ResolvedContribution = {
   target: ContributionTarget;
   value: number;
-
   source: ContributionSource;
-
   label?: string;
 };
 
@@ -762,19 +728,13 @@ export type ResolvedContribution = {
  */
 export type StandardDamageInputs = {
   motionValueBaseDamage: number;
-
   scalingMultiplier: number;
-
   additiveBaseDamage: number;
-
   damageBonus: number;
-
   critRate: number;
   critDamage: number;
-
   defenseMultiplier: number;
   resistanceMultiplier: number;
-
   amplifyingMultiplier: number;
 };
 
@@ -787,19 +747,13 @@ export type SpecialReactionDamageInputs = {
    * or level-based base for indirect reactions.
    */
   baseDamage: number;
-
   reactionCoefficient: number;
-
   reactionBonus: number;
   reactionBaseDamageBonus: number;
-
   reactionAdditiveBaseDamage: number;
-
   elevation: number;
-
   critRate: number;
   critDamage: number;
-
   resistanceMultiplier: number;
 };
 

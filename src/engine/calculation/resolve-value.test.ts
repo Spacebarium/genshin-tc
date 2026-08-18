@@ -1,0 +1,752 @@
+import { describe, expect, it } from "vitest";
+
+import { resolveValue } from "@/engine/calculation/resolve-value";
+import { makeCharacter } from "@/engine/testing/make-character";
+import type { ValueResolutionContext } from "@/engine/types/core";
+
+describe("resolveValue", () => {
+  it("reads Base ATK from the effect owner", () => {
+    const bennett = makeCharacter("bennett", { baseAtk: 900 });
+
+    const context: ValueResolutionContext = {
+      effectOwner: bennett,
+      attackOwner: bennett,
+      recipient: bennett,
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "product",
+        factors: [
+          {
+            type: "stat",
+            subject: "effect-owner",
+            stat: "baseAtk",
+          },
+          {
+            type: "constant",
+            value: 1.2,
+          },
+        ],
+      },
+      context,
+    );
+
+    // 900 * 1.2
+    expect(result).toBe(1080);
+  });
+
+  it("reads the effect owner's stats instead of the recipient's stats", () => {
+    const shenhe = makeCharacter("shenhe", {
+      baseAtk: 1000,
+      flatAtk: 500,
+      atkPercent: 0.5,
+    });
+
+    const ayaka = makeCharacter("ayaka", {
+      baseAtk: 700,
+      flatAtk: 100,
+      atkPercent: 0.2,
+    });
+
+    const context: ValueResolutionContext = {
+      effectOwner: shenhe,
+      attackOwner: ayaka,
+      recipient: ayaka,
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "product",
+        factors: [
+          {
+            type: "stat",
+            subject: "effect-owner",
+            stat: "atk",
+          },
+        ],
+      },
+      context,
+    );
+
+    // Shenhe: 1000 * 1.5 + 500 = 2000
+    // Ayaka:   700 * 1.2 + 100 = 940
+    expect(result).toBe(2000);
+  });
+
+  it("reads only the portion of a stat above its baseline", () => {
+    const character = makeCharacter("test", {
+      em: 300,
+    });
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "product",
+        factors: [
+          {
+            type: "stat-above-baseline",
+            subject: "attack-owner",
+            stat: "em",
+            baseline: 100,
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(result).toBe(200);
+  });
+
+  it("does not return a negative value when the stat is below its baseline", () => {
+    const character = makeCharacter("test", {
+      em: 50,
+    });
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "product",
+        factors: [
+          {
+            type: "stat-above-baseline",
+            subject: "attack-owner",
+            stat: "em",
+            baseline: 100,
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(result).toBe(0);
+  });
+
+  it("reads a value using the character's talent level", () => {
+    const character = makeCharacter("test");
+
+    character.talentLevels.skill = 3;
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "product",
+        factors: [
+          {
+            type: "talent",
+            subject: "attack-owner",
+            talent: "skill",
+            values: [-1, 1.0, 1.1, 1.2, 1.3],
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(result).toBe(1.2);
+  });
+
+  it("reads a value using the character's weapon refinement", () => {
+    const character = makeCharacter("test");
+
+    character.weapon.refinement = 4;
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "product",
+        factors: [
+          {
+            type: "refinement",
+            subject: "attack-owner",
+            values: [-1, 0.1, 0.125, 0.15, 0.175, 0.2],
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(result).toBe(0.175);
+  });
+
+  it("combines stat and talent factors in a product", () => {
+    const character = makeCharacter("test", {
+      baseAtk: 1000,
+      flatAtk: 0,
+      atkPercent: 0,
+    });
+
+    character.talentLevels.skill = 3;
+
+    const context: ValueResolutionContext = {
+      effectOwner: character,
+      attackOwner: character,
+      recipient: character,
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "product",
+        factors: [
+          {
+            type: "stat",
+            subject: "effect-owner",
+            stat: "atk",
+          },
+          {
+            type: "talent",
+            subject: "effect-owner",
+            talent: "skill",
+            values: [-1, 0.5, 0.6, 0.7],
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(result).toBe(700);
+  });
+
+  it("reads a numeric input as a product factor", () => {
+    const character = makeCharacter("test");
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {
+        stacks: 3,
+      },
+    };
+
+    const result = resolveValue(
+      {
+        type: "product",
+        factors: [
+          {
+            type: "constant",
+            value: 100,
+          },
+          {
+            type: "input",
+            key: "stacks",
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(result).toBe(300);
+  });
+
+  it("rejects a boolean input used as a numeric factor", () => {
+    const character = makeCharacter("test");
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {
+        enabled: true,
+      },
+    };
+
+    expect(() =>
+      resolveValue(
+        {
+          type: "product",
+          factors: [
+            {
+              type: "input",
+              key: "enabled",
+            },
+          ],
+        },
+        context,
+      ),
+    ).toThrow("Numeric input not found: enabled");
+  });
+
+  it("looks up a value from a numeric input", () => {
+    const character = makeCharacter("test");
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {
+        level: 2,
+      },
+    };
+
+    const result = resolveValue(
+      {
+        type: "input-lookup",
+        key: "level",
+        values: {
+          1: {
+            type: "constant",
+            value: 100,
+          },
+          2: {
+            type: "constant",
+            value: 200,
+          },
+          3: {
+            type: "constant",
+            value: 300,
+          },
+        },
+      },
+      context,
+    );
+
+    expect(result).toBe(200);
+  });
+
+  it("resolves the selected lookup value as a value expression", () => {
+    const character = makeCharacter("test", {
+      baseAtk: 1000,
+      flatAtk: 0,
+      atkPercent: 0,
+    });
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {
+        mode: 2,
+      },
+    };
+
+    const result = resolveValue(
+      {
+        type: "input-lookup",
+        key: "mode",
+        values: {
+          1: {
+            type: "constant",
+            value: 100,
+          },
+
+          2: {
+            type: "product",
+            factors: [
+              {
+                type: "stat",
+                subject: "attack-owner",
+                stat: "atk",
+              },
+              {
+                type: "constant",
+                value: 0.5,
+              },
+            ],
+          },
+        },
+      },
+      context,
+    );
+
+    expect(result).toBe(500);
+  });
+
+  it("throws when an input lookup has no matching value", () => {
+    const character = makeCharacter("test");
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {
+        mode: 4,
+      },
+    };
+
+    expect(() =>
+      resolveValue(
+        {
+          type: "input-lookup",
+          key: "mode",
+          values: {
+            1: {
+              type: "constant",
+              value: 100,
+            },
+            2: {
+              type: "constant",
+              value: 200,
+            },
+          },
+        },
+        context,
+      ),
+    ).toThrow('No lookup value for input "mode": 4');
+  });
+
+  it("multiplies a value expression by the selected stack count", () => {
+    const character = makeCharacter("test");
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {
+        stacks: 3,
+      },
+    };
+
+    const result = resolveValue(
+      {
+        type: "stacked",
+        key: "stacks",
+        valuePerStack: {
+          type: "constant",
+          value: 100,
+        },
+      },
+      context,
+    );
+
+    expect(result).toBe(300);
+  });
+
+  it("resolves valuePerStack as a full value expression", () => {
+    const character = makeCharacter("test", {
+      baseAtk: 1000,
+      flatAtk: 0,
+      atkPercent: 0,
+    });
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {
+        stacks: 2,
+      },
+    };
+
+    const result = resolveValue(
+      {
+        type: "stacked",
+        key: "stacks",
+        valuePerStack: {
+          type: "product",
+          factors: [
+            {
+              type: "stat",
+              subject: "attack-owner",
+              stat: "atk",
+            },
+            {
+              type: "constant",
+              value: 0.1,
+            },
+          ],
+        },
+      },
+      context,
+    );
+
+    expect(result).toBe(200);
+  });
+
+  it("selects the first matching input branch", () => {
+    const character = makeCharacter("test");
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {
+        stacks: 3,
+      },
+    };
+
+    const result = resolveValue(
+      {
+        type: "input-branch",
+        key: "stacks",
+        cases: [
+          {
+            operator: "<",
+            value: 2,
+            result: {
+              type: "constant",
+              value: 100,
+            },
+          },
+          {
+            operator: ">=",
+            value: 2,
+            result: {
+              type: "constant",
+              value: 200,
+            },
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(result).toBe(200);
+  });
+
+  it("supports equality branches", () => {
+    const character = makeCharacter("test");
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {
+        mode: 2,
+      },
+    };
+
+    const result = resolveValue(
+      {
+        type: "input-branch",
+        key: "mode",
+        cases: [
+          {
+            operator: "==",
+            value: 1,
+            result: {
+              type: "constant",
+              value: 100,
+            },
+          },
+          {
+            operator: "==",
+            value: 2,
+            result: {
+              type: "constant",
+              value: 200,
+            },
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(result).toBe(200);
+  });
+
+  it("throws when no input branch matches", () => {
+    const character = makeCharacter("test");
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {
+        mode: 3,
+      },
+    };
+
+    expect(() =>
+      resolveValue(
+        {
+          type: "input-branch",
+          key: "mode",
+          cases: [
+            {
+              operator: "==",
+              value: 1,
+              result: {
+                type: "constant",
+                value: 100,
+              },
+            },
+            {
+              operator: "==",
+              value: 2,
+              result: {
+                type: "constant",
+                value: 200,
+              },
+            },
+          ],
+        },
+        context,
+      ),
+    ).toThrow('No branch matched input "mode": 3');
+  });
+
+  it("caps a value at its maximum", () => {
+    const character = makeCharacter("test");
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "capped",
+        value: {
+          type: "constant",
+          value: 500,
+        },
+        maximum: {
+          type: "constant",
+          value: 300,
+        },
+      },
+      context,
+    );
+
+    expect(result).toBe(300);
+  });
+
+  it("leaves a value unchanged when it is below the maximum", () => {
+    const character = makeCharacter("test");
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "capped",
+        value: {
+          type: "constant",
+          value: 200,
+        },
+        maximum: {
+          type: "constant",
+          value: 300,
+        },
+      },
+      context,
+    );
+
+    expect(result).toBe(200);
+  });
+
+  it("supports a maximum that is itself a value expression", () => {
+    const character = makeCharacter("test", {
+      baseAtk: 1000,
+      flatAtk: 0,
+      atkPercent: 0,
+    });
+
+    const context: ValueResolutionContext = {
+      attackOwner: character,
+      recipient: character,
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "capped",
+        value: {
+          type: "constant",
+          value: 800,
+        },
+        maximum: {
+          type: "product",
+          factors: [
+            {
+              type: "stat",
+              subject: "attack-owner",
+              stat: "atk",
+            },
+            {
+              type: "constant",
+              value: 0.5,
+            },
+          ],
+        },
+      },
+      context,
+    );
+
+    expect(result).toBe(500);
+  });
+
+  it("reads from a specifically identified character", () => {
+    const attacker = makeCharacter("attacker");
+
+    const bennett = makeCharacter("bennett", {
+      baseAtk: 900,
+    });
+
+    const context: ValueResolutionContext = {
+      attackOwner: attacker,
+      recipient: attacker,
+      characters: {
+        bennett,
+      },
+      inputs: {},
+    };
+
+    const result = resolveValue(
+      {
+        type: "product",
+        factors: [
+          {
+            type: "stat",
+            subject: {
+              type: "character",
+              id: "bennett",
+            },
+            stat: "baseAtk",
+          },
+        ],
+      },
+      context,
+    );
+
+    expect(result).toBe(900);
+  });
+
+  it("throws when a specifically identified character cannot be found", () => {
+    const attacker = makeCharacter("attacker");
+
+    const context: ValueResolutionContext = {
+      attackOwner: attacker,
+      recipient: attacker,
+      characters: {},
+      inputs: {},
+    };
+
+    expect(() =>
+      resolveValue(
+        {
+          type: "product",
+          factors: [
+            {
+              type: "stat",
+              subject: {
+                type: "character",
+                id: "missing",
+              },
+              stat: "atk",
+            },
+          ],
+        },
+        context,
+      ),
+    ).toThrow("Character not found: missing");
+  });
+});
