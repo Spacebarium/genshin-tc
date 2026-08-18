@@ -31,6 +31,7 @@ function makeContext(
   damage: EvaluationContext["damage"] = {
     type: "attack",
     definition: pyroBurst,
+    inputs: {},
   },
 ): EvaluationContext {
   const character = makeCharacter();
@@ -42,7 +43,6 @@ function makeContext(
       resistanceReduction: {},
       defenseReduction: 0,
     },
-    activeEffects: [],
   };
 }
 
@@ -186,6 +186,7 @@ describe("attack applicability", () => {
           type: "attack",
           definition: pyroBurst,
           reaction: "vaporize",
+          inputs: {},
         }),
       ),
     ).toBe(true);
@@ -254,6 +255,7 @@ describe("attack applicability", () => {
         makeContext({
           type: "attack",
           definition: directLunarChargedAttack,
+          inputs: {},
         }),
       ),
     ).toBe(true);
@@ -264,6 +266,7 @@ describe("attack applicability", () => {
       type: "attack",
       definition: pyroBurst,
       reaction: "vaporize",
+      inputs: {},
     });
 
     expect(

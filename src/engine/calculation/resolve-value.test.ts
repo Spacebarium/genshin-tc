@@ -684,19 +684,16 @@ describe("resolveValue", () => {
     expect(result).toBe(500);
   });
 
-  it("reads from a specifically identified character", () => {
+  it("reads from the recipient", () => {
     const attacker = makeCharacter("attacker");
 
-    const bennett = makeCharacter("bennett", {
+    const ayaka = makeCharacter("ayaka", {
       baseAtk: 900,
     });
 
     const context: ValueResolutionContext = {
       attackOwner: attacker,
-      recipient: attacker,
-      characters: {
-        bennett,
-      },
+      recipient: ayaka,
       inputs: {},
     };
 
@@ -706,10 +703,7 @@ describe("resolveValue", () => {
         factors: [
           {
             type: "stat",
-            subject: {
-              type: "character",
-              id: "bennett",
-            },
+            subject: "recipient",
             stat: "baseAtk",
           },
         ],
@@ -720,13 +714,12 @@ describe("resolveValue", () => {
     expect(result).toBe(900);
   });
 
-  it("throws when a specifically identified character cannot be found", () => {
+  it("throws when 'effect-owner' is referenced but no owner is bound", () => {
     const attacker = makeCharacter("attacker");
 
     const context: ValueResolutionContext = {
       attackOwner: attacker,
       recipient: attacker,
-      characters: {},
       inputs: {},
     };
 
@@ -737,16 +730,13 @@ describe("resolveValue", () => {
           factors: [
             {
               type: "stat",
-              subject: {
-                type: "character",
-                id: "missing",
-              },
+              subject: "effect-owner",
               stat: "atk",
             },
           ],
         },
         context,
       ),
-    ).toThrow("Character not found: missing");
+    ).toThrow('"effect-owner" cannot be resolved because this effect has no character owner');
   });
 });

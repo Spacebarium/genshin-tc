@@ -30,17 +30,16 @@ function makeEvaluation(attacker: CharacterState = makeCharacter("attacker")): E
     damage: {
       type: "attack",
       definition: pyroBurst,
+      inputs: {},
     },
     enemy: {
       resistanceReduction: {},
       defenseReduction: 0,
     },
-    activeEffects: [],
   };
 }
 
 function makeEffect(
-  ownerId: string,
   contributions: readonly Contribution[],
   options: {
     recipientScope?: EffectRecipientScope;
@@ -55,7 +54,6 @@ function makeEffect(
       contributions,
     },
 
-    ownerId,
     inputs: options.inputs ?? {},
   };
 }
@@ -64,7 +62,7 @@ describe("resolveEffectContributions", () => {
   it("resolves matching contributions from an effect", () => {
     const character = makeCharacter("character");
 
-    const effect = makeEffect(character.id, [
+    const effect = makeEffect([
       {
         label: "DMG Bonus",
         target: {
@@ -129,7 +127,6 @@ describe("resolveEffectContributions", () => {
     const character = makeCharacter("character");
 
     const effect = makeEffect(
-      character.id,
       [
         {
           target: {
@@ -164,7 +161,7 @@ describe("resolveEffectContributions", () => {
   it("omits contributions whose applicability does not match", () => {
     const character = makeCharacter("character");
 
-    const effect = makeEffect(character.id, [
+    const effect = makeEffect([
       {
         target: {
           type: "damage-bonus",
@@ -199,7 +196,7 @@ describe("resolveEffectContributions", () => {
       baseAtk: 500,
     });
 
-    const effect = makeEffect(bennett.id, [
+    const effect = makeEffect([
       {
         target: {
           type: "stat",
@@ -238,7 +235,6 @@ describe("resolveEffectContributions", () => {
     const recipient = makeCharacter("recipient");
 
     const effect = makeEffect(
-      owner.id,
       [
         {
           target: {
@@ -279,7 +275,6 @@ describe("resolveEffectContributions", () => {
     const recipient = makeCharacter("recipient");
 
     const effect = makeEffect(
-      owner.id,
       [
         {
           target: {
@@ -306,18 +301,4 @@ describe("resolveEffectContributions", () => {
     expect(result[0]?.value).toBe(0.2);
   });
 
-  it("throws when the supplied effect owner does not match the active effect", () => {
-    const actualOwner = makeCharacter("actual-owner");
-    const wrongOwner = makeCharacter("wrong-owner");
-
-    const effect = makeEffect(actualOwner.id, []);
-
-    expect(() =>
-      resolveEffectContributions(effect, {
-        evaluation: makeEvaluation(actualOwner),
-        effectOwner: wrongOwner,
-        recipient: actualOwner,
-      }),
-    ).toThrow("Effect owner mismatch: expected actual-owner, received wrong-owner");
-  });
 });

@@ -35,25 +35,21 @@ function makeState(
       byCategory: {},
     },
 
-    specialReactions: {
-      reactionCoefficients: {
-        "lunar-charged": 0,
-        "lunar-bloom": 0,
-        "lunar-crystallize": 0,
-        "stellar-conduct": 0,
-        "stellar-swirl": 0,
-      },
-      baseDamageBonuses: {},
-      reactionBonuses: {},
-      additiveBaseDamage: {
-        direct: {},
-        indirect: {},
-      },
+    reactionBonuses: {},
+
+    reactionAdditiveBaseDamage: {},
+
+    transformativeReactionCrit: {
+      critRate: {},
+      critDamage: {},
     },
 
-    elevation: {
-      all: 0,
-      byReaction: {},
+    specialReactions: {
+      baseDamageBonuses: {},
+      elevation: {
+        all: 0,
+        byReaction: {},
+      },
     },
   };
 }
