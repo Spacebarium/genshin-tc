@@ -1,6 +1,6 @@
 import type {
   ComparisonOperator,
-  EffectInputState,
+  InputState,
   ModifierCondition,
   ModifierValue,
   ModifierValueContext,
@@ -150,7 +150,7 @@ export function resolveModifierValue(value: ModifierValue, context: ModifierValu
 
 export function resolveModifierCondition(
   condition: ModifierCondition,
-  inputs: EffectInputState,
+  inputs: InputState,
 ): boolean {
   switch (condition.type) {
     case "input-toggle": {

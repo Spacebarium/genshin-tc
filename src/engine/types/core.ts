@@ -116,13 +116,7 @@ export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
  * An intrinsic attack formula:
  *   stat("attack-owner", "hp")
  */
-export type CharacterSubject =
-  | "effect-owner"
-  | "attack-owner"
-  | "recipient"
-  | {type: "character";
-      id: string;
-    };
+export type CharacterSubject = "effect-owner" | "attack-owner" | "recipient";
 
 export type ConstantValue = {
   type: "constant";
@@ -260,7 +254,7 @@ export type AttackFormulaModifiers = {
    *
    * Defaults to 1.
    */
-  scalingMultiplier?: ValueExpression;
+  baseDamageMultiplier?: ValueExpression;
 
   /**
    * Flat amount intrinsic to this attack's base calculation.
@@ -275,13 +269,10 @@ export type AttackFormulaModifiers = {
 export type AttackDefinition = {
   id: string;
   name: string;
-
   element: DamageElement;
   category: AttackCategory | null;
-
   damageFormula: AttackDamageFormula;
   motionValues: readonly MotionValueTable[];
-
   formulaModifiers?: AttackFormulaModifiers;
 };
 
@@ -366,6 +357,10 @@ export type DamageBonusContributionTarget = {
   type: "damage-bonus";
 };
 
+export type BaseDamageMultiplierContributionTarget = {
+  type: "base-damage-multiplier";
+};
+
 export type AdditiveBaseDamageContributionTarget = {
   type: "additive-base-damage";
 };
@@ -430,6 +425,7 @@ export type ElevationContributionTarget = {
 export type ContributionTarget =
   | StatContributionTarget
   | DamageBonusContributionTarget
+  | BaseDamageMultiplierContributionTarget
   | AdditiveBaseDamageContributionTarget
   | ResistanceReductionContributionTarget
   | DefenseReductionContributionTarget
@@ -592,8 +588,10 @@ export type AttackCalculationState = {
 // 14. Runtime identities and value-resolution context
 // ============================================================================
 
-export type EffectInputValue = boolean | number;
-export type EffectInputState = Readonly<Record<string, EffectInputValue>>;
+export type InputValue = boolean | number;
+export type InputState = Readonly<Record<string, InputValue>>;
+export type EffectInputState = InputState;
+export type AttackInputState = InputState;
 export type CharacterEffectState = Record<string, EffectInputState>;
 
 /**
@@ -621,8 +619,7 @@ export type ValueResolutionContext = {
   effectOwner?: CharacterState;
   attackOwner: CharacterState;
   recipient: CharacterState;
-  characters?: Readonly<Record<string, CharacterState>>;
-  inputs: EffectInputState;
+  inputs: InputState;
 };
 
 // ============================================================================
@@ -633,6 +630,7 @@ export type AttackDamageContext = {
   type: "attack";
   definition: AttackDefinition;
   reaction?: DirectHitReaction;
+  inputs: AttackInputState;
 };
 
 export type TransformativeReactionDamageContext = {
@@ -652,17 +650,6 @@ export type EvaluationContext = {
   attacker: CharacterState;
   damage: DamageContext;
   enemy: EnemyCalculationState;
-
-  /**
-   * Already-selected active effects.
-   *
-   * The calculation engine does not care whether these came from:
-   * - a timeline
-   * - a manual sheet
-   * - a unit test
-   * - hardcoded assumptions
-   */
-  activeEffects: readonly ActiveEffect[];
 };
 
 // ============================================================================
@@ -677,7 +664,6 @@ export type EvaluationContext = {
  */
 export type ActiveEffect = {
   definition: EffectDefinition;
-  ownerId: string;
   inputs: EffectInputState;
 };
 
@@ -689,7 +675,7 @@ export type ContributionSource =
   | {
       type: "effect";
       effectId: string;
-      ownerId: string;
+      ownerId?: string;
     }
   | {
       type: "attack";
@@ -701,6 +687,10 @@ export type ContributionSource =
     }
   | {
       type: "system";
+      id: string;
+    }
+  | {
+      type: "manual";
       id: string;
     };
 
@@ -727,7 +717,7 @@ export type ResolvedContribution = {
  */
 export type StandardDamageInputs = {
   motionValueBaseDamage: number;
-  scalingMultiplier: number;
+  baseDamageMultiplier: number;
   additiveBaseDamage: number;
   damageBonus: number;
   critRate: number;
@@ -817,6 +807,15 @@ export type DamageSheet = {
 
 export type ArtifactStats = {
   stats?: Partial<Record<CharacterStatComponent, number>>;
-
   damageBonus?: Partial<Record<DamageElement, number>>;
+};
+
+export type PartyMemberState = {
+  character: CharacterState;
+  activeEffects: readonly ActiveEffect[];
+};
+
+export type ScenarioEffectState = {
+  party: readonly PartyMemberState[];
+  environmentEffects: readonly ActiveEffect[];
 };

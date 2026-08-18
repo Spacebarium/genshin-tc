@@ -6,7 +6,7 @@ import type {
   AttackDefinition,
   CharacterState,
   Contribution,
-  EffectInputState,
+  InputState,
   EffectRecipientScope,
   EvaluationContext,
 } from "@/engine/types/core";
@@ -44,7 +44,7 @@ function makeEffect(
   contributions: readonly Contribution[],
   options: {
     recipientScope?: EffectRecipientScope;
-    inputs?: EffectInputState;
+    inputs?: InputState;
   } = {},
 ): ActiveEffect {
   return {

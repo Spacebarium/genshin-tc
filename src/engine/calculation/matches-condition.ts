@@ -1,6 +1,5 @@
 import type { Condition, EffectInputState } from "@/engine/types/core";
-import { assertNever } from "@/util/calc";
-import { compare } from "@/util/calc";
+import { assertNever, compare } from "@/util/calc";
 
 export function matchesCondition(
   condition: Condition | undefined,

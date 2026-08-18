@@ -21,24 +21,23 @@ function resolveSubject(
   subject: CharacterSubject,
   context: ValueResolutionContext,
 ): CharacterState {
-  if (subject === "effect-owner") {
-    if (!context.effectOwner) {
-      throw new Error("Value expression requires an effect owner");
-    }
+  switch (subject) {
+    case "effect-owner":
+      if (!context.effectOwner) {
+        throw new Error(
+          `"effect-owner" cannot be resolved because this effect has no character owner`,
+        );
+      }
+      return context.effectOwner;
 
-    return context.effectOwner;
+    case "attack-owner":
+      return context.attackOwner;
+
+    case "recipient":
+      return context.recipient;
   }
 
-  if (subject === "attack-owner") return context.attackOwner;
-  if (subject === "recipient") return context.recipient;
-
-  const character = context.characters?.[subject.id];
-
-  if (!character) {
-    throw new Error(`Character not found: ${subject.id}`);
-  }
-
-  return character;
+  return assertNever(subject);
 }
 
 export function resolveValue(expression: ValueExpression, context: ValueResolutionContext): number {
