@@ -43,26 +43,7 @@ export function makeCharacter(
         ...stats,
       },
 
-      damageBonuses: {
-        all: 0,
-        byElement: {},
-        byCategory: {},
-      },
-
-      reactionBonuses: {},
-      reactionAdditiveBaseDamage: {},
-      transformativeReactionCrit: {
-        critRate: {},
-        critDamage: {},
-      },
-
-      specialReactions: {
-        baseDamageBonuses: {},
-        elevation: {
-          all: 0,
-          byReaction: {},
-        },
-      },
+      damageBonusesByElement: {},
     },
   };
 }

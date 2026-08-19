@@ -4,7 +4,7 @@ import type { CharacterCalculationState } from "@/engine/types/core";
 import { readCharacterStat } from "@/engine/calculation/read-character-stat";
 
 function makeState(
-  overrides: Partial<CharacterCalculationState["stats"]> = {},
+  stats: Partial<CharacterCalculationState["stats"]> = {},
 ): CharacterCalculationState {
   return {
     stats: {
@@ -26,31 +26,10 @@ function makeState(
       energyRecharge: 1,
       healingBonus: 0,
 
-      ...overrides,
+      ...stats,
     },
 
-    damageBonuses: {
-      all: 0,
-      byElement: {},
-      byCategory: {},
-    },
-
-    reactionBonuses: {},
-
-    reactionAdditiveBaseDamage: {},
-
-    transformativeReactionCrit: {
-      critRate: {},
-      critDamage: {},
-    },
-
-    specialReactions: {
-      baseDamageBonuses: {},
-      elevation: {
-        all: 0,
-        byReaction: {},
-      },
-    },
+    damageBonusesByElement: {},
   };
 }
 

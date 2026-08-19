@@ -33,8 +33,8 @@ function makeEvaluation(attacker: CharacterState = makeCharacter("attacker")): E
       inputs: {},
     },
     enemy: {
-      resistanceReduction: {},
-      defenseReduction: 0,
+      level: 90,
+      resistances: {},
     },
   };
 }

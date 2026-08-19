@@ -40,8 +40,8 @@ function makeContext(
     attacker: character,
     damage,
     enemy: {
-      resistanceReduction: {},
-      defenseReduction: 0,
+      level: 0,
+      resistances: {},
     },
   };
 }

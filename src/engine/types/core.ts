@@ -241,12 +241,12 @@ export type AttackDamageFormula = StandardDamageFormula | DirectSpecialReactionD
 /**
  * Modifications intrinsic to this particular attack's base formula.
  *
- * These are deliberately NOT generic Contributions.
+ * These are deliberately NOT generic Contributions because the mechanic
+ * belongs to the attack itself rather than to a separate active effect.
  *
  * Examples:
- * - Xingqiu C4 multiplying his Skill's MV-derived damage
- * - Neuvillette A1 multiplying Judgment's scaling portion
- * - Columbina C4 adding HP-based damage to Gravity Interference
+ * - Navia's Ceremonial Crystalshot multiplier based on shardshots that hit
+ * - intrinsic additive base damage defined directly by an attack/talent
  */
 export type AttackFormulaModifiers = {
   /**
@@ -353,86 +353,20 @@ export type StatContributionTarget = {
   stat: CharacterStatComponent;
 };
 
-export type DamageBonusContributionTarget = {
-  type: "damage-bonus";
-};
-
-export type BaseDamageMultiplierContributionTarget = {
-  type: "base-damage-multiplier";
-};
-
-export type AdditiveBaseDamageContributionTarget = {
-  type: "additive-base-damage";
-};
-
-export type ResistanceReductionContributionTarget = {
-  type: "resistance-reduction";
-  element: DamageElement;
-};
-
-export type DefenseReductionContributionTarget = {
-  type: "defense-reduction";
-};
-
-/**
- * Reaction Bonus.
- *
- * e.g. Ineffa C1, Mona C1, Aino C6, 4VV.
- *
- * Participates alongside the reaction's EM-derived bonus.
- */
-export type ReactionBonusContributionTarget = {
-  type: "reaction-bonus";
-  reaction: Reaction;
-};
-
-/**
- * Reaction Base DMG Bonus.
- *
- * e.g. Ineffa's Moonsign passive.
- *
- * Multiplies only the multiplier-derived base portion.
- */
-export type SpecialReactionBaseDamageBonusContributionTarget = {
-  type: "special-reaction-base-damage-bonus";
-  reaction: SpecialReaction;
-};
-
-/**
- * Reaction Additive Base DMG Bonus.
- *
- * e.g. Lauma, Illuga
- */
-export type ReactionAdditiveBaseDamageContributionTarget = {
-  type: "reaction-additive-base-damage";
-  reaction: TransformativeReaction | SpecialReaction;
-};
-
-/**
- * Elevation.
- *
- * A late independent multiplier applied to special-reaction damage.
- */
-export type ElevationContributionTarget = {
-  type: "elevation";
-
-  /**
-   * Omit to affect all special reactions.
-   */
-  reaction?: SpecialReaction;
-};
-
 export type ContributionTarget =
   | StatContributionTarget
-  | DamageBonusContributionTarget
-  | BaseDamageMultiplierContributionTarget
-  | AdditiveBaseDamageContributionTarget
-  | ResistanceReductionContributionTarget
-  | DefenseReductionContributionTarget
-  | ReactionBonusContributionTarget
-  | ReactionAdditiveBaseDamageContributionTarget
-  | SpecialReactionBaseDamageBonusContributionTarget
-  | ElevationContributionTarget;
+  | { type: "damage-bonus" }
+  | { type: "base-damage-multiplier" }
+  | { type: "additive-base-damage" }
+  | { type: "reaction-bonus" }
+  | { type: "reaction-additive-base-damage" }
+  | { type: "transformative-reaction-crit-rate" }
+  | { type: "transformative-reaction-crit-damage" }
+  | { type: "special-reaction-base-damage-bonus" }
+  | { type: "elevation" }
+  | { type: "resistance-reduction" }
+  | { type: "defense-reduction" }
+  | { type: "defense-ignore" };
 
 // ============================================================================
 // 8. Contributions
@@ -514,11 +448,8 @@ export type EffectInputDefinition = ToggleInputDefinition | NumericInputDefiniti
 export type EffectDefinition = {
   id: string;
   name: string;
-
   recipientScope: EffectRecipientScope;
-
   inputs?: readonly EffectInputDefinition[];
-
   contributions?: readonly Contribution[];
   properties?: readonly EffectProperty[];
 };
@@ -528,60 +459,27 @@ export type EffectDefinition = {
 // ============================================================================
 
 export type CharacterStatComponents = Record<CharacterStatComponent, number>;
-
 export type TalentLevels = Record<TalentKey, number>;
 
-export type DamageBonuses = {
-  all: number;
-  byElement: Partial<Record<DamageElement, number>>;
-  byCategory: Partial<Record<AttackCategory, number>>;
-};
-
 /**
- * Everything associated with a character that calculation formulas may query.
+ * Materialized calculation state that can be read as a current property
+ * of this character by other mechanics.
  *
- * This is intentionally called CalculationState instead of ResolvedCharacterStats
- * because not everything in here is an in-game "character stat".
+ * Formula-only or context-dependent modifiers remain contributions until
+ * the relevant damage calculation consumes them.
  */
 export type CharacterCalculationState = {
   stats: CharacterStatComponents;
-  damageBonuses: DamageBonuses;
-  reactionBonuses: Partial<Record<Reaction, number>>;
-  reactionAdditiveBaseDamage: Partial<Record<TransformativeReaction | SpecialReaction, number>>;
-  transformativeReactionCrit: {
-    critRate: Partial<Record<TransformativeReaction, number>>;
-    critDamage: Partial<Record<TransformativeReaction, number>>;
-  };
-  specialReactions: {
-    baseDamageBonuses: Partial<Record<SpecialReaction, number>>;
-    elevation: {
-      all: number;
-      byReaction: Partial<Record<SpecialReaction, number>>;
-    };
-  };
+  damageBonusesByElement: Partial<Record<DamageElement, number>>;
 };
 
 // ============================================================================
 // 12. Enemy calculation state
 // ============================================================================
 
-export type EnemyCalculationState = {
-  resistanceReduction: Partial<Record<DamageElement, number>>;
-  defenseReduction: number;
-};
-
-// ============================================================================
-// 13. Per-attack calculation state
-// ============================================================================
-
-/**
- * Context-specific values accumulated for the current attack.
- *
- * Notice that baseDamageMultiplier is gone.
- * Scaling multipliers intrinsic to an attack belong to AttackDefinition.
- */
-export type AttackCalculationState = {
-  additiveBaseDamage: number;
+export type EnemyState = {
+  level: number;
+  resistances: Partial<Record<DamageElement, number>>;
 };
 
 // ============================================================================
@@ -649,7 +547,7 @@ export type DamageContext =
 export type EvaluationContext = {
   attacker: CharacterState;
   damage: DamageContext;
-  enemy: EnemyCalculationState;
+  enemy: EnemyState;
 };
 
 // ============================================================================
@@ -657,7 +555,10 @@ export type EvaluationContext = {
 // ============================================================================
 
 /**
- * Runtime binding of an EffectDefinition to its owner and selected inputs.
+ * Runtime instance of an EffectDefinition with its selected inputs.
+ *
+ * Character ownership, when present, is provided by the surrounding
+ * scenario context rather than stored on ActiveEffect itself.
  *
  * No start/end timestamps here.
  * A timeline may wrap this in its own interval type later.
@@ -781,7 +682,6 @@ export type DamageResult = {
 
 export type EnemyDefinition = {
   level: number;
-
   resistances: Record<DamageElement, number>;
 };
 
