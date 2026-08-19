@@ -27,7 +27,7 @@ const pyroBurst: AttackDefinition = {
 function makeEvaluation(attacker: CharacterState = makeCharacter("attacker")): EvaluationContext {
   return {
     attacker,
-    occurrence: {
+    instance: {
       type: "attack",
       definition: pyroBurst,
       element: "pyro",

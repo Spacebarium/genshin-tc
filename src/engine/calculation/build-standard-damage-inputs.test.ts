@@ -5,6 +5,8 @@ import type {
   CharacterState,
   EvaluationContext,
   ResolvedContribution,
+  TalentKey,
+  ValueExpression,
 } from "@/engine/types/core";
 
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
@@ -49,6 +51,20 @@ function makeCharacter(
   };
 }
 
+function talentMultiplier(talent: TalentKey, values: readonly number[]): ValueExpression {
+  return {
+    type: "product",
+    factors: [
+      {
+        type: "talent",
+        subject: "attack-owner",
+        talent,
+        values,
+      },
+    ],
+  };
+}
+
 function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition {
   return {
     id: "test-attack",
@@ -61,7 +77,7 @@ function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition
     baseDamageScalings: [
       {
         stat: "atk",
-        multipliers: [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
+        multiplier: talentMultiplier("skill", [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]),
       },
     ],
     ...overrides,
@@ -86,7 +102,7 @@ function makeEvaluation(
 
   return {
     attacker,
-    occurrence: {
+    instance: {
       type: "attack",
       definition: attack,
       element,
@@ -132,11 +148,11 @@ describe("buildStandardDamageInputs", () => {
       baseDamageScalings: [
         {
           stat: "atk",
-          multipliers: [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
+          multiplier: talentMultiplier("skill", [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]),
         },
         {
           stat: "em",
-          multipliers: [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.5],
+          multiplier: talentMultiplier("skill", [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.5]),
         },
       ],
     });
@@ -165,7 +181,7 @@ describe("buildStandardDamageInputs", () => {
       baseDamageScalings: [
         {
           stat: "atk",
-          multipliers: [-1, 1, 3],
+          multiplier: talentMultiplier("skill", [-1, 1, 3]),
         },
       ],
     });
@@ -482,7 +498,7 @@ describe("buildStandardDamageInputs", () => {
   it("rejects non-attack damage context", () => {
     const evaluation: EvaluationContext = {
       attacker: makeCharacter("attacker"),
-      occurrence: {
+      instance: {
         type: "transformative-reaction",
         reaction: "hyperbloom",
         element: "dendro",

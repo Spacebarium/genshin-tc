@@ -28,7 +28,7 @@ const directLunarChargedAttack: AttackDefinition = {
 };
 
 function makeContext(
-  damage: EvaluationContext["damage"] = {
+  instance: EvaluationContext["instance"] = {
     type: "attack",
     definition: pyroBurst,
     element: "pyro",
@@ -39,7 +39,7 @@ function makeContext(
 
   return {
     attacker: character,
-    damage,
+    instance,
     enemy: {
       level: 0,
       resistances: {},
@@ -156,6 +156,7 @@ describe("attack applicability", () => {
         makeContext({
           type: "transformative-reaction",
           reaction: "overloaded",
+          element: "pyro",
         }),
       ),
     ).toBe(false);
@@ -229,6 +230,7 @@ describe("attack applicability", () => {
         makeContext({
           type: "transformative-reaction",
           reaction: "hyperbloom",
+          element: "dendro",
         }),
       ),
     ).toBe(true);

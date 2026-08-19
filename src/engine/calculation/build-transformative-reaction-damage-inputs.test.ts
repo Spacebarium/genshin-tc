@@ -68,7 +68,7 @@ function makeEvaluation(
 
   return {
     attacker,
-    occurrence: {
+    instance: {
       type: "transformative-reaction",
       reaction,
       element,
@@ -266,7 +266,7 @@ describe("buildTransformativeReactionDamageInputs", () => {
   it("rejects non-transformative damage context", () => {
     const evaluation: EvaluationContext = {
       attacker: makeCharacter("attacker"),
-      occurrence: {
+      instance: {
         type: "attack",
         definition: {
           id: "test",

@@ -13,7 +13,7 @@ import {
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 import { readCharacterStat } from "./read-character-stat";
 
-const REACTION_COEFFICIENTS: Record<TransformativeReaction, number> = {
+const REACTION_COEFFICIENTS: Readonly<Record<TransformativeReaction, number>> = {
   burning: 0.25,
   swirl: 0.6,
   superconduct: 1.5,
@@ -29,16 +29,16 @@ export function buildTransformativeReactionDamageInputs(
   evaluation: EvaluationContext,
   contributions: readonly ResolvedContribution[],
 ): TransformativeReactionDamageInputs {
-  if (evaluation.occurrence.type !== "transformative-reaction") {
+  if (evaluation.instance.type !== "transformative-reaction") {
     throw new Error("Expected transformative reaction damage context");
   }
 
   const em = readCharacterStat(evaluation.attacker.calculation, "em");
 
   return {
-    reaction: evaluation.occurrence.reaction,
+    reaction: evaluation.instance.reaction,
     levelMultiplier: getReactionLevelMultiplier(evaluation.attacker.level),
-    reactionCoefficient: REACTION_COEFFICIENTS[evaluation.occurrence.reaction],
+    reactionCoefficient: REACTION_COEFFICIENTS[evaluation.instance.reaction],
     emBonus: (16 * em) / (em + 2000),
     reactionBonus: sumContributions(contributions, "reaction-bonus"),
     reactionAdditiveBaseDamage: sumContributions(contributions, "reaction-additive-base-damage"),
@@ -47,7 +47,7 @@ export function buildTransformativeReactionDamageInputs(
     defenseMultiplier: resolveSpecialDefenseMultiplier(evaluation.enemy, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(
       evaluation.enemy,
-      evaluation.occurrence.element,
+      evaluation.instance.element,
       contributions,
     ),
   };

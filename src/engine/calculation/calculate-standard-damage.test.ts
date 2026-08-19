@@ -6,8 +6,7 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
 
 function makeInputs(overrides: Partial<StandardDamageInputs> = {}): StandardDamageInputs {
   return {
-    motionValueBaseDamage: 1000,
-    baseDamageMultiplier: 1,
+    baseDamage: 1000,
     additiveBaseDamage: 0,
     damageBonus: 0,
     critRate: 0,
@@ -28,11 +27,10 @@ describe("calculateStandardDamage", () => {
     expect(result.average).toBe(1000);
   });
 
-  it("applies base damage multiplier before additive base damage", () => {
+  it("adds additive base damage to base damage", () => {
     const result = calculateStandardDamage(
       makeInputs({
-        motionValueBaseDamage: 1000,
-        baseDamageMultiplier: 1.5,
+        baseDamage: 1500,
         additiveBaseDamage: 500,
       }),
     );
@@ -120,8 +118,7 @@ describe("calculateStandardDamage", () => {
   it("combines all standard damage stages", () => {
     const result = calculateStandardDamage(
       makeInputs({
-        motionValueBaseDamage: 1000,
-        baseDamageMultiplier: 1.5,
+        baseDamage: 1500,
         additiveBaseDamage: 500,
         damageBonus: 0.5,
         critRate: 0.5,

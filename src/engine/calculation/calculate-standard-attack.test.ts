@@ -4,10 +4,26 @@ import type {
   AttackDefinition,
   EvaluationContext,
   ResolvedContribution,
+  TalentKey,
+  ValueExpression,
 } from "@/engine/types/core";
 
 import { makeCharacter } from "@/engine/testing/make-character";
 import { calculateStandardAttack } from "./calculate-standard-attack";
+
+function talentMultiplier(talent: TalentKey, values: readonly number[]): ValueExpression {
+  return {
+    type: "product",
+    factors: [
+      {
+        type: "talent",
+        subject: "attack-owner",
+        talent,
+        values,
+      },
+    ],
+  };
+}
 
 function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition {
   return {
@@ -23,7 +39,7 @@ function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition
     baseDamageScalings: [
       {
         stat: "atk",
-        multipliers: [-1, 2],
+        multiplier: talentMultiplier("skill", [-1, 2]),
       },
     ],
 
@@ -43,7 +59,7 @@ function makeEvaluation(attack: AttackDefinition): EvaluationContext {
   return {
     attacker,
 
-    occurrence: {
+    instance: {
       type: "attack",
       definition: attack,
       element: "hydro",
@@ -133,7 +149,7 @@ describe("calculateStandardAttack", () => {
 
     const evaluation = makeEvaluation(attack);
 
-    evaluation.occurrence = {
+    evaluation.instance = {
       type: "attack",
       definition: attack,
       element: "pyro",
@@ -201,7 +217,7 @@ describe("calculateStandardAttack", () => {
     const evaluation = makeEvaluation(attack);
 
     expect(() => calculateStandardAttack(evaluation, [])).toThrow(
-      /does not use the standard damage formula/i,
+      /expected standard damage formula/i,
     );
   });
 });

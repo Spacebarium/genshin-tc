@@ -227,12 +227,18 @@ export type BaseDamageScaling = {
   multiplier: ValueExpression;
 };
 
+export type StandardDamageFormula = {
+  type: "standard";
+};
+
+export type DirectSpecialReactionDamageFormula = {
+  type: "direct-special";
+  reaction: SpecialReaction;
+};
+
 export type AttackDamageFormula =
-  | { type: "standard" }
-  | {
-      type: "direct-special";
-      reaction: SpecialReaction;
-    };
+  | StandardDamageFormula
+  | DirectSpecialReactionDamageFormula;
 
 /**
  * Modifications intrinsic to this particular attack's base formula.
@@ -271,35 +277,6 @@ export type AttackDefinition = {
   baseDamageScalings: readonly BaseDamageScaling[];
   formulaModifiers?: AttackFormulaModifiers;
 };
-
-// ============================================================================
-// 5. Damage instances
-// ============================================================================
-
-export type AttackDamageInstance = {
-  type: "attack";
-  attackId: string;
-
-  /**
-   * Reaction applied to an otherwise standard hit.
-   *
-   * e.g. Vape, Melt, Spread, Aggravate.
-   */
-  reaction?: DirectHitReaction;
-};
-
-export type TransformativeReactionInstance = {
-  type: "transformative-reaction";
-  reaction: TransformativeReaction;
-};
-
-export type IndirectSpecialReactionInstance = {
-  type: "indirect-special-reaction";
-  reaction: SpecialReaction;
-};
-
-export type DamageInstance =
-  AttackDamageInstance | TransformativeReactionInstance | IndirectSpecialReactionInstance;
 
 // ============================================================================
 // 6. Contribution applicability
@@ -521,11 +498,11 @@ export type ValueResolutionContext = {
 // 15. Attack / formula evaluation context
 // ============================================================================
 
-export type AttackDamageOccurrence = {
+export type AttackDamageInstance = {
   type: "attack";
   definition: AttackDefinition;
   /**
-   * Final element of this particular damage occurrence,
+   * Final element of this particular damage instance,
    * after infusion/conversion has been resolved.
    */
   element: DamageElement;
@@ -533,23 +510,25 @@ export type AttackDamageOccurrence = {
   inputs: AttackInputState;
 };
 
-export type TransformativeReactionDamageOccurrence = {
+export type TransformativeReactionDamageInstance = {
   type: "transformative-reaction";
   reaction: TransformativeReaction;
   element: DamageElement;
 };
 
-export type IndirectSpecialReactionDamageOccurrence = {
+export type IndirectSpecialReactionDamageInstance = {
   type: "indirect-special-reaction";
   reaction: SpecialReaction;
 };
 
-export type DamageOccurrence =
-  AttackDamageOccurrence | TransformativeReactionDamageOccurrence | IndirectSpecialReactionDamageOccurrence;
+export type DamageInstance =
+  | AttackDamageInstance
+  | TransformativeReactionDamageInstance
+  | IndirectSpecialReactionDamageInstance;
 
 export type EvaluationContext = {
   attacker: CharacterState;
-  occurrence: DamageOccurrence;
+  instance: DamageInstance;
   enemy: EnemyState;
 };
 
@@ -653,12 +632,14 @@ export type SpecialReactionDamageInputs = {
    */
   baseDamage: number;
   reactionCoefficient: number;
+  emBonus: number;
   reactionBonus: number;
   reactionBaseDamageBonus: number;
   reactionAdditiveBaseDamage: number;
   elevation: number;
   critRate: number;
   critDamage: number;
+  defenseMultiplier: number;
   resistanceMultiplier: number;
 };
 
@@ -679,30 +660,6 @@ export type DamageResult = {
   breakdown: readonly DamageBreakdownEntry[];
 };
 
-// ============================================================================
-// 20. Damage sheet / authored scenario inputs
-// ============================================================================
-
-export type EnemyDefinition = {
-  level: number;
-  resistances: Record<DamageElement, number>;
-};
-
-export type DamageRow = {
-  damage: DamageInstance;
-
-  /**
-   * Transitional/manual state.
-   *
-   * Eventually the timeline can replace this as the producer of ActiveEffects.
-   */
-  effects: CharacterEffectState;
-};
-
-export type DamageSheet = {
-  enemy: EnemyDefinition;
-  rows: readonly DamageRow[];
-};
 
 // ============================================================================
 // 21. Game-data inputs
