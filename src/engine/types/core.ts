@@ -527,6 +527,11 @@ export type ValueResolutionContext = {
 export type AttackDamageContext = {
   type: "attack";
   definition: AttackDefinition;
+  /**
+   * Final element of this particular damage occurrence,
+   * after infusion/conversion has been resolved.
+   */
+  element: DamageElement;
   reaction?: DirectHitReaction;
   inputs: AttackInputState;
 };

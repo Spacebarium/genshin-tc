@@ -16,6 +16,7 @@ const files = [
   "ExcelBinOutput/WeaponPromoteExcelConfigData.json",      // weapon ascension
   "ExcelBinOutput/EquipAffixExcelConfigData.json",         // weapon passive + artifact set effect
   // "ExcelBinOutput/ReliquarySetExcelConfigData.json",  // artifacts?
+  "ExcelBinOutput/ElementCoeffExcelConfigData.json",       // reaction curves
   "TextMap/TextMapEN.json",
   "TextMap/TextMap_MediumEN.json",
 

@@ -37,7 +37,7 @@ export function matchesApplicability(
       return false;
     }
 
-    if (restriction.elements && !restriction.elements.includes(attack.element)) {
+    if (restriction.elements && !restriction.elements.includes(context.damage.element)) {
       return false;
     }
 
