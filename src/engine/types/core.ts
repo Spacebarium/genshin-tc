@@ -227,16 +227,12 @@ export type MotionValueTable = {
   multipliers: readonly number[];
 };
 
-export type StandardDamageFormula = {
-  type: "standard";
-};
-
-export type DirectSpecialReactionDamageFormula = {
-  type: "direct-special";
-  reaction: SpecialReaction;
-};
-
-export type AttackDamageFormula = StandardDamageFormula | DirectSpecialReactionDamageFormula;
+export type AttackDamageFormula =
+  | { type: "standard" }
+  | {
+      type: "direct-special";
+      reaction: SpecialReaction;
+    };
 
 /**
  * Modifications intrinsic to this particular attack's base formula.
@@ -539,6 +535,7 @@ export type AttackDamageContext = {
 export type TransformativeReactionDamageContext = {
   type: "transformative-reaction";
   reaction: TransformativeReaction;
+  element: DamageElement;
 };
 
 export type IndirectSpecialReactionDamageContext = {

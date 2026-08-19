@@ -30,6 +30,7 @@ function makeEvaluation(attacker: CharacterState = makeCharacter("attacker")): E
     damage: {
       type: "attack",
       definition: pyroBurst,
+      element: "pyro",
       inputs: {},
     },
     enemy: {

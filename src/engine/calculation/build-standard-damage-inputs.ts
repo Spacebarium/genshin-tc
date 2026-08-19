@@ -1,8 +1,12 @@
+import type { DamageElement } from "@/engine/constants/elements";
 import type {
   AmplifyingReaction,
   AttackCategory,
   AttackDamageContext,
+  AttackDefinition,
   CatalyzeReaction,
+  CharacterState,
+  EnemyState,
   EvaluationContext,
   ResolvedContribution,
   StandardDamageInputs,
@@ -11,12 +15,14 @@ import type {
   ValueResolutionContext,
 } from "@/engine/types/core";
 
+import {
+  multiplyContributions,
+  resolveResistanceMultiplier,
+  sumContributions,
+} from "@/engine/calculation/calculation-helpers";
+import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 import { readCharacterStat } from "./read-character-stat";
 import { resolveValue } from "./resolve-value";
-
-// Replace this import with wherever your generated/runtime
-// reaction level multiplier table actually lives.
-import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 
 function requireStandardAttack(evaluation: EvaluationContext): AttackDamageContext {
   const { damage } = evaluation;
@@ -30,36 +36,6 @@ function requireStandardAttack(evaluation: EvaluationContext): AttackDamageConte
   }
 
   return damage;
-}
-
-function sumContributions(
-  contributions: readonly ResolvedContribution[],
-  type: ResolvedContribution["target"]["type"],
-): number {
-  let total = 0;
-
-  for (const contribution of contributions) {
-    if (contribution.target.type === type) {
-      total += contribution.value;
-    }
-  }
-
-  return total;
-}
-
-function multiplyContributions(
-  contributions: readonly ResolvedContribution[],
-  type: ResolvedContribution["target"]["type"],
-): number {
-  let total = 1;
-
-  for (const contribution of contributions) {
-    if (contribution.target.type === type) {
-      total *= contribution.value;
-    }
-  }
-
-  return total;
 }
 
 function resolveAttackTalent(category: AttackCategory | null): TalentKey {
@@ -80,29 +56,15 @@ function resolveAttackTalent(category: AttackCategory | null): TalentKey {
   }
 }
 
-function resolveMotionValueBaseDamage(
-  evaluation: EvaluationContext,
-  damage: AttackDamageContext,
-): number {
-  const attack = damage.definition;
-
-  if (attack.motionValues.length === 0) {
-    return 0;
-  }
+function resolveMotionValueBaseDamage(attacker: CharacterState, attack: AttackDefinition): number {
+  if (attack.motionValues.length === 0) return 0;
 
   const talent = resolveAttackTalent(attack.category);
-  const talentLevel = evaluation.attacker.talentLevels[talent];
+  const talentLevel = attacker.talentLevels[talent];
 
   let baseDamage = 0;
 
   for (const table of attack.motionValues) {
-    /**
-     * Assumes your talent arrays use the sentinel-first convention:
-     *
-     * [-1, level1, level2, ...]
-     *
-     * so talent level 10 is directly values[10].
-     */
     const multiplier = table.multipliers[talentLevel];
 
     if (multiplier === undefined) {
@@ -111,8 +73,7 @@ function resolveMotionValueBaseDamage(
       );
     }
 
-    const stat = readCharacterStat(evaluation.attacker.calculation, table.stat);
-
+    const stat = readCharacterStat(attacker.calculation, table.stat);
     baseDamage += stat * multiplier;
   }
 
@@ -120,20 +81,13 @@ function resolveMotionValueBaseDamage(
 }
 
 function createAttackValueContext(
-  evaluation: EvaluationContext,
-  damage: AttackDamageContext,
+  attacker: CharacterState,
+  inputs: AttackDamageContext["inputs"],
 ): ValueResolutionContext {
   return {
-    attackOwner: evaluation.attacker,
-
-    /**
-     * Intrinsic attack expressions should normally use "attack-owner".
-     * Since the generic value resolver also requires a recipient,
-     * the attacker is the natural recipient for an intrinsic attack rule.
-     */
-    recipient: evaluation.attacker,
-
-    inputs: damage.inputs,
+    attackOwner: attacker,
+    recipient: attacker,
+    inputs,
   };
 }
 
@@ -142,19 +96,16 @@ function resolveAttackExpression(
   context: ValueResolutionContext,
   fallback: number,
 ): number {
-  if (expression === undefined) {
-    return fallback;
-  }
-
+  if (expression === undefined) return fallback;
   return resolveValue(expression, context);
 }
 
 function resolveBaseDamageMultiplier(
-  evaluation: EvaluationContext,
+  attacker: CharacterState,
   damage: AttackDamageContext,
   contributions: readonly ResolvedContribution[],
 ): number {
-  const valueContext = createAttackValueContext(evaluation, damage);
+  const valueContext = createAttackValueContext(attacker, damage.inputs);
 
   const intrinsic = resolveAttackExpression(
     damage.definition.formulaModifiers?.baseDamageMultiplier,
@@ -171,10 +122,7 @@ function resolveReactionBonus(contributions: readonly ResolvedContribution[]): n
   return sumContributions(contributions, "reaction-bonus");
 }
 
-function resolveCatalyzeCoefficient(
-  reaction: CatalyzeReaction,
-  element: AttackDamageContext["element"],
-): number {
+function resolveCatalyzeCoefficient(reaction: CatalyzeReaction, element: DamageElement): number {
   switch (reaction) {
     case "aggravate":
       if (element !== "electro") {
@@ -191,28 +139,28 @@ function resolveCatalyzeCoefficient(
 }
 
 function resolveCatalyzeAdditiveBaseDamage(
-  evaluation: EvaluationContext,
-  damage: AttackDamageContext,
+  attacker: CharacterState,
+  reaction: AttackDamageContext["reaction"],
+  element: DamageElement,
   contributions: readonly ResolvedContribution[],
 ): number {
-  const reaction = damage.reaction;
   if (reaction !== "aggravate" && reaction !== "spread") return 0;
 
-  const em = readCharacterStat(evaluation.attacker.calculation, "em");
+  const em = readCharacterStat(attacker.calculation, "em");
   const emBonus = (5 * em) / (em + 1200);
   const reactionBonus = resolveReactionBonus(contributions);
-  const coefficient = resolveCatalyzeCoefficient(reaction, damage.element);
-  const levelMultiplier = getReactionLevelMultiplier(evaluation.attacker.level);
+  const coefficient = resolveCatalyzeCoefficient(reaction, element);
+  const levelMultiplier = getReactionLevelMultiplier(attacker.level);
 
   return coefficient * levelMultiplier * (1 + emBonus + reactionBonus);
 }
 
 function resolveAdditiveBaseDamage(
-  evaluation: EvaluationContext,
+  attacker: CharacterState,
   damage: AttackDamageContext,
   contributions: readonly ResolvedContribution[],
 ): number {
-  const valueContext = createAttackValueContext(evaluation, damage);
+  const valueContext = createAttackValueContext(attacker, damage.inputs);
 
   const intrinsic = resolveAttackExpression(
     damage.definition.formulaModifiers?.additiveBaseDamage,
@@ -221,81 +169,69 @@ function resolveAdditiveBaseDamage(
   );
 
   const contextual = sumContributions(contributions, "additive-base-damage");
-  const catalyze = resolveCatalyzeAdditiveBaseDamage(evaluation, damage, contributions);
+  const catalyze = resolveCatalyzeAdditiveBaseDamage(
+    attacker,
+    damage.reaction,
+    damage.element,
+    contributions,
+  );
 
   return intrinsic + contextual + catalyze;
 }
 
 function resolveDamageBonus(
-  evaluation: EvaluationContext,
-  damage: AttackDamageContext,
+  attacker: CharacterState,
+  element: DamageElement,
   contributions: readonly ResolvedContribution[],
 ): number {
-  const materialized = evaluation.attacker.calculation.damageBonusesByElement[damage.element] ?? 0;
+  const materialized = attacker.calculation.damageBonusesByElement[element] ?? 0;
   const contextual = sumContributions(contributions, "damage-bonus");
 
   return materialized + contextual;
 }
 
 function resolveDefenseMultiplier(
-  evaluation: EvaluationContext,
+  attackerLevel: number,
+  enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
 ): number {
   const defenseReduction = sumContributions(contributions, "defense-reduction");
   const defenseIgnore = sumContributions(contributions, "defense-ignore");
-  const attackerTerm = evaluation.attacker.level + 100;
-  const enemyTerm = (evaluation.enemy.level + 100) * (1 - defenseReduction) * (1 - defenseIgnore);
+  const attackerTerm = attackerLevel + 100;
+  const enemyTerm = (enemy.level + 100) * (1 - defenseReduction) * (1 - defenseIgnore);
 
   return attackerTerm / (attackerTerm + enemyTerm);
 }
 
-function resolveResistanceMultiplier(
-  evaluation: EvaluationContext,
-  damage: AttackDamageContext,
-  contributions: readonly ResolvedContribution[],
-): number {
-  const baseResistance = evaluation.enemy.resistances[damage.element] ?? 0;
-  const resistanceReduction = sumContributions(contributions, "resistance-reduction");
-  const resistance = baseResistance - resistanceReduction;
-
-  if (resistance < 0) return 1 - resistance / 2;
-  if (resistance < 0.75) return 1 - resistance;
-
-  return 1 / (4 * resistance + 1);
-}
-
 function resolveAmplifyingCoefficient(
   reaction: AmplifyingReaction,
-  element: AttackDamageContext["element"],
+  element: DamageElement,
 ): number {
   switch (reaction) {
     case "vaporize":
       if (element === "hydro") return 2;
       if (element === "pyro") return 1.5;
-
       throw new Error(`Vaporize must be triggered by Hydro or Pyro damage, received "${element}"`);
 
     case "melt":
       if (element === "pyro") return 2;
       if (element === "cryo") return 1.5;
-
       throw new Error(`Melt must be triggered by Pyro or Cryo damage, received "${element}"`);
   }
 }
 
 function resolveAmplifyingMultiplier(
-  evaluation: EvaluationContext,
-  damage: AttackDamageContext,
+  attacker: CharacterState,
+  reaction: AttackDamageContext["reaction"],
+  element: DamageElement,
   contributions: readonly ResolvedContribution[],
 ): number {
-  const reaction = damage.reaction;
-
   if (reaction !== "vaporize" && reaction !== "melt") return 1;
 
-  const em = readCharacterStat(evaluation.attacker.calculation, "em");
+  const em = readCharacterStat(attacker.calculation, "em");
   const emBonus = (2.78 * em) / (em + 1400);
   const reactionBonus = resolveReactionBonus(contributions);
-  const coefficient = resolveAmplifyingCoefficient(reaction, damage.element);
+  const coefficient = resolveAmplifyingCoefficient(reaction, element);
 
   return coefficient * (1 + emBonus + reactionBonus);
 }
@@ -307,14 +243,27 @@ export function buildStandardDamageInputs(
   const damage = requireStandardAttack(evaluation);
 
   return {
-    motionValueBaseDamage: resolveMotionValueBaseDamage(evaluation, damage),
-    baseDamageMultiplier: resolveBaseDamageMultiplier(evaluation, damage, contributions),
-    additiveBaseDamage: resolveAdditiveBaseDamage(evaluation, damage, contributions),
-    damageBonus: resolveDamageBonus(evaluation, damage, contributions),
+    motionValueBaseDamage: resolveMotionValueBaseDamage(evaluation.attacker, damage.definition),
+    baseDamageMultiplier: resolveBaseDamageMultiplier(evaluation.attacker, damage, contributions),
+    additiveBaseDamage: resolveAdditiveBaseDamage(evaluation.attacker, damage, contributions),
+    damageBonus: resolveDamageBonus(evaluation.attacker, damage.element, contributions),
     critRate: readCharacterStat(evaluation.attacker.calculation, "critRate"),
     critDamage: readCharacterStat(evaluation.attacker.calculation, "critDamage"),
-    defenseMultiplier: resolveDefenseMultiplier(evaluation, contributions),
-    resistanceMultiplier: resolveResistanceMultiplier(evaluation, damage, contributions),
-    amplifyingMultiplier: resolveAmplifyingMultiplier(evaluation, damage, contributions),
+    defenseMultiplier: resolveDefenseMultiplier(
+      evaluation.attacker.level,
+      evaluation.enemy,
+      contributions,
+    ),
+    resistanceMultiplier: resolveResistanceMultiplier(
+      evaluation.enemy,
+      damage.element,
+      contributions,
+    ),
+    amplifyingMultiplier: resolveAmplifyingMultiplier(
+      evaluation.attacker,
+      damage.reaction,
+      damage.element,
+      contributions,
+    ),
   };
 }

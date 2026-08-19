@@ -1,0 +1,52 @@
+import type {
+  EvaluationContext,
+  ResolvedContribution,
+  TransformativeReaction,
+  TransformativeReactionDamageInputs,
+} from "@/engine/types/core";
+
+import {
+  resolveResistanceMultiplier,
+  sumContributions,
+} from "@/engine/calculation/calculation-helpers";
+import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
+import { readCharacterStat } from "./read-character-stat";
+
+const REACTION_COEFFICIENTS: Record<TransformativeReaction, number> = {
+  burning: 0.25,
+  swirl: 0.6,
+  superconduct: 1.5,
+  "electro-charged": 2,
+  bloom: 2,
+  overloaded: 2.75,
+  burgeon: 3,
+  hyperbloom: 3,
+  shatter: 3,
+};
+
+export function buildTransformativeReactionDamageInputs(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+): TransformativeReactionDamageInputs {
+  if (evaluation.damage.type !== "transformative-reaction") {
+    throw new Error("Expected transformative reaction damage context");
+  }
+
+  const em = readCharacterStat(evaluation.attacker.calculation, "em");
+
+  return {
+    reaction: evaluation.damage.reaction,
+    levelMultiplier: getReactionLevelMultiplier(evaluation.attacker.level),
+    reactionCoefficient: REACTION_COEFFICIENTS[evaluation.damage.reaction],
+    emBonus: (16 * em) / (em + 2000),
+    reactionBonus: sumContributions(contributions, "reaction-bonus"),
+    reactionAdditiveBaseDamage: sumContributions(contributions, "reaction-additive-base-damage"),
+    critRate: sumContributions(contributions, "transformative-reaction-crit-rate"),
+    critDamage: sumContributions(contributions, "transformative-reaction-crit-damage"),
+    resistanceMultiplier: resolveResistanceMultiplier(
+      evaluation.enemy,
+      evaluation.damage.element,
+      contributions,
+    ),
+  };
+}
