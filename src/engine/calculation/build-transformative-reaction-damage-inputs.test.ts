@@ -1,0 +1,292 @@
+import { describe, expect, it } from "vitest";
+
+import type { DamageElement } from "@/engine/constants/elements";
+import type {
+  CharacterState,
+  EvaluationContext,
+  ResolvedContribution,
+  TransformativeReaction,
+} from "@/engine/types/core";
+
+import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
+import { buildTransformativeReactionDamageInputs } from "./build-transformative-reaction-damage-inputs";
+
+function makeCharacter(
+  id: string,
+  overrides: Partial<CharacterState["calculation"]["stats"]> = {},
+): CharacterState {
+  return {
+    id,
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 1,
+      skill: 1,
+      burst: 1,
+    },
+    calculation: {
+      stats: {
+        baseHp: 0,
+        flatHp: 0,
+        hpPercent: 0,
+        baseAtk: 0,
+        flatAtk: 0,
+        atkPercent: 0,
+        baseDef: 0,
+        flatDef: 0,
+        defPercent: 0,
+        em: 0,
+        critRate: 0,
+        critDamage: 0,
+        energyRecharge: 1,
+        healingBonus: 0,
+        ...overrides,
+      },
+      damageBonusesByElement: {},
+    },
+    weapon: {
+      refinement: 1,
+    },
+  };
+}
+
+function makeEvaluation(
+  reaction: TransformativeReaction,
+  options: {
+    element?: DamageElement;
+    em?: number;
+    resistance?: number;
+    level?: number;
+    enemyLevel?: number;
+  } = {},
+): EvaluationContext {
+  const attacker = makeCharacter("attacker", {
+    em: options.em ?? 0,
+  });
+  attacker.level = options.level ?? 90;
+  const element = options.element ?? "dendro";
+
+  return {
+    attacker,
+    damage: {
+      type: "transformative-reaction",
+      reaction,
+      element,
+    },
+    enemy: {
+      level: options.enemyLevel ?? 90,
+      resistances: {
+        [element]: options.resistance ?? 0.1,
+      },
+    },
+  };
+}
+
+function contribution(target: ResolvedContribution["target"], value: number): ResolvedContribution {
+  return {
+    target,
+    value,
+    source: {
+      type: "system",
+      id: "test",
+    },
+  };
+}
+
+describe("buildTransformativeReactionDamageInputs", () => {
+  it("builds plain transformative reaction inputs", () => {
+    const result = buildTransformativeReactionDamageInputs(makeEvaluation("hyperbloom"), []);
+
+    expect(result).toEqual({
+      reaction: "hyperbloom",
+      levelMultiplier: getReactionLevelMultiplier(90),
+      reactionCoefficient: 3,
+      emBonus: 0,
+      reactionBonus: 0,
+      reactionAdditiveBaseDamage: 0,
+      critRate: 0,
+      critDamage: 0,
+      defenseMultiplier: 99999999 / (99999999 + 950),
+      resistanceMultiplier: 0.9,
+    });
+  });
+
+  it.each([
+    ["burning", 0.25],
+    ["swirl", 0.6],
+    ["superconduct", 1.5],
+    ["electro-charged", 2],
+    ["bloom", 2],
+    ["overloaded", 2.75],
+    ["burgeon", 3],
+    ["hyperbloom", 3],
+    ["shatter", 3],
+  ] satisfies readonly [TransformativeReaction, number][])(
+    "uses %s coefficient",
+    (reaction, coefficient) => {
+      const result = buildTransformativeReactionDamageInputs(makeEvaluation(reaction), []);
+
+      expect(result.reactionCoefficient).toBe(coefficient);
+    },
+  );
+
+  it("uses attacker level multiplier", () => {
+    const result = buildTransformativeReactionDamageInputs(
+      makeEvaluation("hyperbloom", {
+        level: 80,
+      }),
+      [],
+    );
+
+    expect(result.levelMultiplier).toBe(getReactionLevelMultiplier(80));
+  });
+
+  it("calculates transformative EM bonus", () => {
+    const result = buildTransformativeReactionDamageInputs(
+      makeEvaluation("hyperbloom", {
+        em: 1000,
+      }),
+      [],
+    );
+
+    expect(result.emBonus).toBeCloseTo((16 * 1000) / 3000);
+  });
+
+  it("sums reaction bonus", () => {
+    const result = buildTransformativeReactionDamageInputs(makeEvaluation("hyperbloom"), [
+      contribution({ type: "reaction-bonus" }, 0.1),
+      contribution({ type: "reaction-bonus" }, 0.2),
+    ]);
+
+    expect(result.reactionBonus).toBeCloseTo(0.3);
+  });
+
+  it("sums reaction additive base damage", () => {
+    const result = buildTransformativeReactionDamageInputs(makeEvaluation("hyperbloom"), [
+      contribution({ type: "reaction-additive-base-damage" }, 100),
+      contribution({ type: "reaction-additive-base-damage" }, 50),
+    ]);
+
+    expect(result.reactionAdditiveBaseDamage).toBe(150);
+  });
+
+  it("uses transformative reaction crit only", () => {
+    const evaluation = makeEvaluation("hyperbloom");
+
+    evaluation.attacker.calculation.stats.critRate = 0.8;
+    evaluation.attacker.calculation.stats.critDamage = 2;
+
+    const result = buildTransformativeReactionDamageInputs(evaluation, [
+      contribution({ type: "transformative-reaction-crit-rate" }, 0.25),
+      contribution({ type: "transformative-reaction-crit-damage" }, 0.5),
+    ]);
+
+    expect(result.critRate).toBe(0.25);
+    expect(result.critDamage).toBe(0.5);
+  });
+
+  it("uses runtime reaction damage element for resistance", () => {
+    const evaluation = makeEvaluation("swirl", {
+      element: "pyro",
+      resistance: 0.2,
+    });
+
+    evaluation.enemy.resistances.anemo = 0.9;
+
+    const result = buildTransformativeReactionDamageInputs(evaluation, []);
+
+    expect(result.resistanceMultiplier).toBeCloseTo(0.8);
+  });
+
+  it("applies resistance reduction", () => {
+    const result = buildTransformativeReactionDamageInputs(
+      makeEvaluation("hyperbloom", {
+        resistance: 0.1,
+      }),
+      [contribution({ type: "resistance-reduction" }, 0.4)],
+    );
+
+    expect(result.resistanceMultiplier).toBeCloseTo(1.15);
+  });
+
+  it("uses high resistance formula", () => {
+    const result = buildTransformativeReactionDamageInputs(
+      makeEvaluation("hyperbloom", {
+        resistance: 0.8,
+      }),
+      [],
+    );
+
+    expect(result.resistanceMultiplier).toBeCloseTo(1 / 4.2);
+  });
+
+  it("uses transformative defense multiplier", () => {
+    const result = buildTransformativeReactionDamageInputs(makeEvaluation("hyperbloom"), []);
+
+    expect(result.defenseMultiplier).toBeCloseTo(99999999 / (99999999 + 950));
+  });
+
+  it("applies defense reduction and defense ignore", () => {
+    const result = buildTransformativeReactionDamageInputs(makeEvaluation("hyperbloom"), [
+      contribution({ type: "defense-reduction" }, 0.2),
+      contribution({ type: "defense-ignore" }, 0.25),
+    ]);
+
+    const defense = 950 * 0.8 * 0.75;
+
+    expect(result.defenseMultiplier).toBeCloseTo(99999999 / (99999999 + defense));
+  });
+
+  it("ignores ordinary damage bonus and attacker crit", () => {
+    const evaluation = makeEvaluation("hyperbloom");
+
+    evaluation.attacker.calculation.stats.critRate = 0.8;
+    evaluation.attacker.calculation.stats.critDamage = 2;
+
+    const result = buildTransformativeReactionDamageInputs(evaluation, [
+      contribution({ type: "damage-bonus" }, 5),
+    ]);
+
+    expect(result.reactionBonus).toBe(0);
+    expect(result.critRate).toBe(0);
+    expect(result.critDamage).toBe(0);
+  });
+
+  it("uses enemy level for transformative defense", () => {
+    const result = buildTransformativeReactionDamageInputs(
+      makeEvaluation("hyperbloom", {
+        enemyLevel: 100,
+      }),
+      [],
+    );
+
+    expect(result.defenseMultiplier).toBeCloseTo(99999999 / (99999999 + 1000));
+  });
+
+  it("rejects non-transformative damage context", () => {
+    const evaluation: EvaluationContext = {
+      attacker: makeCharacter("attacker"),
+      damage: {
+        type: "attack",
+        definition: {
+          id: "test",
+          name: "Test",
+          element: "pyro",
+          category: "skill",
+          damageFormula: {
+            type: "standard",
+          },
+          motionValues: [],
+        },
+        element: "pyro",
+        inputs: {},
+      },
+      enemy: {
+        level: 90,
+        resistances: {},
+      },
+    };
+
+    expect(() => buildTransformativeReactionDamageInputs(evaluation, [])).toThrow();
+  });
+});

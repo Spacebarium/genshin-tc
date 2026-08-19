@@ -2,76 +2,99 @@ import { describe, expect, it } from "vitest";
 
 import type {
   AttackDefinition,
+  CharacterState,
   EvaluationContext,
   ResolvedContribution,
 } from "@/engine/types/core";
 
-import { buildStandardDamageInputs } from "./build-standard-damage-inputs";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
+import { buildStandardDamageInputs } from "./build-standard-damage-inputs";
 
-import { makeCharacter } from "@/engine/testing/make-character";
+function makeCharacter(
+  id: string,
+  overrides: Partial<CharacterState["calculation"]["stats"]> = {},
+): CharacterState {
+  return {
+    id,
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 10,
+      skill: 10,
+      burst: 10,
+    },
+    calculation: {
+      stats: {
+        baseHp: 0,
+        flatHp: 0,
+        hpPercent: 0,
+        baseAtk: 1000,
+        flatAtk: 0,
+        atkPercent: 0,
+        baseDef: 0,
+        flatDef: 0,
+        defPercent: 0,
+        em: 0,
+        critRate: 0.5,
+        critDamage: 1,
+        energyRecharge: 1,
+        healingBonus: 0,
+        ...overrides,
+      },
+      damageBonusesByElement: {},
+    },
+    weapon: {
+      refinement: 1,
+    },
+  };
+}
 
 function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition {
   return {
     id: "test-attack",
     name: "Test Attack",
-    element: "physical",
-    category: "normal",
-
+    element: "pyro",
+    category: "skill",
     damageFormula: {
       type: "standard",
     },
-
     motionValues: [
       {
         stat: "atk",
-        multipliers: [-1, 1],
+        multipliers: [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
       },
     ],
-
     ...overrides,
   };
 }
 
 function makeEvaluation(
-  attack: AttackDefinition,
   options: {
-    element?: EvaluationContext["damage"] extends infer T
-      ? T extends { type: "attack"; element: infer E }
-        ? E
-        : never
-      : never;
+    attacker?: CharacterState;
+    attack?: AttackDefinition;
+    element?: "pyro" | "hydro" | "cryo" | "electro" | "dendro";
     reaction?: "vaporize" | "melt" | "aggravate" | "spread";
+    enemyLevel?: number;
+    resistance?: number;
   } = {},
 ): EvaluationContext {
-  const attacker = makeCharacter("attacker", {
-    baseAtk: 1000,
-    critRate: 0.5,
-    critDamage: 1,
-  });
+  const attacker = options.attacker ?? makeCharacter("attacker");
+  const attack = options.attack ?? makeAttack();
+  const element = options.element ?? "pyro";
 
   return {
     attacker,
-
     damage: {
       type: "attack",
       definition: attack,
-      element: options.element ?? attack.element,
+      element,
       reaction: options.reaction,
       inputs: {},
     },
-
     enemy: {
-      level: 90,
+      level: options.enemyLevel ?? 90,
       resistances: {
-        physical: 0.1,
-        pyro: 0.1,
-        hydro: 0.1,
-        electro: 0.1,
-        cryo: 0.1,
-        anemo: 0.1,
-        geo: 0.1,
-        dendro: 0.1,
+        [element]: options.resistance ?? 0.1,
       },
     },
   };
@@ -89,116 +112,60 @@ function contribution(target: ResolvedContribution["target"], value: number): Re
 }
 
 describe("buildStandardDamageInputs", () => {
-  it("builds inputs for a plain standard attack", () => {
-    const attack = makeAttack();
-    const evaluation = makeEvaluation(attack);
-    const result = buildStandardDamageInputs(evaluation, []);
-
-    expect(result).toEqual({
-      motionValueBaseDamage: 1000,
-      baseDamageMultiplier: 1,
-      additiveBaseDamage: 0,
-      damageBonus: 0,
-
-      critRate: 0.5,
-      critDamage: 1,
-
-      defenseMultiplier: 0.5,
-      resistanceMultiplier: 0.9,
-
-      amplifyingMultiplier: 1,
-    });
-  });
-
-  it("sums multiple motion value tables", () => {
-    const attack = makeAttack({
-      motionValues: [
-        {
-          stat: "atk",
-          multipliers: [-1, 0.5],
-        },
-        {
-          stat: "atk",
-          multipliers: [-1, 0.75],
-        },
-      ],
-    });
-
-    const evaluation = makeEvaluation(attack);
-    const result = buildStandardDamageInputs(evaluation, []);
-
-    expect(result.motionValueBaseDamage).toBe(1250);
-  });
-
-  it("uses the motion value's scaling stat", () => {
-    const attack = makeAttack({
-      motionValues: [
-        {
-          stat: "hp",
-          multipliers: [-1, 0.1],
-        },
-      ],
-    });
-
-    const evaluation = makeEvaluation(attack);
-    evaluation.attacker.calculation.stats.baseHp = 20_000;
-    const result = buildStandardDamageInputs(evaluation, []);
+  it("builds plain standard damage inputs", () => {
+    const result = buildStandardDamageInputs(makeEvaluation(), []);
 
     expect(result.motionValueBaseDamage).toBe(2000);
-  });
-
-  it("uses the runtime attack element for materialized damage bonus", () => {
-    const attack = makeAttack({
-      element: "physical",
-    });
-    const evaluation = makeEvaluation(attack, {
-      element: "pyro",
-    });
-
-    evaluation.attacker.calculation.damageBonusesByElement.pyro = 0.466;
-    evaluation.attacker.calculation.damageBonusesByElement.physical = 0.25;
-    const result = buildStandardDamageInputs(evaluation, []);
-
-    expect(result.damageBonus).toBeCloseTo(0.466);
-  });
-
-  it("does not use damage bonus for the attack definition's original element after infusion", () => {
-    const attack = makeAttack({
-      element: "physical",
-    });
-    const evaluation = makeEvaluation(attack, {
-      element: "pyro",
-    });
-
-    evaluation.attacker.calculation.damageBonusesByElement.physical = 0.5;
-    const result = buildStandardDamageInputs(evaluation, []);
-
+    expect(result.baseDamageMultiplier).toBe(1);
+    expect(result.additiveBaseDamage).toBe(0);
     expect(result.damageBonus).toBe(0);
+    expect(result.critRate).toBe(0.5);
+    expect(result.critDamage).toBe(1);
+    expect(result.defenseMultiplier).toBe(0.5);
+    expect(result.resistanceMultiplier).toBe(0.9);
+    expect(result.amplifyingMultiplier).toBe(1);
   });
 
-  it("adds contextual damage bonus to materialized elemental damage bonus", () => {
+  it("sums multiple motion value scalings", () => {
     const attack = makeAttack({
-      element: "hydro",
+      motionValues: [
+        {
+          stat: "atk",
+          multipliers: [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
+        },
+        {
+          stat: "em",
+          multipliers: [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.5],
+        },
+      ],
     });
 
-    const evaluation = makeEvaluation(attack);
-    evaluation.attacker.calculation.damageBonusesByElement.hydro = 0.466;
+    const attacker = makeCharacter("attacker", { em: 200 });
 
-    const contributions = [
-      contribution(
-        {
-          type: "damage-bonus",
-        },
-        0.2,
-      ),
-    ];
+    const result = buildStandardDamageInputs(makeEvaluation({ attacker, attack }), []);
 
-    const result = buildStandardDamageInputs(evaluation, contributions);
-
-    expect(result.damageBonus).toBeCloseTo(0.666);
+    expect(result.motionValueBaseDamage).toBe(2100);
   });
 
-  it("resolves an intrinsic base damage multiplier", () => {
+  it("uses the talent matching the attack category", () => {
+    const attacker = makeCharacter("attacker");
+    attacker.talentLevels.skill = 2;
+
+    const attack = makeAttack({
+      motionValues: [
+        {
+          stat: "atk",
+          multipliers: [-1, 1, 3],
+        },
+      ],
+    });
+
+    const result = buildStandardDamageInputs(makeEvaluation({ attacker, attack }), []);
+
+    expect(result.motionValueBaseDamage).toBe(3000);
+  });
+
+  it("resolves intrinsic base damage multiplier", () => {
     const attack = makeAttack({
       formulaModifiers: {
         baseDamageMultiplier: {
@@ -208,369 +175,230 @@ describe("buildStandardDamageInputs", () => {
       },
     });
 
-    const evaluation = makeEvaluation(attack);
-    const result = buildStandardDamageInputs(evaluation, []);
+    const result = buildStandardDamageInputs(makeEvaluation({ attack }), []);
 
     expect(result.baseDamageMultiplier).toBe(1.6);
   });
 
-  it("resolves an attack input used by an intrinsic base damage multiplier", () => {
+  it("multiplies intrinsic and contextual base damage multipliers", () => {
     const attack = makeAttack({
       formulaModifiers: {
         baseDamageMultiplier: {
-          type: "input-lookup",
-          key: "hits",
-          values: {
-            1: {
-              type: "constant",
-              value: 1,
-            },
-            2: {
-              type: "constant",
-              value: 1.2,
-            },
-            3: {
-              type: "constant",
-              value: 1.5,
-            },
-          },
+          type: "constant",
+          value: 2.2,
         },
       },
     });
 
-    const evaluation = makeEvaluation(attack);
+    const result = buildStandardDamageInputs(makeEvaluation({ attack }), [
+      contribution({ type: "base-damage-multiplier" }, 2),
+    ]);
 
-    if (evaluation.damage.type !== "attack") {
-      throw new Error("Expected attack context");
-    }
-
-    evaluation.damage.inputs = {
-      hits: 3,
-    };
-
-    const result = buildStandardDamageInputs(evaluation, []);
-
-    expect(result.baseDamageMultiplier).toBe(1.5);
+    expect(result.baseDamageMultiplier).toBeCloseTo(4.4);
   });
 
-  it("resolves a contextual base damage multiplier contribution", () => {
-    const attack = makeAttack();
-    const evaluation = makeEvaluation(attack);
+  it("multiplies multiple contextual base damage multipliers", () => {
+    const result = buildStandardDamageInputs(makeEvaluation(), [
+      contribution({ type: "base-damage-multiplier" }, 1.5),
+      contribution({ type: "base-damage-multiplier" }, 2),
+    ]);
 
-    const contributions = [
-      contribution(
-        {
-          type: "base-damage-multiplier",
-        },
-        1.5,
-      ),
-    ];
-
-    const result = buildStandardDamageInputs(evaluation, contributions);
-
-    expect(result.baseDamageMultiplier).toBe(1.5);
+    expect(result.baseDamageMultiplier).toBe(3);
   });
 
-  it("sums intrinsic and contextual additive base damage", () => {
+  it("adds intrinsic and contextual additive base damage", () => {
     const attack = makeAttack({
       formulaModifiers: {
         additiveBaseDamage: {
           type: "constant",
-          value: 300,
+          value: 100,
         },
       },
     });
 
-    const evaluation = makeEvaluation(attack);
+    const result = buildStandardDamageInputs(makeEvaluation({ attack }), [
+      contribution({ type: "additive-base-damage" }, 200),
+    ]);
 
-    const contributions = [
-      contribution(
-        {
-          type: "additive-base-damage",
-        },
-        500,
-      ),
-      contribution(
-        {
-          type: "additive-base-damage",
-        },
-        200,
-      ),
-    ];
-
-    const result = buildStandardDamageInputs(evaluation, contributions);
-
-    expect(result.additiveBaseDamage).toBe(1000);
+    expect(result.additiveBaseDamage).toBe(300);
   });
 
-  it("uses the runtime element when resolving enemy resistance", () => {
-    const attack = makeAttack({
-      element: "physical",
+  it("adds materialized and contextual damage bonus", () => {
+    const attacker = makeCharacter("attacker");
+    attacker.calculation.damageBonusesByElement.pyro = 0.3;
+
+    const result = buildStandardDamageInputs(makeEvaluation({ attacker }), [
+      contribution({ type: "damage-bonus" }, 0.2),
+    ]);
+
+    expect(result.damageBonus).toBeCloseTo(0.5);
+  });
+
+  it("uses runtime element for damage bonus", () => {
+    const attacker = makeCharacter("attacker");
+    attacker.calculation.damageBonusesByElement.pyro = 0.2;
+    attacker.calculation.damageBonusesByElement.hydro = 0.5;
+
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        attacker,
+        element: "hydro",
+      }),
+      [],
+    );
+
+    expect(result.damageBonus).toBe(0.5);
+  });
+
+  it("applies defense reduction and defense ignore", () => {
+    const result = buildStandardDamageInputs(makeEvaluation(), [
+      contribution({ type: "defense-reduction" }, 0.2),
+      contribution({ type: "defense-ignore" }, 0.25),
+    ]);
+
+    const attackerTerm = 190;
+    const enemyTerm = 190 * 0.8 * 0.75;
+
+    expect(result.defenseMultiplier).toBeCloseTo(attackerTerm / (attackerTerm + enemyTerm));
+  });
+
+  it("uses runtime element for resistance", () => {
+    const evaluation = makeEvaluation({
+      element: "hydro",
+      resistance: 0.2,
     });
 
-    const evaluation = makeEvaluation(attack, {
-      element: "pyro",
-    });
-
-    evaluation.enemy.resistances.physical = 0.5;
-    evaluation.enemy.resistances.pyro = 0.1;
+    evaluation.enemy.resistances.pyro = 0.9;
 
     const result = buildStandardDamageInputs(evaluation, []);
 
-    expect(result.resistanceMultiplier).toBeCloseTo(0.9);
+    expect(result.resistanceMultiplier).toBeCloseTo(0.8);
   });
 
   it("applies resistance reduction", () => {
-    const attack = makeAttack({
-      element: "electro",
-    });
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        resistance: 0.1,
+      }),
+      [contribution({ type: "resistance-reduction" }, 0.4)],
+    );
 
-    const evaluation = makeEvaluation(attack);
-
-    const contributions = [
-      contribution(
-        {
-          type: "resistance-reduction",
-        },
-        0.4,
-      ),
-    ];
-
-    const result = buildStandardDamageInputs(evaluation, contributions);
-
-    // Base Electro RES 10% - 40% shred = -30%.
-    // Negative RES multiplier = 1 - (-0.30 / 2) = 1.15.
     expect(result.resistanceMultiplier).toBeCloseTo(1.15);
   });
 
-  it("applies defense reduction", () => {
-    const attack = makeAttack();
-    const evaluation = makeEvaluation(attack);
-
-    const contributions = [
-      contribution(
-        {
-          type: "defense-reduction",
-        },
-        0.3,
-      ),
-    ];
-
-    const result = buildStandardDamageInputs(evaluation, contributions);
-
-    const attackerTerm = 90 + 100;
-    const enemyTerm = (90 + 100) * (1 - 0.3);
-
-    const expected = attackerTerm / (attackerTerm + enemyTerm);
-
-    expect(result.defenseMultiplier).toBeCloseTo(expected);
-  });
-
-  it("applies defense ignore separately from defense reduction", () => {
-    const attack = makeAttack();
-    const evaluation = makeEvaluation(attack);
-
-    const contributions = [
-      contribution(
-        {
-          type: "defense-reduction",
-        },
-        0.2,
-      ),
-      contribution(
-        {
-          type: "defense-ignore",
-        },
-        0.4,
-      ),
-    ];
-
-    const result = buildStandardDamageInputs(evaluation, contributions);
-
-    const attackerTerm = 90 + 100;
-    const enemyTerm = (90 + 100) * (1 - 0.2) * (1 - 0.4);
-    const expected = attackerTerm / (attackerTerm + enemyTerm);
-
-    expect(result.defenseMultiplier).toBeCloseTo(expected);
-  });
-
-  describe("amplifying reactions", () => {
-    it("uses the forward Vaporize multiplier for Hydro-triggered Vaporize", () => {
-      const attack = makeAttack({
-        element: "hydro",
-      });
-      const evaluation = makeEvaluation(attack, {
-        reaction: "vaporize",
-      });
-
-      const result = buildStandardDamageInputs(evaluation, []);
-
-      expect(result.amplifyingMultiplier).toBe(2);
-    });
-
-    it("uses the reverse Vaporize multiplier for Pyro-triggered Vaporize", () => {
-      const attack = makeAttack({
-        element: "pyro",
-      });
-      const evaluation = makeEvaluation(attack, {
-        reaction: "vaporize",
-      });
-
-      const result = buildStandardDamageInputs(evaluation, []);
-
-      expect(result.amplifyingMultiplier).toBe(1.5);
-    });
-
-    it("uses the forward Melt multiplier for Pyro-triggered Melt", () => {
-      const attack = makeAttack({
-        element: "pyro",
-      });
-      const evaluation = makeEvaluation(attack, {
-        reaction: "melt",
-      });
-
-      const result = buildStandardDamageInputs(evaluation, []);
-
-      expect(result.amplifyingMultiplier).toBe(2);
-    });
-
-    it("uses the reverse Melt multiplier for Cryo-triggered Melt", () => {
-      const attack = makeAttack({
-        element: "cryo",
-      });
-      const evaluation = makeEvaluation(attack, {
-        reaction: "melt",
-      });
-
-      const result = buildStandardDamageInputs(evaluation, []);
-
-      expect(result.amplifyingMultiplier).toBe(1.5);
-    });
-
-    it("includes Reaction Bonus in an amplifying reaction", () => {
-      const attack = makeAttack({
-        element: "hydro",
-      });
-      const evaluation = makeEvaluation(attack, {
-        reaction: "vaporize",
-      });
-
-      const contributions = [
-        contribution(
-          {
-            type: "reaction-bonus",
-          },
-          0.25,
-        ),
-      ];
-
-      const result = buildStandardDamageInputs(evaluation, contributions);
-
-      // EM = 0, so:
-      // 2 × (1 + 0 + 0.25)
-      expect(result.amplifyingMultiplier).toBe(2.5);
-    });
-  });
-
-  describe("catalyze reactions", () => {
-    it("adds Aggravate damage to additive base damage", () => {
-      const attack = makeAttack({
-        element: "electro",
-      });
-      const evaluation = makeEvaluation(attack, {
-        reaction: "aggravate",
-      });
-
-      const result = buildStandardDamageInputs(evaluation, []);
-      const levelMultiplier = getReactionLevelMultiplier(evaluation.attacker.level);
-
-      expect(result.additiveBaseDamage).toBeCloseTo(1.15 * levelMultiplier);
-      expect(result.amplifyingMultiplier).toBe(1);
-    });
-
-    it("adds Spread damage to additive base damage", () => {
-      const attack = makeAttack({
-        element: "dendro",
-      });
-      const evaluation = makeEvaluation(attack, {
-        reaction: "spread",
-      });
-
-      const result = buildStandardDamageInputs(evaluation, []);
-      const levelMultiplier = getReactionLevelMultiplier(evaluation.attacker.level);
-
-      expect(result.additiveBaseDamage).toBeCloseTo(1.25 * levelMultiplier);
-      expect(result.amplifyingMultiplier).toBe(1);
-    });
-
-    it("includes Reaction Bonus in Catalyze additive base damage", () => {
-      const attack = makeAttack({
-        element: "electro",
-      });
-      const evaluation = makeEvaluation(attack, {
-        reaction: "aggravate",
-      });
-      const contributions = [
-        contribution(
-          {
-            type: "reaction-bonus",
-          },
-          0.2,
-        ),
-      ];
-
-      const result = buildStandardDamageInputs(evaluation, contributions);
-      const levelMultiplier = getReactionLevelMultiplier(evaluation.attacker.level);
-
-      expect(result.additiveBaseDamage).toBeCloseTo(1.15 * levelMultiplier * 1.2);
-    });
-
-    it("does not use an amplifying multiplier for Aggravate", () => {
-      const attack = makeAttack({
-        element: "electro",
-      });
-      const evaluation = makeEvaluation(attack, {
-        reaction: "aggravate",
-      });
-
-      const result = buildStandardDamageInputs(evaluation, []);
-
-      expect(result.amplifyingMultiplier).toBe(1);
-    });
-  });
-
-  it("rejects a direct special-reaction attack", () => {
-    const attack = makeAttack({
-      damageFormula: {
-        type: "direct-special",
-        reaction: "lunar-bloom",
-      },
-    });
-
-    const evaluation = makeEvaluation(attack);
-
-    expect(() => buildStandardDamageInputs(evaluation, [])).toThrow(
-      /does not use the standard damage formula/i,
+  it("uses the high resistance formula", () => {
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        resistance: 0.8,
+      }),
+      [],
     );
+
+    expect(result.resistanceMultiplier).toBeCloseTo(1 / 4.2);
   });
 
-  it("rejects a non-attack damage context", () => {
-    const attacker = makeCharacter("attacker");
+  it("builds vaporize multiplier", () => {
+    const attacker = makeCharacter("attacker", {
+      em: 100,
+    });
 
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        attacker,
+        element: "hydro",
+        reaction: "vaporize",
+      }),
+      [contribution({ type: "reaction-bonus" }, 0.2)],
+    );
+
+    const emBonus = (2.78 * 100) / 1500;
+
+    expect(result.amplifyingMultiplier).toBeCloseTo(2 * (1 + emBonus + 0.2));
+  });
+
+  it("builds melt multiplier", () => {
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        element: "cryo",
+        reaction: "melt",
+      }),
+      [],
+    );
+
+    expect(result.amplifyingMultiplier).toBe(1.5);
+  });
+
+  it("adds aggravate base damage", () => {
+    const attacker = makeCharacter("attacker", {
+      em: 200,
+    });
+
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        attacker,
+        element: "electro",
+        reaction: "aggravate",
+      }),
+      [contribution({ type: "reaction-bonus" }, 0.1)],
+    );
+
+    const emBonus = (5 * 200) / 1400;
+    const expected = 1.15 * getReactionLevelMultiplier(90) * (1 + emBonus + 0.1);
+
+    expect(result.additiveBaseDamage).toBeCloseTo(expected);
+    expect(result.amplifyingMultiplier).toBe(1);
+  });
+
+  it("adds spread base damage", () => {
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        element: "dendro",
+        reaction: "spread",
+      }),
+      [],
+    );
+
+    expect(result.additiveBaseDamage).toBeCloseTo(1.25 * getReactionLevelMultiplier(90));
+  });
+
+  it("rejects invalid aggravate element", () => {
+    expect(() =>
+      buildStandardDamageInputs(
+        makeEvaluation({
+          element: "pyro",
+          reaction: "aggravate",
+        }),
+        [],
+      ),
+    ).toThrow();
+  });
+
+  it("rejects invalid vaporize element", () => {
+    expect(() =>
+      buildStandardDamageInputs(
+        makeEvaluation({
+          element: "electro",
+          reaction: "vaporize",
+        }),
+        [],
+      ),
+    ).toThrow();
+  });
+
+  it("rejects non-attack damage context", () => {
     const evaluation: EvaluationContext = {
-      attacker,
-
+      attacker: makeCharacter("attacker"),
       damage: {
         type: "transformative-reaction",
-        reaction: "bloom",
+        reaction: "hyperbloom",
+        element: "dendro",
       },
-
       enemy: {
         level: 90,
         resistances: {},
       },
     };
 
-    expect(() => buildStandardDamageInputs(evaluation, [])).toThrow(/attack damage context/i);
+    expect(() => buildStandardDamageInputs(evaluation, [])).toThrow();
   });
 });

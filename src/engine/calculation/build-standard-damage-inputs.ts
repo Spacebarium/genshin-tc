@@ -106,13 +106,11 @@ function resolveBaseDamageMultiplier(
   contributions: readonly ResolvedContribution[],
 ): number {
   const valueContext = createAttackValueContext(attacker, damage.inputs);
-
   const intrinsic = resolveAttackExpression(
     damage.definition.formulaModifiers?.baseDamageMultiplier,
     valueContext,
     1,
   );
-
   const contextual = multiplyContributions(contributions, "base-damage-multiplier");
 
   return intrinsic * contextual;
@@ -161,13 +159,11 @@ function resolveAdditiveBaseDamage(
   contributions: readonly ResolvedContribution[],
 ): number {
   const valueContext = createAttackValueContext(attacker, damage.inputs);
-
   const intrinsic = resolveAttackExpression(
     damage.definition.formulaModifiers?.additiveBaseDamage,
     valueContext,
     0,
   );
-
   const contextual = sumContributions(contributions, "additive-base-damage");
   const catalyze = resolveCatalyzeAdditiveBaseDamage(
     attacker,

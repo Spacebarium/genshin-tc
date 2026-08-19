@@ -2,11 +2,12 @@ import type {
   EvaluationContext,
   ResolvedContribution,
   TransformativeReaction,
-  TransformativeReactionDamageInputs,
+  TransformativeReactionDamageInputs
 } from "@/engine/types/core";
 
 import {
   resolveResistanceMultiplier,
+  resolveSpecialDefenseMultiplier,
   sumContributions,
 } from "@/engine/calculation/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
@@ -43,6 +44,7 @@ export function buildTransformativeReactionDamageInputs(
     reactionAdditiveBaseDamage: sumContributions(contributions, "reaction-additive-base-damage"),
     critRate: sumContributions(contributions, "transformative-reaction-crit-rate"),
     critDamage: sumContributions(contributions, "transformative-reaction-crit-damage"),
+    defenseMultiplier: resolveSpecialDefenseMultiplier(evaluation.enemy, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(
       evaluation.enemy,
       evaluation.damage.element,

@@ -36,3 +36,14 @@ export function resolveResistanceMultiplier(
   const resistance = (enemy.resistances[element] ?? 0) - resistanceReduction;
   return calculateResistanceMultiplier(resistance);
 }
+
+export function resolveSpecialDefenseMultiplier(
+  enemy: EnemyState,
+  contributions: readonly ResolvedContribution[],
+): number {
+  const defenseReduction = sumContributions(contributions, "defense-reduction");
+  const defenseIgnore = sumContributions(contributions, "defense-ignore");
+  const defense = (5 * enemy.level + 500) * (1 - defenseReduction) * (1 - defenseIgnore);
+
+  return 99999999 / (99999999 + defense);
+}

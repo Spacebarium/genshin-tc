@@ -639,6 +639,7 @@ export type TransformativeReactionDamageInputs = {
   reactionAdditiveBaseDamage: number;
   critRate: number;
   critDamage: number;
+  defenseMultiplier: number;
   resistanceMultiplier: number;
 };
 
