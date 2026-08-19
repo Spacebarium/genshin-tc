@@ -1,47 +1,40 @@
 import type { DamageElement } from "@/engine/constants/elements";
-import type { BasicStatKey } from "@/engine/types/core";
+import type { CharacterStatComponent } from "@/engine/types/core";
 
-export type WeaponSecondaryStat =
+export type FightPropTarget =
   | {
       type: "stat";
-      stat: BasicStatKey;
-      base: number;
-      curve: number[];
+      stat: CharacterStatComponent;
     }
   | {
       type: "damage-bonus";
       element: DamageElement;
-      base: number;
-      curve: number[];
     };
 
-/**
- * Sentinel-first refinement values: [-1, R1, ...].
- * Not a fixed-length tuple because quest/event weapons can have fewer than 5
- * refinements (e.g. R1 only). Also kept as plain number[] so it casts
- * directly from JSON (tuples would require an `as unknown` bridge).
- * Index by refinement rank: values[1] = R1 ... values[5] = R5.
- */
-export type RefinementValues = number[];
+export type RefinementValues = readonly number[];
+
+export type GeneratedWeaponProp = {
+  target: FightPropTarget;
+  base: number;
+  curve: readonly number[];
+};
 
 export type GeneratedWeaponRefinement = {
-  basic: Partial<Record<BasicStatKey, RefinementValues>>;
-  damageBonuses: Partial<Record<DamageElement, RefinementValues>>;
-  params: RefinementValues[];
+  stats: Partial<Record<Extract<FightPropTarget, { type: "stat" }>["stat"], RefinementValues>>;
+  damageBonuses: Partial<
+    Record<Extract<FightPropTarget, { type: "damage-bonus" }>["element"], RefinementValues>
+  >;
+  params: readonly RefinementValues[];
 };
 
 export type GeneratedWeaponData = {
   id: number;
-
   baseAtk: {
     base: number;
-    curve: number[];
+    curve: readonly number[];
   };
-
-  /** null for 1* weapons that have no secondary stat */
-  secondaryStat: WeaponSecondaryStat | null;
-
-  ascensions: {
+  secondaryStat: GeneratedWeaponProp | null;
+  ascensions: readonly {
     ascension: number;
     normalMaxLevel: number;
     baseAtk: number;
@@ -50,4 +43,4 @@ export type GeneratedWeaponData = {
   refinement: GeneratedWeaponRefinement;
 };
 
-export type GeneratedWeaponDatabase = Record<string, GeneratedWeaponData>;
+export type GeneratedWeaponDatabase = Readonly<Record<string, GeneratedWeaponData>>;

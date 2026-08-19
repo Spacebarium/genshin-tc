@@ -685,3 +685,10 @@ export type ScenarioEffectState = {
   party: readonly PartyMemberState[];
   environmentEffects: readonly ActiveEffect[];
 };
+
+// idk
+export type IndirectSpecialReactionContributionResult = {
+  nonCrit: number;
+  crit: number;
+  critRate: number;
+};

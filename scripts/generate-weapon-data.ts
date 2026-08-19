@@ -5,14 +5,16 @@ import stringify from "json-stringify-pretty-compact";
 import type {
   GeneratedWeaponData,
   GeneratedWeaponDatabase,
+  GeneratedWeaponProp,
   GeneratedWeaponRefinement,
   RefinementValues,
 } from "@/engine/types/weapon-data";
+
 import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map.ts";
 import { loadWeaponGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
+import { trimParams } from "./datamine/params";
 import { nameToKey, readJson } from "./datamine/utils";
 import { loadTextMap } from "./load-text-map";
-import { trimParams } from "./datamine/params";
 
 const ID_BLACKLIST = [
   11421, // Prized Isshin Blade
@@ -34,17 +36,18 @@ const ID_BLACKLIST = [
   11419, // Prized Isshin Blade
 ];
 
+type RawWeaponProp = {
+  initValue: number;
+  propType: string;
+  type: string;
+};
+
 type RawWeapon = {
   id: number;
   nameTextMapHash: number;
   weaponPromoteId: number;
   skillAffix: number[];
-
-  weaponProp: {
-    initValue: number;
-    propType: string;
-    type: string;
-  }[];
+  weaponProp: RawWeaponProp[];
 };
 
 type RawEquipAffix = {
@@ -70,13 +73,6 @@ type RawWeaponPromotion = {
   }[];
 };
 
-// Weapon promotion addProps has a fixed layout:
-// [0]=FIGHT_PROP_BASE_ATTACK, [1]=CRITICAL, [2]=CRITICAL_HURT,
-// [3]=CHARGE_EFFICIENCY, [4]=ELEMENT_MASTERY.
-// Only the base ATK at [0] is ever populated; the secondary stat does not
-// grow with ascension (its base+curve fully describe it), so no other field
-// is read here.
-
 const [rawWeapons, rawWeaponPromotions, rawEquipAffixes, growCurves, textMap] = await Promise.all([
   readJson<RawWeapon[]>("WeaponExcelConfigData.json"),
   readJson<RawWeaponPromotion[]>("WeaponPromoteExcelConfigData.json"),
@@ -84,6 +80,38 @@ const [rawWeapons, rawWeaponPromotions, rawEquipAffixes, growCurves, textMap] = 
   loadWeaponGrowCurves(),
   loadTextMap(),
 ]);
+
+function getGrowCurve(growCurves: GrowCurves, curveType: string): readonly number[] {
+  const curve = growCurves[curveType];
+
+  if (!curve) {
+    throw new Error(`Missing weapon grow curve: ${curveType}`);
+  }
+
+  return curve;
+}
+
+function resolveSecondaryStat(
+  weaponId: number,
+  prop: RawWeaponProp | undefined,
+  growCurves: GrowCurves,
+): GeneratedWeaponProp | null {
+  if (!prop || !prop.propType) {
+    return null;
+  }
+
+  const target = FIGHT_PROP_MAP[prop.propType as keyof typeof FIGHT_PROP_MAP];
+
+  if (!target) {
+    throw new Error(`Unsupported secondary fight prop ${prop.propType} on weapon ${weaponId}`);
+  }
+
+  return {
+    target,
+    base: prop.initValue,
+    curve: getGrowCurve(growCurves, prop.type),
+  };
+}
 
 function buildRefinement(
   affixes: RawEquipAffix[],
@@ -93,42 +121,54 @@ function buildRefinement(
     .filter((affix) => affix.id === refinementId)
     .sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
 
-  const basic: GeneratedWeaponRefinement["basic"] = {};
+  const stats: GeneratedWeaponRefinement["stats"] = {};
   const damageBonuses: GeneratedWeaponRefinement["damageBonuses"] = {};
 
   const propTypes = Array.from(
     new Set(
-      refinementRows.flatMap((row) => row.addProps.map((prop) => prop.propType).filter(Boolean)),
+      refinementRows.flatMap((row) =>
+        row.addProps
+          .map((prop) => prop.propType)
+          .filter((propType): propType is string => propType !== undefined),
+      ),
     ),
   );
 
   for (const propType of propTypes) {
-    const mapped = FIGHT_PROP_MAP[propType as keyof typeof FIGHT_PROP_MAP];
-    if (!mapped) continue;
+    const target = FIGHT_PROP_MAP[propType as keyof typeof FIGHT_PROP_MAP];
 
-    const values = [
+    if (!target) {
+      continue;
+    }
+
+    const values: RefinementValues = [
       -1,
       ...refinementRows.map(
         (row) => row.addProps.find((prop) => prop.propType === propType)?.value ?? 0,
       ),
-    ] as RefinementValues;
+    ];
 
-    if (mapped.type === "stat") {
-      basic[mapped.stat] = values;
+    if (target.type === "stat") {
+      stats[target.stat] = values;
     } else {
-      damageBonuses[mapped.element] = values;
+      damageBonuses[target.element] = values;
     }
   }
 
   const trimmedParams = refinementRows.map((row) => trimParams(row.paramList));
   const paramCount = Math.max(0, ...trimmedParams.map((params) => params.length));
   const params: RefinementValues[] = Array.from(
-    { length: paramCount },
-    (_, paramIndex) =>
-      [-1, ...trimmedParams.map((row) => row[paramIndex] ?? 0)] as RefinementValues,
+    {
+      length: paramCount,
+    },
+    (_, paramIndex) => [-1, ...trimmedParams.map((row) => row[paramIndex] ?? 0)],
   );
 
-  return { basic, damageBonuses, params };
+  return {
+    stats,
+    damageBonuses,
+    params,
+  };
 }
 
 function generateWeaponData(
@@ -138,38 +178,35 @@ function generateWeaponData(
   growCurves: GrowCurves,
 ): GeneratedWeaponData {
   const baseAtkProp = weapon.weaponProp[0];
-  const secondaryProp = weapon.weaponProp[1];
+
+  if (!baseAtkProp) {
+    throw new Error(`Weapon ${weapon.id} has no primary weapon prop`);
+  }
+
+  if (baseAtkProp.propType !== "FIGHT_PROP_BASE_ATTACK") {
+    throw new Error(
+      `Expected weapon ${weapon.id} primary prop to be FIGHT_PROP_BASE_ATTACK, got ${baseAtkProp.propType}`,
+    );
+  }
+
+  const secondaryStat = resolveSecondaryStat(weapon.id, weapon.weaponProp[1], growCurves);
 
   const weaponPromotions = promotions
     .filter((promotion) => promotion.weaponPromoteId === weapon.weaponPromoteId)
     .sort((a, b) => a.promoteLevel - b.promoteLevel);
 
-  const secondaryStat = FIGHT_PROP_MAP[secondaryProp.propType as keyof typeof FIGHT_PROP_MAP];
-
-  // Some 1-star starter weapons have FIGHT_PROP_NONE as their secondary prop,
-  // i.e. no secondary stat at all.
-  const resolvedSecondaryStat = secondaryStat
-    ? {
-        ...secondaryStat,
-        base: secondaryProp.initValue,
-        curve: growCurves[secondaryProp.type],
-      }
-    : null;
-
   return {
     id: weapon.id,
-
     baseAtk: {
       base: baseAtkProp.initValue,
-      curve: growCurves[baseAtkProp.type],
+      curve: getGrowCurve(growCurves, baseAtkProp.type),
     },
-
-    secondaryStat: resolvedSecondaryStat,
-
+    secondaryStat,
     ascensions: weaponPromotions.map((promotion, index) => ({
       ascension: promotion.promoteLevel ?? index,
       normalMaxLevel: promotion.unlockMaxLevel,
-      baseAtk: promotion.addProps[0]?.value ?? 0,
+      baseAtk:
+        promotion.addProps.find((prop) => prop.propType === "FIGHT_PROP_BASE_ATTACK")?.value ?? 0,
     })),
 
     refinement: buildRefinement(affixes, weapon.skillAffix[0] ?? 0),
@@ -184,36 +221,40 @@ const generatedWeapons: GeneratedWeaponDatabase = Object.fromEntries(
     .map((weapon) => {
       const name = textMap[String(weapon.nameTextMapHash)];
       const key = nameToKey(name);
-
       return [key, generateWeaponData(weapon, rawWeaponPromotions, rawEquipAffixes, growCurves)];
     }),
 );
 
 const outputPath = path.resolve("src/engine/generated/weapons.json");
+
 const previousWeapons: GeneratedWeaponDatabase = await fs
   .readFile(outputPath, "utf8")
   .then(JSON.parse)
   .catch(() => ({}));
 
 const previousIds = new Set(Object.values(previousWeapons).map((weapon) => weapon.id));
+
 const newWeapons = Object.entries(generatedWeapons).filter(
   ([, weapon]) => !previousIds.has(weapon.id),
 );
 
 if (newWeapons.length > 0) {
   console.log(`\n${newWeapons.length} new weapons detected:`);
+
   for (const [key, weapon] of newWeapons) {
     console.log(`+ ${weapon.id}: ${key}`);
   }
 }
 
 const currentIds = new Set(Object.values(generatedWeapons).map((weapon) => weapon.id));
+
 const removedWeapons = Object.entries(previousWeapons).filter(
   ([, weapon]) => !currentIds.has(weapon.id),
 );
 
 if (removedWeapons.length > 0) {
   console.log(`\n${removedWeapons.length} weapons removed:`);
+
   for (const [key, weapon] of removedWeapons) {
     console.log(`- ${weapon.id}: ${key}`);
   }

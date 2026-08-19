@@ -1,7 +1,7 @@
 import type { DamageElement } from "@/engine/constants/elements";
 import type { CharacterStatComponent } from "@/engine/types/core";
 
-export type FightPropMapping =
+export type FightPropTarget =
   | {
       type: "stat";
       stat: CharacterStatComponent;
@@ -34,4 +34,4 @@ export const FIGHT_PROP_MAP = {
   FIGHT_PROP_ROCK_ADD_HURT: { type: "damage-bonus", element: "geo" },
   FIGHT_PROP_GRASS_ADD_HURT: { type: "damage-bonus", element: "dendro" },
   FIGHT_PROP_PHYSICAL_ADD_HURT: { type: "damage-bonus", element: "physical" },
-} as const satisfies Record<string, FightPropMapping>;
+} as const satisfies Record<string, FightPropTarget>;
