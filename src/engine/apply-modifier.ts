@@ -37,7 +37,7 @@ function applyCharacterModifier(
       stats.damageBonuses.all += value;
       return;
 
-    case "special-reaction-coefficient":
+    case "special-reaction-coefficient-override":
       stats.specialReactions.reactionCoefficients[modifier.reaction] += value;
       return;
 
@@ -121,7 +121,7 @@ export function applyModifier(
   switch (modifier.type) {
     case "stat":
     case "damage-bonus":
-    case "special-reaction-coefficient":
+    case "special-reaction-coefficient-override":
     case "special-reaction-base-damage-bonus":
     case "special-reaction-bonus":
     case "special-reaction-additive-base-damage":

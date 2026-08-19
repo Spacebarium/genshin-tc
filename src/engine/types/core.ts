@@ -236,9 +236,7 @@ export type DirectSpecialReactionDamageFormula = {
   reaction: SpecialReaction;
 };
 
-export type AttackDamageFormula =
-  | StandardDamageFormula
-  | DirectSpecialReactionDamageFormula;
+export type AttackDamageFormula = StandardDamageFormula | DirectSpecialReactionDamageFormula;
 
 /**
  * Modifications intrinsic to this particular attack's base formula.
@@ -340,7 +338,9 @@ export type ContributionTarget =
   | { type: "resistance-reduction" }
   | { type: "defense-reduction" }
   | { type: "defense-ignore" }
-  | { type: "special-reaction-coefficient" };
+  | { type: "special-reaction-coefficient-override" }
+  | { type: "crit-rate" }
+  | { type: "crit-damage" };
 
 // ============================================================================
 // 8. Contributions
@@ -501,12 +501,12 @@ export type ValueResolutionContext = {
 export type AttackDamageInstance = {
   type: "attack";
   definition: AttackDefinition;
+  reaction?: DirectHitReaction;
   /**
    * Final element of this particular damage instance,
    * after infusion/conversion has been resolved.
    */
   element: DamageElement;
-  reaction?: DirectHitReaction;
   inputs: AttackInputState;
 };
 
@@ -519,6 +519,7 @@ export type TransformativeReactionDamageInstance = {
 export type IndirectSpecialReactionDamageInstance = {
   type: "indirect-special-reaction";
   reaction: SpecialReaction;
+  element: DamageElement;  // stellar-swirl
 };
 
 export type DamageInstance =
@@ -610,9 +611,8 @@ export type StandardDamageInputs = {
 };
 
 export type TransformativeReactionDamageInputs = {
-  reaction: TransformativeReaction;
-  levelMultiplier: number;
   reactionCoefficient: number;
+  levelMultiplier: number;
   emBonus: number;
   reactionBonus: number;
   reactionAdditiveBaseDamage: number;
@@ -622,16 +622,23 @@ export type TransformativeReactionDamageInputs = {
   resistanceMultiplier: number;
 };
 
-export type SpecialReactionDamageInputs = {
-  reaction: SpecialReaction;
-  mode: SpecialReactionMode;
-
-  /**
-   * Ability MV x scaling stat for direct reactions,
-   * or level-based base for indirect reactions.
-   */
-  baseDamage: number;
+export type DirectSpecialReactionDamageInputs = {
   reactionCoefficient: number;
+  baseDamage: number;
+  emBonus: number;
+  reactionBonus: number;
+  reactionBaseDamageBonus: number;
+  reactionAdditiveBaseDamage: number;
+  elevation: number;
+  critRate: number;
+  critDamage: number;
+  defenseMultiplier: number;
+  resistanceMultiplier: number;
+};
+
+export type IndirectSpecialReactionDamageInputs = {
+  reactionCoefficient: number;
+  levelMultiplier: number;
   emBonus: number;
   reactionBonus: number;
   reactionBaseDamageBonus: number;
@@ -659,7 +666,6 @@ export type DamageResult = {
   average: number;
   breakdown: readonly DamageBreakdownEntry[];
 };
-
 
 // ============================================================================
 // 21. Game-data inputs

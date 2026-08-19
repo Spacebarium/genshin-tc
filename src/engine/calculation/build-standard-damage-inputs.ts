@@ -15,10 +15,10 @@ import { resolveValue } from "./resolve-value";
 
 function resolveAdditiveBaseDamage(
   attacker: CharacterState,
-  attack: AttackDamageInstance,
+  instance: AttackDamageInstance,
   contributions: readonly ResolvedContribution[],
 ): number {
-  const expression = attack.definition.formulaModifiers?.additiveBaseDamage;
+  const expression = instance.definition.formulaModifiers?.additiveBaseDamage;
 
   const intrinsic =
     expression === undefined
@@ -26,7 +26,7 @@ function resolveAdditiveBaseDamage(
       : resolveValue(expression, {
           attackOwner: attacker,
           recipient: attacker,
-          inputs: attack.inputs,
+          inputs: instance.inputs,
         });
 
   const contextual = sumContributions(contributions, "additive-base-damage");
@@ -127,13 +127,13 @@ function resolveCatalyzeAdditiveBaseDamage(
 
 function resolveReactionModifiers(
   attacker: CharacterState,
-  attack: AttackDamageInstance,
+  instance: AttackDamageInstance,
   contributions: readonly ResolvedContribution[],
 ): {
   additiveBaseDamage: number;
   amplifyingMultiplier: number;
 } {
-  const reaction = attack.reaction;
+  const reaction = instance.reaction;
 
   if (reaction === undefined) {
     return {
@@ -152,7 +152,7 @@ function resolveReactionModifiers(
         additiveBaseDamage: 0,
         amplifyingMultiplier: resolveAmplifyingReactionMultiplier(
           reaction,
-          attack.element,
+          instance.element,
           em,
           reactionBonus,
         ),
@@ -163,7 +163,7 @@ function resolveReactionModifiers(
       return {
         additiveBaseDamage: resolveCatalyzeAdditiveBaseDamage(
           reaction,
-          attack.element,
+          instance.element,
           attacker.level,
           em,
           reactionBonus,
@@ -197,8 +197,12 @@ export function buildStandardDamageInputs(
       resolveAdditiveBaseDamage(attacker, instance, contributions) +
       reactionModifiers.additiveBaseDamage,
     damageBonus: resolveDamageBonus(attacker, instance.element, contributions),
-    critRate: readCharacterStat(attacker.calculation, "critRate"),
-    critDamage: readCharacterStat(attacker.calculation, "critDamage"),
+    critRate:
+      readCharacterStat(attacker.calculation, "critRate") +
+      sumContributions(contributions, "crit-rate"),
+    critDamage:
+      readCharacterStat(attacker.calculation, "critDamage") +
+      sumContributions(contributions, "crit-damage"),
     defenseMultiplier: resolveDefenseMultiplier(attacker.level, enemy.level, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(enemy, instance.element, contributions),
     amplifyingMultiplier: reactionModifiers.amplifyingMultiplier,

@@ -8,7 +8,6 @@ function makeInputs(
   overrides: Partial<TransformativeReactionDamageInputs> = {},
 ): TransformativeReactionDamageInputs {
   return {
-    reaction: "hyperbloom",
     levelMultiplier: 100,
     reactionCoefficient: 3,
     emBonus: 0,
