@@ -12,7 +12,7 @@ const pyroBurst: AttackDefinition = {
   damageFormula: {
     type: "standard",
   },
-  motionValues: [],
+  baseDamageScalings: [],
 };
 
 const directLunarChargedAttack: AttackDefinition = {
@@ -24,7 +24,7 @@ const directLunarChargedAttack: AttackDefinition = {
     type: "direct-special",
     reaction: "lunar-charged",
   },
-  motionValues: [],
+  baseDamageScalings: [],
 };
 
 function makeContext(

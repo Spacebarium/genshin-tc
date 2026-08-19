@@ -55,7 +55,7 @@ describe("calculateTransformativeReaction", () => {
   it("calculates transformative reaction damage end to end", () => {
     const evaluation: EvaluationContext = {
       attacker: makeCharacter(),
-      damage: {
+      occurrence: {
         type: "transformative-reaction",
         reaction: "hyperbloom",
         element: "dendro",
@@ -84,7 +84,7 @@ describe("calculateTransformativeReaction", () => {
 
     const evaluation: EvaluationContext = {
       attacker,
-      damage: {
+      occurrence: {
         type: "transformative-reaction",
         reaction: "hyperbloom",
         element: "dendro",

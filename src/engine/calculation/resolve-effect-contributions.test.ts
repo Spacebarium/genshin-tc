@@ -21,13 +21,13 @@ const pyroBurst: AttackDefinition = {
   damageFormula: {
     type: "standard",
   },
-  motionValues: [],
+  baseDamageScalings: [],
 };
 
 function makeEvaluation(attacker: CharacterState = makeCharacter("attacker")): EvaluationContext {
   return {
     attacker,
-    damage: {
+    occurrence: {
       type: "attack",
       definition: pyroBurst,
       element: "pyro",

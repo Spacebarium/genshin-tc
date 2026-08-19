@@ -222,9 +222,9 @@ export type Condition = InputToggleCondition | InputComparisonCondition;
 // 4. Attack definitions
 // ============================================================================
 
-export type MotionValueTable = {
+export type BaseDamageScaling = {
   stat: MotionValueStatKey;
-  multipliers: readonly number[];
+  multiplier: ValueExpression;
 };
 
 export type AttackDamageFormula =
@@ -268,7 +268,7 @@ export type AttackDefinition = {
   element: DamageElement;
   category: AttackCategory | null;
   damageFormula: AttackDamageFormula;
-  motionValues: readonly MotionValueTable[];
+  baseDamageScalings: readonly BaseDamageScaling[];
   formulaModifiers?: AttackFormulaModifiers;
 };
 
@@ -362,7 +362,8 @@ export type ContributionTarget =
   | { type: "elevation" }
   | { type: "resistance-reduction" }
   | { type: "defense-reduction" }
-  | { type: "defense-ignore" };
+  | { type: "defense-ignore" }
+  | { type: "special-reaction-coefficient" };
 
 // ============================================================================
 // 8. Contributions
@@ -520,7 +521,7 @@ export type ValueResolutionContext = {
 // 15. Attack / formula evaluation context
 // ============================================================================
 
-export type AttackDamageContext = {
+export type AttackDamageOccurrence = {
   type: "attack";
   definition: AttackDefinition;
   /**
@@ -532,23 +533,23 @@ export type AttackDamageContext = {
   inputs: AttackInputState;
 };
 
-export type TransformativeReactionDamageContext = {
+export type TransformativeReactionDamageOccurrence = {
   type: "transformative-reaction";
   reaction: TransformativeReaction;
   element: DamageElement;
 };
 
-export type IndirectSpecialReactionDamageContext = {
+export type IndirectSpecialReactionDamageOccurrence = {
   type: "indirect-special-reaction";
   reaction: SpecialReaction;
 };
 
-export type DamageContext =
-  AttackDamageContext | TransformativeReactionDamageContext | IndirectSpecialReactionDamageContext;
+export type DamageOccurrence =
+  AttackDamageOccurrence | TransformativeReactionDamageOccurrence | IndirectSpecialReactionDamageOccurrence;
 
 export type EvaluationContext = {
   attacker: CharacterState;
-  damage: DamageContext;
+  occurrence: DamageOccurrence;
   enemy: EnemyState;
 };
 
@@ -619,8 +620,7 @@ export type ResolvedContribution = {
  * reaching directly into EffectDefinitions.
  */
 export type StandardDamageInputs = {
-  motionValueBaseDamage: number;
-  baseDamageMultiplier: number;
+  baseDamage: number;
   additiveBaseDamage: number;
   damageBonus: number;
   critRate: number;

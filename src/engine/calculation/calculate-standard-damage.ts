@@ -1,8 +1,7 @@
 import type { DamageResult, StandardDamageInputs } from "@/engine/types/core";
 
 export function calculateStandardDamage(inputs: StandardDamageInputs): DamageResult {
-  const baseDamage =
-    inputs.motionValueBaseDamage * inputs.baseDamageMultiplier + inputs.additiveBaseDamage;
+  const baseDamage = inputs.baseDamage + inputs.additiveBaseDamage;
 
   const nonCrit =
     baseDamage *

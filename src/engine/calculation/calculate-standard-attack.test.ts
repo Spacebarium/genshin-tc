@@ -20,7 +20,7 @@ function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition
       type: "standard",
     },
 
-    motionValues: [
+    baseDamageScalings: [
       {
         stat: "atk",
         multipliers: [-1, 2],
@@ -43,7 +43,7 @@ function makeEvaluation(attack: AttackDefinition): EvaluationContext {
   return {
     attacker,
 
-    damage: {
+    occurrence: {
       type: "attack",
       definition: attack,
       element: "hydro",
@@ -133,7 +133,7 @@ describe("calculateStandardAttack", () => {
 
     const evaluation = makeEvaluation(attack);
 
-    evaluation.damage = {
+    evaluation.occurrence = {
       type: "attack",
       definition: attack,
       element: "pyro",

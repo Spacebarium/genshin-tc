@@ -58,7 +58,7 @@ function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition
     damageFormula: {
       type: "standard",
     },
-    motionValues: [
+    baseDamageScalings: [
       {
         stat: "atk",
         multipliers: [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
@@ -79,12 +79,14 @@ function makeEvaluation(
   } = {},
 ): EvaluationContext {
   const attacker = options.attacker ?? makeCharacter("attacker");
+
   const attack = options.attack ?? makeAttack();
+
   const element = options.element ?? "pyro";
 
   return {
     attacker,
-    damage: {
+    occurrence: {
       type: "attack",
       definition: attack,
       element,
@@ -115,8 +117,7 @@ describe("buildStandardDamageInputs", () => {
   it("builds plain standard damage inputs", () => {
     const result = buildStandardDamageInputs(makeEvaluation(), []);
 
-    expect(result.motionValueBaseDamage).toBe(2000);
-    expect(result.baseDamageMultiplier).toBe(1);
+    expect(result.baseDamage).toBe(2000);
     expect(result.additiveBaseDamage).toBe(0);
     expect(result.damageBonus).toBe(0);
     expect(result.critRate).toBe(0.5);
@@ -128,7 +129,7 @@ describe("buildStandardDamageInputs", () => {
 
   it("sums multiple motion value scalings", () => {
     const attack = makeAttack({
-      motionValues: [
+      baseDamageScalings: [
         {
           stat: "atk",
           multipliers: [-1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2],
@@ -140,19 +141,28 @@ describe("buildStandardDamageInputs", () => {
       ],
     });
 
-    const attacker = makeCharacter("attacker", { em: 200 });
+    const attacker = makeCharacter("attacker", {
+      em: 200,
+    });
 
-    const result = buildStandardDamageInputs(makeEvaluation({ attacker, attack }), []);
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        attacker,
+        attack,
+      }),
+      [],
+    );
 
-    expect(result.motionValueBaseDamage).toBe(2100);
+    expect(result.baseDamage).toBe(2100);
   });
 
   it("uses the talent matching the attack category", () => {
     const attacker = makeCharacter("attacker");
+
     attacker.talentLevels.skill = 2;
 
     const attack = makeAttack({
-      motionValues: [
+      baseDamageScalings: [
         {
           stat: "atk",
           multipliers: [-1, 1, 3],
@@ -160,12 +170,18 @@ describe("buildStandardDamageInputs", () => {
       ],
     });
 
-    const result = buildStandardDamageInputs(makeEvaluation({ attacker, attack }), []);
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        attacker,
+        attack,
+      }),
+      [],
+    );
 
-    expect(result.motionValueBaseDamage).toBe(3000);
+    expect(result.baseDamage).toBe(3000);
   });
 
-  it("resolves intrinsic base damage multiplier", () => {
+  it("applies intrinsic base damage multiplier", () => {
     const attack = makeAttack({
       formulaModifiers: {
         baseDamageMultiplier: {
@@ -175,9 +191,14 @@ describe("buildStandardDamageInputs", () => {
       },
     });
 
-    const result = buildStandardDamageInputs(makeEvaluation({ attack }), []);
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        attack,
+      }),
+      [],
+    );
 
-    expect(result.baseDamageMultiplier).toBe(1.6);
+    expect(result.baseDamage).toBe(3200);
   });
 
   it("multiplies intrinsic and contextual base damage multipliers", () => {
@@ -190,20 +211,40 @@ describe("buildStandardDamageInputs", () => {
       },
     });
 
-    const result = buildStandardDamageInputs(makeEvaluation({ attack }), [
-      contribution({ type: "base-damage-multiplier" }, 2),
-    ]);
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        attack,
+      }),
+      [
+        contribution(
+          {
+            type: "base-damage-multiplier",
+          },
+          2,
+        ),
+      ],
+    );
 
-    expect(result.baseDamageMultiplier).toBeCloseTo(4.4);
+    expect(result.baseDamage).toBeCloseTo(2000 * 2.2 * 2);
   });
 
   it("multiplies multiple contextual base damage multipliers", () => {
     const result = buildStandardDamageInputs(makeEvaluation(), [
-      contribution({ type: "base-damage-multiplier" }, 1.5),
-      contribution({ type: "base-damage-multiplier" }, 2),
+      contribution(
+        {
+          type: "base-damage-multiplier",
+        },
+        1.5,
+      ),
+      contribution(
+        {
+          type: "base-damage-multiplier",
+        },
+        2,
+      ),
     ]);
 
-    expect(result.baseDamageMultiplier).toBe(3);
+    expect(result.baseDamage).toBe(2000 * 1.5 * 2);
   });
 
   it("adds intrinsic and contextual additive base damage", () => {
@@ -216,26 +257,48 @@ describe("buildStandardDamageInputs", () => {
       },
     });
 
-    const result = buildStandardDamageInputs(makeEvaluation({ attack }), [
-      contribution({ type: "additive-base-damage" }, 200),
-    ]);
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        attack,
+      }),
+      [
+        contribution(
+          {
+            type: "additive-base-damage",
+          },
+          200,
+        ),
+      ],
+    );
 
     expect(result.additiveBaseDamage).toBe(300);
   });
 
   it("adds materialized and contextual damage bonus", () => {
     const attacker = makeCharacter("attacker");
+
     attacker.calculation.damageBonusesByElement.pyro = 0.3;
 
-    const result = buildStandardDamageInputs(makeEvaluation({ attacker }), [
-      contribution({ type: "damage-bonus" }, 0.2),
-    ]);
+    const result = buildStandardDamageInputs(
+      makeEvaluation({
+        attacker,
+      }),
+      [
+        contribution(
+          {
+            type: "damage-bonus",
+          },
+          0.2,
+        ),
+      ],
+    );
 
     expect(result.damageBonus).toBeCloseTo(0.5);
   });
 
   it("uses runtime element for damage bonus", () => {
     const attacker = makeCharacter("attacker");
+
     attacker.calculation.damageBonusesByElement.pyro = 0.2;
     attacker.calculation.damageBonusesByElement.hydro = 0.5;
 
@@ -252,8 +315,18 @@ describe("buildStandardDamageInputs", () => {
 
   it("applies defense reduction and defense ignore", () => {
     const result = buildStandardDamageInputs(makeEvaluation(), [
-      contribution({ type: "defense-reduction" }, 0.2),
-      contribution({ type: "defense-ignore" }, 0.25),
+      contribution(
+        {
+          type: "defense-reduction",
+        },
+        0.2,
+      ),
+      contribution(
+        {
+          type: "defense-ignore",
+        },
+        0.25,
+      ),
     ]);
 
     const attackerTerm = 190;
@@ -280,7 +353,14 @@ describe("buildStandardDamageInputs", () => {
       makeEvaluation({
         resistance: 0.1,
       }),
-      [contribution({ type: "resistance-reduction" }, 0.4)],
+      [
+        contribution(
+          {
+            type: "resistance-reduction",
+          },
+          0.4,
+        ),
+      ],
     );
 
     expect(result.resistanceMultiplier).toBeCloseTo(1.15);
@@ -308,7 +388,14 @@ describe("buildStandardDamageInputs", () => {
         element: "hydro",
         reaction: "vaporize",
       }),
-      [contribution({ type: "reaction-bonus" }, 0.2)],
+      [
+        contribution(
+          {
+            type: "reaction-bonus",
+          },
+          0.2,
+        ),
+      ],
     );
 
     const emBonus = (2.78 * 100) / 1500;
@@ -339,7 +426,14 @@ describe("buildStandardDamageInputs", () => {
         element: "electro",
         reaction: "aggravate",
       }),
-      [contribution({ type: "reaction-bonus" }, 0.1)],
+      [
+        contribution(
+          {
+            type: "reaction-bonus",
+          },
+          0.1,
+        ),
+      ],
     );
 
     const emBonus = (5 * 200) / 1400;
@@ -388,7 +482,7 @@ describe("buildStandardDamageInputs", () => {
   it("rejects non-attack damage context", () => {
     const evaluation: EvaluationContext = {
       attacker: makeCharacter("attacker"),
-      damage: {
+      occurrence: {
         type: "transformative-reaction",
         reaction: "hyperbloom",
         element: "dendro",

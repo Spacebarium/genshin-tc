@@ -2,7 +2,7 @@ import type { DamageElement } from "@/engine/constants/elements";
 import type {
   AmplifyingReaction,
   AttackCategory,
-  AttackDamageContext,
+  AttackDamageOccurrence,
   AttackDefinition,
   CatalyzeReaction,
   CharacterState,
@@ -24,18 +24,18 @@ import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 import { readCharacterStat } from "./read-character-stat";
 import { resolveValue } from "./resolve-value";
 
-function requireStandardAttack(evaluation: EvaluationContext): AttackDamageContext {
-  const { damage } = evaluation;
+function requireStandardAttack(evaluation: EvaluationContext): AttackDamageOccurrence {
+  const { occurrence } = evaluation;
 
-  if (damage.type !== "attack") {
+  if (occurrence.type !== "attack") {
     throw new Error("Standard damage inputs require an attack damage context");
   }
 
-  if (damage.definition.damageFormula.type !== "standard") {
-    throw new Error(`Attack "${damage.definition.id}" does not use the standard damage formula`);
+  if (occurrence.definition.damageFormula.type !== "standard") {
+    throw new Error(`Attack "${occurrence.definition.id}" does not use the standard damage formula`);
   }
 
-  return damage;
+  return occurrence;
 }
 
 function resolveAttackTalent(category: AttackCategory | null): TalentKey {
@@ -44,10 +44,8 @@ function resolveAttackTalent(category: AttackCategory | null): TalentKey {
     case "charged":
     case "plunge":
       return "normal";
-
     case "skill":
       return "skill";
-
     case "burst":
       return "burst";
 
@@ -57,14 +55,14 @@ function resolveAttackTalent(category: AttackCategory | null): TalentKey {
 }
 
 function resolveMotionValueBaseDamage(attacker: CharacterState, attack: AttackDefinition): number {
-  if (attack.motionValues.length === 0) return 0;
+  if (attack.baseDamageScalings.length === 0) return 0;
 
   const talent = resolveAttackTalent(attack.category);
   const talentLevel = attacker.talentLevels[talent];
 
   let baseDamage = 0;
 
-  for (const table of attack.motionValues) {
+  for (const table of attack.baseDamageScalings) {
     const multiplier = table.multipliers[talentLevel];
 
     if (multiplier === undefined) {
@@ -82,7 +80,7 @@ function resolveMotionValueBaseDamage(attacker: CharacterState, attack: AttackDe
 
 function createAttackValueContext(
   attacker: CharacterState,
-  inputs: AttackDamageContext["inputs"],
+  inputs: AttackDamageOccurrence["inputs"],
 ): ValueResolutionContext {
   return {
     attackOwner: attacker,
@@ -102,7 +100,7 @@ function resolveAttackExpression(
 
 function resolveBaseDamageMultiplier(
   attacker: CharacterState,
-  damage: AttackDamageContext,
+  damage: AttackDamageOccurrence,
   contributions: readonly ResolvedContribution[],
 ): number {
   const valueContext = createAttackValueContext(attacker, damage.inputs);
@@ -114,6 +112,16 @@ function resolveBaseDamageMultiplier(
   const contextual = multiplyContributions(contributions, "base-damage-multiplier");
 
   return intrinsic * contextual;
+}
+
+export function resolveAttackBaseDamage(
+  attacker: CharacterState,
+  damage: AttackDamageOccurrence,
+  contributions: readonly ResolvedContribution[],
+): number {
+  const motionValueBaseDamage = resolveMotionValueBaseDamage(attacker, damage.definition);
+  const baseDamageMultiplier = resolveBaseDamageMultiplier(attacker, damage, contributions);
+  return motionValueBaseDamage * baseDamageMultiplier;
 }
 
 function resolveReactionBonus(contributions: readonly ResolvedContribution[]): number {
@@ -138,7 +146,7 @@ function resolveCatalyzeCoefficient(reaction: CatalyzeReaction, element: DamageE
 
 function resolveCatalyzeAdditiveBaseDamage(
   attacker: CharacterState,
-  reaction: AttackDamageContext["reaction"],
+  reaction: AttackDamageOccurrence["reaction"],
   element: DamageElement,
   contributions: readonly ResolvedContribution[],
 ): number {
@@ -155,7 +163,7 @@ function resolveCatalyzeAdditiveBaseDamage(
 
 function resolveAdditiveBaseDamage(
   attacker: CharacterState,
-  damage: AttackDamageContext,
+  damage: AttackDamageOccurrence,
   contributions: readonly ResolvedContribution[],
 ): number {
   const valueContext = createAttackValueContext(attacker, damage.inputs);
@@ -218,7 +226,7 @@ function resolveAmplifyingCoefficient(
 
 function resolveAmplifyingMultiplier(
   attacker: CharacterState,
-  reaction: AttackDamageContext["reaction"],
+  reaction: AttackDamageOccurrence["reaction"],
   element: DamageElement,
   contributions: readonly ResolvedContribution[],
 ): number {
@@ -236,29 +244,29 @@ export function buildStandardDamageInputs(
   evaluation: EvaluationContext,
   contributions: readonly ResolvedContribution[],
 ): StandardDamageInputs {
-  const damage = requireStandardAttack(evaluation);
+  const attack = requireStandardAttack(evaluation);
+  const { attacker, enemy } = evaluation;
 
   return {
-    motionValueBaseDamage: resolveMotionValueBaseDamage(evaluation.attacker, damage.definition),
-    baseDamageMultiplier: resolveBaseDamageMultiplier(evaluation.attacker, damage, contributions),
-    additiveBaseDamage: resolveAdditiveBaseDamage(evaluation.attacker, damage, contributions),
-    damageBonus: resolveDamageBonus(evaluation.attacker, damage.element, contributions),
-    critRate: readCharacterStat(evaluation.attacker.calculation, "critRate"),
-    critDamage: readCharacterStat(evaluation.attacker.calculation, "critDamage"),
+    baseDamage: resolveAttackBaseDamage(attacker, attack, contributions),
+    additiveBaseDamage: resolveAdditiveBaseDamage(attacker, attack, contributions),
+    damageBonus: resolveDamageBonus(attacker, attack.element, contributions),
+    critRate: readCharacterStat(attacker.calculation, "critRate"),
+    critDamage: readCharacterStat(attacker.calculation, "critDamage"),
     defenseMultiplier: resolveDefenseMultiplier(
-      evaluation.attacker.level,
-      evaluation.enemy,
+      attacker.level,
+      enemy,
       contributions,
     ),
     resistanceMultiplier: resolveResistanceMultiplier(
-      evaluation.enemy,
-      damage.element,
+      enemy,
+      attack.element,
       contributions,
     ),
     amplifyingMultiplier: resolveAmplifyingMultiplier(
-      evaluation.attacker,
-      damage.reaction,
-      damage.element,
+      attacker,
+      attack.reaction,
+      attack.element,
       contributions,
     ),
   };
