@@ -4,13 +4,13 @@ import type {
   ResolvedContribution
 } from "@/engine/types/core";
 
-import { resolveSpecialReactionCoefficient } from "@/engine/calculation/special-reaction-helpers";
-import { resolveAttackBaseDamage } from "./attack-damage-helpers";
+import { resolveSpecialReactionCoefficient } from "@/engine/calculation/util/special-reaction-helpers";
+import { resolveAttackBaseDamage } from "@/engine/calculation/util/attack-damage-helpers";
 import {
   resolveResistanceMultiplier,
   resolveSpecialDefenseMultiplier,
   sumContributions,
-} from "./calculation-helpers";
+} from "@/engine/calculation/util/calculation-helpers";
 import { readCharacterStat } from "./read-character-stat";
 
 export function buildDirectSpecialReactionDamageInputs(

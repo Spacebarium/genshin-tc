@@ -9,7 +9,7 @@ import type {
   ValueResolutionContext,
 } from "@/engine/types/core";
 
-import { assertNever } from "@/util/calc";
+import { assertNever } from "@/engine/calculation/util/resolver-helpers";
 import { matchesApplicability } from "./matches-applicability";
 import { matchesCondition } from "./matches-condition";
 import { resolveValue } from "./resolve-value";

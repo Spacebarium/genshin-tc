@@ -9,7 +9,7 @@ import {
   resolveResistanceMultiplier,
   resolveSpecialDefenseMultiplier,
   sumContributions,
-} from "@/engine/calculation/calculation-helpers";
+} from "@/engine/calculation/util/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 import { readCharacterStat } from "./read-character-stat";
 

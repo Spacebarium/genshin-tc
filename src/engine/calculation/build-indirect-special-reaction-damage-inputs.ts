@@ -8,10 +8,10 @@ import {
   resolveResistanceMultiplier,
   resolveSpecialDefenseMultiplier,
   sumContributions,
-} from "./calculation-helpers";
+} from "@/engine/calculation/util/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 import { readCharacterStat } from "./read-character-stat";
-import { resolveSpecialReactionCoefficient } from "./special-reaction-helpers";
+import { resolveSpecialReactionCoefficient } from "./util/special-reaction-helpers";
 
 export function buildIndirectSpecialReactionDamageInputs(
   evaluation: EvaluationContext,

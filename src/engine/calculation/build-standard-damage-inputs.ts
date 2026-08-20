@@ -7,8 +7,8 @@ import type {
   StandardDamageInputs,
 } from "@/engine/types/core";
 
-import { resolveAttackBaseDamage } from "./attack-damage-helpers";
-import { resolveResistanceMultiplier, sumContributions } from "./calculation-helpers";
+import { resolveAttackBaseDamage } from "@/engine/calculation/util/attack-damage-helpers";
+import { resolveResistanceMultiplier, sumContributions } from "@/engine/calculation/util/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 import { readCharacterStat } from "./read-character-stat";
 import { resolveValue } from "./resolve-value";

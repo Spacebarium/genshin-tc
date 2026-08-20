@@ -5,7 +5,7 @@ import type {
   ValueResolutionContext,
 } from "@/engine/types/core";
 import { readCharacterStat } from "@/engine/calculation/read-character-stat";
-import { assertNever, compare } from "@/util/calc";
+import { assertNever, compare } from "@/engine/calculation/util/resolver-helpers";
 
 function resolveNumericInput(key: string, context: ValueResolutionContext): number {
   const value = context.inputs[key];

@@ -1,28 +1,17 @@
-import type { DamageElement } from "@/engine/constants/elements";
-import type { CharacterStatComponent } from "@/engine/types/core";
-
-export type FightPropTarget =
-  | {
-      type: "stat";
-      stat: CharacterStatComponent;
-    }
-  | {
-      type: "damage-bonus";
-      element: DamageElement;
-    };
+import type { CharacterPropertyTarget } from "@/engine/calculation/util/apply-character-properties";
 
 export type RefinementValues = readonly number[];
 
 export type GeneratedWeaponProp = {
-  target: FightPropTarget;
+  target: CharacterPropertyTarget;
   base: number;
   curve: readonly number[];
 };
 
 export type GeneratedWeaponRefinement = {
-  stats: Partial<Record<Extract<FightPropTarget, { type: "stat" }>["stat"], RefinementValues>>;
+  stats: Partial<Record<Extract<CharacterPropertyTarget, { type: "stat" }>["stat"], RefinementValues>>;
   damageBonuses: Partial<
-    Record<Extract<FightPropTarget, { type: "damage-bonus" }>["element"], RefinementValues>
+    Record<Extract<CharacterPropertyTarget, { type: "damage-bonus" }>["element"], RefinementValues>
   >;
   params: readonly RefinementValues[];
 };

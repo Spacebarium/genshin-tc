@@ -5,9 +5,9 @@ import type {
   ValueResolutionContext,
 } from "@/engine/types/core";
 
-import { multiplyContributions } from "./calculation-helpers";
-import { readCharacterStat } from "./read-character-stat";
-import { resolveValue } from "./resolve-value";
+import { multiplyContributions } from "@/engine/calculation/util/calculation-helpers";
+import { readCharacterStat } from "../read-character-stat";
+import { resolveValue } from "../resolve-value";
 
 export function createAttackValueContext(
   attacker: CharacterState,
