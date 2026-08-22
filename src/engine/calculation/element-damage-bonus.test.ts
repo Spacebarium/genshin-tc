@@ -13,7 +13,10 @@ import { buildStandardDamageInputs } from "./build-standard-damage-inputs";
 import { buildDirectSpecialReactionDamageInputs } from "./build-direct-special-reaction-damage-inputs";
 import { buildTransformativeReactionDamageInputs } from "./build-transformative-reaction-damage-inputs";
 
-function makeStandardEvaluation(element: DamageElement, category: AttackCategory): EvaluationContext {
+function makeStandardEvaluation(
+  element: DamageElement,
+  category: AttackCategory,
+): EvaluationContext {
   const attacker = makeCharacter("attacker");
 
   const definition: AttackDefinition = {
@@ -56,7 +59,11 @@ function makeTransformativeEvaluation(element: DamageElement): EvaluationContext
 
   return {
     attacker,
-    instance: { type: "transformative-reaction", reaction: "hyperbloom", element },
+    instance: {
+      type: "transformative-reaction",
+      reaction: "hyperbloom",
+      element,
+    },
     enemy: { level: 90, resistances: { [element]: 0 } },
   };
 }

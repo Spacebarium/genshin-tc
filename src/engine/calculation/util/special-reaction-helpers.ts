@@ -1,4 +1,8 @@
-import type { ResolvedContribution, SpecialReaction, SpecialReactionMode } from "@/engine/types/core";
+import type {
+  ResolvedContribution,
+  SpecialReaction,
+  SpecialReactionMode,
+} from "@/engine/types/core";
 
 type SpecialReactionCoefficientData = {
   readonly direct: number;

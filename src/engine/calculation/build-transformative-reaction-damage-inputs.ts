@@ -46,10 +46,6 @@ export function buildTransformativeReactionDamageInputs(
     critRate: sumContributions(contributions, "critRate"),
     critDamage: sumContributions(contributions, "critDamage"),
     defenseMultiplier: resolveSpecialDefenseMultiplier(enemy, contributions),
-    resistanceMultiplier: resolveResistanceMultiplier(
-      enemy,
-      instance.element,
-      contributions,
-    ),
+    resistanceMultiplier: resolveResistanceMultiplier(enemy, instance.element, contributions),
   };
 }

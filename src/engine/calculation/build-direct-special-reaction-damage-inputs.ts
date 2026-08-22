@@ -1,7 +1,7 @@
 import type {
   DirectSpecialReactionDamageInputs,
   EvaluationContext,
-  ResolvedContribution
+  ResolvedContribution,
 } from "@/engine/types/core";
 
 import { resolveSpecialReactionCoefficient } from "@/engine/calculation/util/special-reaction-helpers";

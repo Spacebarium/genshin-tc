@@ -92,9 +92,7 @@ describe("calculateStandardAttack", () => {
     const attack = makeAttack();
     const evaluation = makeEvaluation(attack);
 
-    const contributions = [
-      contribution("damageBonus", 0.2),
-    ];
+    const contributions = [contribution("damageBonus", 0.2)];
 
     const result = calculateStandardAttack(evaluation, contributions);
 

@@ -522,7 +522,7 @@ export type TransformativeReactionDamageInstance = {
 export type IndirectSpecialReactionDamageInstance = {
   type: "indirect-special-reaction";
   reaction: SpecialReaction;
-  element: DamageElement;  // stellar-swirl
+  element: DamageElement; // stellar-swirl
 };
 
 export type DamageInstance =

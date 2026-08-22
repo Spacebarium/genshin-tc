@@ -277,5 +277,4 @@ describe("resolveEffectContributions", () => {
     expect(result).toHaveLength(1);
     expect(result[0]?.value).toBe(0.2);
   });
-
 });

@@ -1,6 +1,10 @@
 import type { GeneratedCharacterData } from "@/engine/types/character-data";
 import type { GeneratedWeaponData } from "@/engine/types/weapon-data";
-import type { ArtifactStats, CharacterCalculationState, CharacterPropertyKey } from "@/engine/types/core";
+import type {
+  ArtifactStats,
+  CharacterCalculationState,
+  CharacterPropertyKey,
+} from "@/engine/types/core";
 import { typedEntries } from "@/util/typed-entries";
 
 export function addCharacterProperty(

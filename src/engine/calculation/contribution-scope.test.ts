@@ -51,7 +51,10 @@ function makeStandardAttack(element: DamageElement, category: AttackCategory): A
   };
 }
 
-function makeStandardEvaluation(element: DamageElement, category: AttackCategory): EvaluationContext {
+function makeStandardEvaluation(
+  element: DamageElement,
+  category: AttackCategory,
+): EvaluationContext {
   const attacker = makeCharacter("attacker");
 
   return {
@@ -128,9 +131,9 @@ describe("unified contribution channels scoped by appliesTo", () => {
     // Electro standard attack ✓
     const electroStandard = makeStandardEvaluation("electro", "skill");
     expect(applies(critDamage, electroStandard)).toBe(true);
-    expect(buildStandardDamageInputs(electroStandard, [asResolved(critDamage)]).critDamage).toBeCloseTo(
-      0.6,
-    );
+    expect(
+      buildStandardDamageInputs(electroStandard, [asResolved(critDamage)]).critDamage,
+    ).toBeCloseTo(0.6);
 
     // Pyro standard attack ✗
     const pyroStandard = makeStandardEvaluation("pyro", "skill");
@@ -158,7 +161,9 @@ describe("unified contribution channels scoped by appliesTo", () => {
     // Normal attack ✓
     const normal = makeStandardEvaluation("hydro", "normal");
     expect(applies(damageBonus, normal)).toBe(true);
-    expect(buildStandardDamageInputs(normal, [asResolved(damageBonus)]).damageBonus).toBeCloseTo(0.2);
+    expect(buildStandardDamageInputs(normal, [asResolved(damageBonus)]).damageBonus).toBeCloseTo(
+      0.2,
+    );
 
     // Skill attack ✗
     const skill = makeStandardEvaluation("hydro", "skill");

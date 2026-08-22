@@ -1,6 +1,8 @@
 import type { DamageResult, DirectSpecialReactionDamageInputs } from "@/engine/types/core";
 
-export function calculateDirectSpecialReactionDamage(inputs: DirectSpecialReactionDamageInputs): DamageResult {
+export function calculateDirectSpecialReactionDamage(
+  inputs: DirectSpecialReactionDamageInputs,
+): DamageResult {
   const baseDamage =
     inputs.reactionCoefficient *
       inputs.baseDamage *

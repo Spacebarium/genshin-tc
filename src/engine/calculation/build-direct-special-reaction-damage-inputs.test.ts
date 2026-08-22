@@ -162,9 +162,7 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
       makeEvaluation({
         attack: makeAttack("stellar-conduct"),
       }),
-      [
-        contribution("specialReactionCoefficientOverride", 1.7),
-      ],
+      [contribution("specialReactionCoefficientOverride", 1.7)],
     );
 
     expect(result.reactionCoefficient).toBe(1.7);
@@ -251,9 +249,7 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
       makeEvaluation({
         resistance: 0.1,
       }),
-      [
-        contribution("resistanceReduction", 0.4),
-      ],
+      [contribution("resistanceReduction", 0.4)],
     );
 
     expect(result.resistanceMultiplier).toBeCloseTo(1.15);
@@ -307,9 +303,7 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
       makeEvaluation({
         attacker,
       }),
-      [
-        contribution("damageBonus", 10),
-      ],
+      [contribution("damageBonus", 10)],
     );
 
     expect(result).not.toHaveProperty("damageBonus");

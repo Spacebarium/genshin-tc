@@ -238,9 +238,7 @@ describe("buildStandardDamageInputs", () => {
       makeEvaluation({
         attack,
       }),
-      [
-        contribution("baseDamageMultiplier", 2),
-      ],
+      [contribution("baseDamageMultiplier", 2)],
     );
 
     expect(result.baseDamage).toBeCloseTo(2000 * 2.2 * 2);
@@ -269,9 +267,7 @@ describe("buildStandardDamageInputs", () => {
       makeEvaluation({
         attack,
       }),
-      [
-        contribution("additiveBaseDamage", 200),
-      ],
+      [contribution("additiveBaseDamage", 200)],
     );
 
     expect(result.additiveBaseDamage).toBe(300);
@@ -286,9 +282,7 @@ describe("buildStandardDamageInputs", () => {
       makeEvaluation({
         attacker,
       }),
-      [
-        contribution("damageBonus", 0.2),
-      ],
+      [contribution("damageBonus", 0.2)],
     );
 
     expect(result.damageBonus).toBeCloseTo(0.5);
@@ -341,9 +335,7 @@ describe("buildStandardDamageInputs", () => {
       makeEvaluation({
         resistance: 0.1,
       }),
-      [
-        contribution("resistanceReduction", 0.4),
-      ],
+      [contribution("resistanceReduction", 0.4)],
     );
 
     expect(result.resistanceMultiplier).toBeCloseTo(1.15);
@@ -371,9 +363,7 @@ describe("buildStandardDamageInputs", () => {
         element: "hydro",
         reaction: "vaporize",
       }),
-      [
-        contribution("reactionBonus", 0.2),
-      ],
+      [contribution("reactionBonus", 0.2)],
     );
 
     const emBonus = (2.78 * 100) / 1500;
@@ -404,9 +394,7 @@ describe("buildStandardDamageInputs", () => {
         element: "electro",
         reaction: "aggravate",
       }),
-      [
-        contribution("reactionBonus", 0.1),
-      ],
+      [contribution("reactionBonus", 0.1)],
     );
 
     const emBonus = (5 * 200) / 1400;
