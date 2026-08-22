@@ -98,7 +98,6 @@ describe("buildTransformativeReactionDamageInputs", () => {
     const result = buildTransformativeReactionDamageInputs(makeEvaluation("hyperbloom"), []);
 
     expect(result).toEqual({
-      reaction: "hyperbloom",
       levelMultiplier: getReactionLevelMultiplier(90),
       reactionCoefficient: 3,
       emBonus: 0,
@@ -154,8 +153,8 @@ describe("buildTransformativeReactionDamageInputs", () => {
 
   it("sums reaction bonus", () => {
     const result = buildTransformativeReactionDamageInputs(makeEvaluation("hyperbloom"), [
-      contribution({ type: "reaction-bonus" }, 0.1),
-      contribution({ type: "reaction-bonus" }, 0.2),
+      contribution("reactionBonus", 0.1),
+      contribution("reactionBonus", 0.2),
     ]);
 
     expect(result.reactionBonus).toBeCloseTo(0.3);
@@ -163,8 +162,8 @@ describe("buildTransformativeReactionDamageInputs", () => {
 
   it("sums reaction additive base damage", () => {
     const result = buildTransformativeReactionDamageInputs(makeEvaluation("hyperbloom"), [
-      contribution({ type: "reaction-additive-base-damage" }, 100),
-      contribution({ type: "reaction-additive-base-damage" }, 50),
+      contribution("reactionAdditiveBaseDamage", 100),
+      contribution("reactionAdditiveBaseDamage", 50),
     ]);
 
     expect(result.reactionAdditiveBaseDamage).toBe(150);
@@ -177,8 +176,8 @@ describe("buildTransformativeReactionDamageInputs", () => {
     evaluation.attacker.calculation.stats.critDamage = 2;
 
     const result = buildTransformativeReactionDamageInputs(evaluation, [
-      contribution({ type: "transformative-reaction-crit-rate" }, 0.25),
-      contribution({ type: "transformative-reaction-crit-damage" }, 0.5),
+      contribution("critRate", 0.25),
+      contribution("critDamage", 0.5),
     ]);
 
     expect(result.critRate).toBe(0.25);
@@ -203,7 +202,7 @@ describe("buildTransformativeReactionDamageInputs", () => {
       makeEvaluation("hyperbloom", {
         resistance: 0.1,
       }),
-      [contribution({ type: "resistance-reduction" }, 0.4)],
+      [contribution("resistanceReduction", 0.4)],
     );
 
     expect(result.resistanceMultiplier).toBeCloseTo(1.15);
@@ -228,8 +227,8 @@ describe("buildTransformativeReactionDamageInputs", () => {
 
   it("applies defense reduction and defense ignore", () => {
     const result = buildTransformativeReactionDamageInputs(makeEvaluation("hyperbloom"), [
-      contribution({ type: "defense-reduction" }, 0.2),
-      contribution({ type: "defense-ignore" }, 0.25),
+      contribution("defenseReduction", 0.2),
+      contribution("defenseIgnore", 0.25),
     ]);
 
     const defense = 950 * 0.8 * 0.75;
@@ -244,7 +243,7 @@ describe("buildTransformativeReactionDamageInputs", () => {
     evaluation.attacker.calculation.stats.critDamage = 2;
 
     const result = buildTransformativeReactionDamageInputs(evaluation, [
-      contribution({ type: "damage-bonus" }, 5),
+      contribution("damageBonus", 5),
     ]);
 
     expect(result.reactionBonus).toBe(0);

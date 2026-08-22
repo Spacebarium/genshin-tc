@@ -93,12 +93,7 @@ describe("calculateStandardAttack", () => {
     const evaluation = makeEvaluation(attack);
 
     const contributions = [
-      contribution(
-        {
-          type: "damage-bonus",
-        },
-        0.2,
-      ),
+      contribution("damageBonus", 0.2),
     ];
 
     const result = calculateStandardAttack(evaluation, contributions);
@@ -162,18 +157,8 @@ describe("calculateStandardAttack", () => {
     evaluation.enemy.resistances.pyro = 0.1;
 
     const contributions = [
-      contribution(
-        {
-          type: "resistance-reduction",
-        },
-        0.4,
-      ),
-      contribution(
-        {
-          type: "defense-reduction",
-        },
-        0.2,
-      ),
+      contribution("resistanceReduction", 0.4),
+      contribution("defenseReduction", 0.2),
     ];
 
     const result = calculateStandardAttack(evaluation, contributions);

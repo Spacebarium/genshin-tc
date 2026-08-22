@@ -126,7 +126,7 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
         reaction: "stellar-swirl",
         element: "cryo",
       }),
-      [contribution({ type: "special-reaction-coefficient-override" }, 3)],
+      [contribution("specialReactionCoefficientOverride", 3)],
     );
 
     expect(result.reactionCoefficient).toBe(3);
@@ -147,12 +147,12 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
 
   it("sums indirect special reaction channels", () => {
     const result = buildIndirectSpecialReactionDamageInputs(makeEvaluation(), [
-      contribution({ type: "reaction-bonus" }, 0.2),
-      contribution({ type: "reaction-bonus" }, 0.1),
-      contribution({ type: "special-reaction-base-damage-bonus" }, 0.3),
-      contribution({ type: "special-reaction-base-damage-bonus" }, 0.15),
-      contribution({ type: "reaction-additive-base-damage" }, 100),
-      contribution({ type: "reaction-additive-base-damage" }, 50),
+      contribution("reactionBonus", 0.2),
+      contribution("reactionBonus", 0.1),
+      contribution("specialReactionBaseDamageBonus", 0.3),
+      contribution("specialReactionBaseDamageBonus", 0.15),
+      contribution("reactionAdditiveBaseDamage", 100),
+      contribution("reactionAdditiveBaseDamage", 50),
     ]);
 
     expect(result.reactionBonus).toBeCloseTo(0.3);
@@ -162,8 +162,8 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
 
   it("builds elevation multiplier", () => {
     const result = buildIndirectSpecialReactionDamageInputs(makeEvaluation(), [
-      contribution({ type: "elevation" }, 0.25),
-      contribution({ type: "elevation" }, 0.15),
+      contribution("elevation", 0.25),
+      contribution("elevation", 0.15),
     ]);
 
     expect(result.elevation).toBeCloseTo(1.4);
@@ -177,7 +177,7 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
           critDamage: 1.2,
         }),
       }),
-      [contribution({ type: "crit-rate" }, 0.15), contribution({ type: "crit-damage" }, 0.6)],
+      [contribution("critRate", 0.15), contribution("critDamage", 0.6)],
     );
 
     expect(result.critRate).toBeCloseTo(0.55);
@@ -186,8 +186,8 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
 
   it("applies special defense reduction and ignore", () => {
     const result = buildIndirectSpecialReactionDamageInputs(makeEvaluation(), [
-      contribution({ type: "defense-reduction" }, 0.2),
-      contribution({ type: "defense-ignore" }, 0.25),
+      contribution("defenseReduction", 0.2),
+      contribution("defenseIgnore", 0.25),
     ]);
 
     const defense = 950 * 0.8 * 0.75;
@@ -213,7 +213,7 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
       makeEvaluation({
         resistance: 0.1,
       }),
-      [contribution({ type: "resistance-reduction" }, 0.4)],
+      [contribution("resistanceReduction", 0.4)],
     );
 
     expect(result.resistanceMultiplier).toBeCloseTo(1.15);

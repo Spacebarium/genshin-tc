@@ -98,12 +98,12 @@ describe("calculateTransformativeReaction", () => {
     };
 
     const contributions: ResolvedContribution[] = [
-      contribution({ type: "reaction-bonus" }, 0.2),
-      contribution({ type: "reaction-additive-base-damage" }, 100),
-      contribution({ type: "transformative-reaction-crit-rate" }, 0.25),
-      contribution({ type: "transformative-reaction-crit-damage" }, 1),
-      contribution({ type: "defense-reduction" }, 0.2),
-      contribution({ type: "resistance-reduction" }, 0.2),
+      contribution("reactionBonus", 0.2),
+      contribution("reactionAdditiveBaseDamage", 100),
+      contribution("critRate", 0.25),
+      contribution("critDamage", 1),
+      contribution("defenseReduction", 0.2),
+      contribution("resistanceReduction", 0.2),
     ];
 
     const result = calculateTransformativeReaction(evaluation, contributions);

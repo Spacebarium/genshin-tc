@@ -43,7 +43,7 @@ export function resolveAttackBaseDamageMultiplier(
   const context = createAttackValueContext(attacker, instance);
   const expression = instance.definition.formulaModifiers?.baseDamageMultiplier;
   const intrinsic = expression === undefined ? 1 : resolveValue(expression, context);
-  const contextual = multiplyContributions(contributions, "base-damage-multiplier");
+  const contextual = multiplyContributions(contributions, "baseDamageMultiplier");
 
   return intrinsic * contextual;
 }

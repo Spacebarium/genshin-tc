@@ -319,28 +319,19 @@ export type Applicability = {
  * These names intentionally follow Genshin / TC semantics instead of reducing
  * everything to one generic stat map.
  */
-export type StatContributionTarget = {
-  type: "stat";
-  stat: CharacterStatComponent;
-};
-
 export type ContributionTarget =
-  | StatContributionTarget
-  | { type: "damage-bonus" }
-  | { type: "base-damage-multiplier" }
-  | { type: "additive-base-damage" }
-  | { type: "reaction-bonus" }
-  | { type: "reaction-additive-base-damage" }
-  | { type: "transformative-reaction-crit-rate" }
-  | { type: "transformative-reaction-crit-damage" }
-  | { type: "special-reaction-base-damage-bonus" }
-  | { type: "elevation" }
-  | { type: "resistance-reduction" }
-  | { type: "defense-reduction" }
-  | { type: "defense-ignore" }
-  | { type: "special-reaction-coefficient-override" }
-  | { type: "crit-rate" }
-  | { type: "crit-damage" };
+  | CharacterStatComponent
+  | "damageBonus"
+  | "baseDamageMultiplier"
+  | "additiveBaseDamage"
+  | "reactionBonus"
+  | "reactionAdditiveBaseDamage"
+  | "specialReactionBaseDamageBonus"
+  | "elevation"
+  | "resistanceReduction"
+  | "defenseReduction"
+  | "defenseIgnore"
+  | "specialReactionCoefficientOverride";
 
 // ============================================================================
 // 8. Contributions

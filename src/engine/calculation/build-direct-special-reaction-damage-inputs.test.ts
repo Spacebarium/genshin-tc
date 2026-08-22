@@ -156,12 +156,7 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
         attack: makeAttack("stellar-conduct"),
       }),
       [
-        contribution(
-          {
-            type: "special-reaction-coefficient-override",
-          },
-          1.7,
-        ),
+        contribution("specialReactionCoefficientOverride", 1.7),
       ],
     );
 
@@ -183,42 +178,12 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
 
   it("sums special reaction bonus channels", () => {
     const result = buildDirectSpecialReactionDamageInputs(makeEvaluation(), [
-      contribution(
-        {
-          type: "reaction-bonus",
-        },
-        0.2,
-      ),
-      contribution(
-        {
-          type: "reaction-bonus",
-        },
-        0.1,
-      ),
-      contribution(
-        {
-          type: "special-reaction-base-damage-bonus",
-        },
-        0.3,
-      ),
-      contribution(
-        {
-          type: "special-reaction-base-damage-bonus",
-        },
-        0.15,
-      ),
-      contribution(
-        {
-          type: "reaction-additive-base-damage",
-        },
-        100,
-      ),
-      contribution(
-        {
-          type: "reaction-additive-base-damage",
-        },
-        50,
-      ),
+      contribution("reactionBonus", 0.2),
+      contribution("reactionBonus", 0.1),
+      contribution("specialReactionBaseDamageBonus", 0.3),
+      contribution("specialReactionBaseDamageBonus", 0.15),
+      contribution("reactionAdditiveBaseDamage", 100),
+      contribution("reactionAdditiveBaseDamage", 50),
     ]);
 
     expect(result.reactionBonus).toBeCloseTo(0.3);
@@ -228,18 +193,8 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
 
   it("builds elevation multiplier", () => {
     const result = buildDirectSpecialReactionDamageInputs(makeEvaluation(), [
-      contribution(
-        {
-          type: "elevation",
-        },
-        0.25,
-      ),
-      contribution(
-        {
-          type: "elevation",
-        },
-        0.15,
-      ),
+      contribution("elevation", 0.25),
+      contribution("elevation", 0.15),
     ]);
 
     expect(result.elevation).toBeCloseTo(1.4);
@@ -262,18 +217,8 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
 
   it("applies special defense reduction and ignore", () => {
     const result = buildDirectSpecialReactionDamageInputs(makeEvaluation(), [
-      contribution(
-        {
-          type: "defense-reduction",
-        },
-        0.2,
-      ),
-      contribution(
-        {
-          type: "defense-ignore",
-        },
-        0.25,
-      ),
+      contribution("defenseReduction", 0.2),
+      contribution("defenseIgnore", 0.25),
     ]);
 
     const defense = 950 * 0.8 * 0.75;
@@ -300,12 +245,7 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
         resistance: 0.1,
       }),
       [
-        contribution(
-          {
-            type: "resistance-reduction",
-          },
-          0.4,
-        ),
+        contribution("resistanceReduction", 0.4),
       ],
     );
 
@@ -361,12 +301,7 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
         attacker,
       }),
       [
-        contribution(
-          {
-            type: "damage-bonus",
-          },
-          10,
-        ),
+        contribution("damageBonus", 10),
       ],
     );
 

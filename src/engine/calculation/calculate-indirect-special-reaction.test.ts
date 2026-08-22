@@ -121,9 +121,7 @@ describe("calculateIndirectSpecialReaction", () => {
         evaluation: makeEvaluation(first),
         contributions: [
           {
-            target: {
-              type: "reaction-bonus",
-            },
+            target: "reactionBonus",
             value: 1,
             source: {
               type: "system",

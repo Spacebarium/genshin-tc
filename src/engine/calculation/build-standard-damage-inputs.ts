@@ -29,7 +29,7 @@ function resolveAdditiveBaseDamage(
           inputs: instance.inputs,
         });
 
-  const contextual = sumContributions(contributions, "additive-base-damage");
+  const contextual = sumContributions(contributions, "additiveBaseDamage");
 
   return intrinsic + contextual;
 }
@@ -41,7 +41,7 @@ function resolveDamageBonus(
 ): number {
   return (
     (attacker.calculation.damageBonusesByElement[element] ?? 0) +
-    sumContributions(contributions, "damage-bonus")
+    sumContributions(contributions, "damageBonus")
   );
 }
 
@@ -50,8 +50,8 @@ function resolveDefenseMultiplier(
   enemyLevel: number,
   contributions: readonly ResolvedContribution[],
 ): number {
-  const defenseReduction = sumContributions(contributions, "defense-reduction");
-  const defenseIgnore = sumContributions(contributions, "defense-ignore");
+  const defenseReduction = sumContributions(contributions, "defenseReduction");
+  const defenseIgnore = sumContributions(contributions, "defenseIgnore");
   const attackerTerm = attackerLevel + 100;
   const enemyTerm = (enemyLevel + 100) * (1 - defenseReduction) * (1 - defenseIgnore);
 
@@ -143,7 +143,7 @@ function resolveReactionModifiers(
   }
 
   const em = readCharacterStat(attacker.calculation, "em");
-  const reactionBonus = sumContributions(contributions, "reaction-bonus");
+  const reactionBonus = sumContributions(contributions, "reactionBonus");
 
   switch (reaction) {
     case "vaporize":
@@ -199,10 +199,10 @@ export function buildStandardDamageInputs(
     damageBonus: resolveDamageBonus(attacker, instance.element, contributions),
     critRate:
       readCharacterStat(attacker.calculation, "critRate") +
-      sumContributions(contributions, "crit-rate"),
+      sumContributions(contributions, "critRate"),
     critDamage:
       readCharacterStat(attacker.calculation, "critDamage") +
-      sumContributions(contributions, "crit-damage"),
+      sumContributions(contributions, "critDamage"),
     defenseMultiplier: resolveDefenseMultiplier(attacker.level, enemy.level, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(enemy, instance.element, contributions),
     amplifyingMultiplier: reactionModifiers.amplifyingMultiplier,

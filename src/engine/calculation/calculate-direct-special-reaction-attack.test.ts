@@ -98,9 +98,7 @@ describe("calculateDirectSpecialReactionAttack", () => {
 
     const result = calculateDirectSpecialReactionAttack(evaluation, [
       {
-        target: {
-          type: "reaction-bonus",
-        },
+        target: "reactionBonus",
         value: 0.2,
         source: {
           type: "system",
@@ -108,9 +106,7 @@ describe("calculateDirectSpecialReactionAttack", () => {
         },
       },
       {
-        target: {
-          type: "elevation",
-        },
+        target: "elevation",
         value: 0.25,
         source: {
           type: "system",
@@ -118,9 +114,7 @@ describe("calculateDirectSpecialReactionAttack", () => {
         },
       },
       {
-        target: {
-          type: "resistance-reduction",
-        },
+        target: "resistanceReduction",
         value: 0.2,
         source: {
           type: "system",

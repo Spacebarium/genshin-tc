@@ -36,7 +36,7 @@ export function resolveSpecialReactionCoefficient(
   const baseCoefficient = getBaseSpecialReactionCoefficient(reaction, mode);
 
   const overrides = contributions.filter(
-    (contribution) => contribution.target.type === "special-reaction-coefficient-override",
+    (contribution) => contribution.target === "specialReactionCoefficientOverride",
   );
 
   if (overrides.length === 0) return baseCoefficient;

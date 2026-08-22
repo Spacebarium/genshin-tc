@@ -1,24 +1,25 @@
 import type { DamageElement } from "@/engine/constants/elements";
-import type { EnemyState, ResolvedContribution } from "@/engine/types/core";
-
-type ContributionTargetType = ResolvedContribution["target"]["type"];
+import type { ContributionTarget, EnemyState, ResolvedContribution } from "@/engine/types/core";
 
 export function sumContributions(
   contributions: readonly ResolvedContribution[],
-  targetType: ContributionTargetType,
+  target: ContributionTarget,
 ): number {
-  return contributions
-    .filter((contribution) => contribution.target.type === targetType)
-    .reduce((sum, contribution) => sum + contribution.value, 0);
+  return contributions.reduce(
+    (sum, contribution) => (contribution.target === target ? sum + contribution.value : sum),
+    0,
+  );
 }
 
 export function multiplyContributions(
   contributions: readonly ResolvedContribution[],
-  targetType: ContributionTargetType,
+  target: ContributionTarget,
 ): number {
-  return contributions
-    .filter((contribution) => contribution.target.type === targetType)
-    .reduce((product, contribution) => product * contribution.value, 1);
+  return contributions.reduce(
+    (product, contribution) =>
+      contribution.target === target ? product * contribution.value : product,
+    1,
+  );
 }
 
 export function calculateResistanceMultiplier(resistance: number): number {
@@ -32,7 +33,7 @@ export function resolveResistanceMultiplier(
   element: DamageElement,
   contributions: readonly ResolvedContribution[],
 ): number {
-  const resistanceReduction = sumContributions(contributions, "resistance-reduction");
+  const resistanceReduction = sumContributions(contributions, "resistanceReduction");
   const resistance = (enemy.resistances[element] ?? 0) - resistanceReduction;
   return calculateResistanceMultiplier(resistance);
 }
@@ -41,8 +42,8 @@ export function resolveSpecialDefenseMultiplier(
   enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
 ): number {
-  const defenseReduction = sumContributions(contributions, "defense-reduction");
-  const defenseIgnore = sumContributions(contributions, "defense-ignore");
+  const defenseReduction = sumContributions(contributions, "defenseReduction");
+  const defenseIgnore = sumContributions(contributions, "defenseIgnore");
   const defense = (5 * enemy.level + 500) * (1 - defenseReduction) * (1 - defenseIgnore);
 
   return 99999999 / (99999999 + defense);

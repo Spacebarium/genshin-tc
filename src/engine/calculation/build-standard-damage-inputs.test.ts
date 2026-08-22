@@ -232,12 +232,7 @@ describe("buildStandardDamageInputs", () => {
         attack,
       }),
       [
-        contribution(
-          {
-            type: "base-damage-multiplier",
-          },
-          2,
-        ),
+        contribution("baseDamageMultiplier", 2),
       ],
     );
 
@@ -246,18 +241,8 @@ describe("buildStandardDamageInputs", () => {
 
   it("multiplies multiple contextual base damage multipliers", () => {
     const result = buildStandardDamageInputs(makeEvaluation(), [
-      contribution(
-        {
-          type: "base-damage-multiplier",
-        },
-        1.5,
-      ),
-      contribution(
-        {
-          type: "base-damage-multiplier",
-        },
-        2,
-      ),
+      contribution("baseDamageMultiplier", 1.5),
+      contribution("baseDamageMultiplier", 2),
     ]);
 
     expect(result.baseDamage).toBe(2000 * 1.5 * 2);
@@ -278,12 +263,7 @@ describe("buildStandardDamageInputs", () => {
         attack,
       }),
       [
-        contribution(
-          {
-            type: "additive-base-damage",
-          },
-          200,
-        ),
+        contribution("additiveBaseDamage", 200),
       ],
     );
 
@@ -300,12 +280,7 @@ describe("buildStandardDamageInputs", () => {
         attacker,
       }),
       [
-        contribution(
-          {
-            type: "damage-bonus",
-          },
-          0.2,
-        ),
+        contribution("damageBonus", 0.2),
       ],
     );
 
@@ -331,18 +306,8 @@ describe("buildStandardDamageInputs", () => {
 
   it("applies defense reduction and defense ignore", () => {
     const result = buildStandardDamageInputs(makeEvaluation(), [
-      contribution(
-        {
-          type: "defense-reduction",
-        },
-        0.2,
-      ),
-      contribution(
-        {
-          type: "defense-ignore",
-        },
-        0.25,
-      ),
+      contribution("defenseReduction", 0.2),
+      contribution("defenseIgnore", 0.25),
     ]);
 
     const attackerTerm = 190;
@@ -370,12 +335,7 @@ describe("buildStandardDamageInputs", () => {
         resistance: 0.1,
       }),
       [
-        contribution(
-          {
-            type: "resistance-reduction",
-          },
-          0.4,
-        ),
+        contribution("resistanceReduction", 0.4),
       ],
     );
 
@@ -405,12 +365,7 @@ describe("buildStandardDamageInputs", () => {
         reaction: "vaporize",
       }),
       [
-        contribution(
-          {
-            type: "reaction-bonus",
-          },
-          0.2,
-        ),
+        contribution("reactionBonus", 0.2),
       ],
     );
 
@@ -443,12 +398,7 @@ describe("buildStandardDamageInputs", () => {
         reaction: "aggravate",
       }),
       [
-        contribution(
-          {
-            type: "reaction-bonus",
-          },
-          0.1,
-        ),
+        contribution("reactionBonus", 0.1),
       ],
     );
 

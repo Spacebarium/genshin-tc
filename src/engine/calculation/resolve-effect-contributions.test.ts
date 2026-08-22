@@ -66,9 +66,7 @@ describe("resolveEffectContributions", () => {
     const effect = makeEffect([
       {
         label: "DMG Bonus",
-        target: {
-          type: "damage-bonus",
-        },
+        target: "damageBonus",
         value: {
           type: "constant",
           value: 0.2,
@@ -77,10 +75,7 @@ describe("resolveEffectContributions", () => {
 
       {
         label: "ATK Bonus",
-        target: {
-          type: "stat",
-          stat: "flatAtk",
-        },
+        target: "flatAtk",
         value: {
           type: "constant",
           value: 100,
@@ -96,9 +91,7 @@ describe("resolveEffectContributions", () => {
 
     expect(result).toEqual([
       {
-        target: {
-          type: "damage-bonus",
-        },
+        target: "damageBonus",
         value: 0.2,
         source: {
           type: "effect",
@@ -109,10 +102,7 @@ describe("resolveEffectContributions", () => {
       },
 
       {
-        target: {
-          type: "stat",
-          stat: "flatAtk",
-        },
+        target: "flatAtk",
         value: 100,
         source: {
           type: "effect",
@@ -130,9 +120,7 @@ describe("resolveEffectContributions", () => {
     const effect = makeEffect(
       [
         {
-          target: {
-            type: "damage-bonus",
-          },
+          target: "damageBonus",
           value: {
             type: "constant",
             value: 0.2,
@@ -164,9 +152,7 @@ describe("resolveEffectContributions", () => {
 
     const effect = makeEffect([
       {
-        target: {
-          type: "damage-bonus",
-        },
+        target: "damageBonus",
         value: {
           type: "constant",
           value: 0.2,
@@ -199,10 +185,7 @@ describe("resolveEffectContributions", () => {
 
     const effect = makeEffect([
       {
-        target: {
-          type: "stat",
-          stat: "flatAtk",
-        },
+        target: "flatAtk",
 
         value: {
           type: "product",
@@ -238,19 +221,14 @@ describe("resolveEffectContributions", () => {
     const effect = makeEffect(
       [
         {
-          target: {
-            type: "damage-bonus",
-          },
+          target: "damageBonus",
           value: {
             type: "constant",
             value: 0.2,
           },
         },
         {
-          target: {
-            type: "stat",
-            stat: "flatAtk",
-          },
+          target: "flatAtk",
           value: {
             type: "constant",
             value: 100,
@@ -278,9 +256,7 @@ describe("resolveEffectContributions", () => {
     const effect = makeEffect(
       [
         {
-          target: {
-            type: "damage-bonus",
-          },
+          target: "damageBonus",
           value: {
             type: "constant",
             value: 0.2,

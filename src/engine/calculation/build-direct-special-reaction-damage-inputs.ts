@@ -36,16 +36,16 @@ export function buildDirectSpecialReactionDamageInputs(
     baseDamage: resolveAttackBaseDamage(attacker, instance, contributions),
     reactionCoefficient: resolveSpecialReactionCoefficient(reaction, "direct", contributions),
     emBonus: (6 * em) / (em + 2000),
-    reactionBonus: sumContributions(contributions, "reaction-bonus"),
-    reactionBaseDamageBonus: sumContributions(contributions, "special-reaction-base-damage-bonus"),
-    reactionAdditiveBaseDamage: sumContributions(contributions, "reaction-additive-base-damage"),
+    reactionBonus: sumContributions(contributions, "reactionBonus"),
+    reactionBaseDamageBonus: sumContributions(contributions, "specialReactionBaseDamageBonus"),
+    reactionAdditiveBaseDamage: sumContributions(contributions, "reactionAdditiveBaseDamage"),
     elevation: 1 + sumContributions(contributions, "elevation"),
     critRate:
       readCharacterStat(attacker.calculation, "critRate") +
-      sumContributions(contributions, "crit-rate"),
+      sumContributions(contributions, "critRate"),
     critDamage:
       readCharacterStat(attacker.calculation, "critDamage") +
-      sumContributions(contributions, "crit-damage"),
+      sumContributions(contributions, "critDamage"),
     defenseMultiplier: resolveSpecialDefenseMultiplier(enemy, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(enemy, instance.element, contributions),
   };
