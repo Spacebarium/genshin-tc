@@ -1,8 +1,8 @@
-import type { CharacterState } from "@/engine/types/core";
+import type { CharacterPropertyKey, CharacterState } from "@/engine/types/core";
 
 export function makeCharacter(
   id?: string,
-  stats: Partial<CharacterState["calculation"]["stats"]> = {},
+  properties: Partial<Record<CharacterPropertyKey, number>> = {},
 ): CharacterState {
   return {
     id: id ?? "test",
@@ -21,7 +21,7 @@ export function makeCharacter(
     },
 
     calculation: {
-      stats: {
+      properties: {
         baseHp: 0,
         flatHp: 0,
         hpPercent: 0,
@@ -40,10 +40,17 @@ export function makeCharacter(
         energyRecharge: 1,
         healingBonus: 0,
 
-        ...stats,
-      },
+        physicalDamageBonus: 0,
+        anemoDamageBonus: 0,
+        cryoDamageBonus: 0,
+        dendroDamageBonus: 0,
+        electroDamageBonus: 0,
+        geoDamageBonus: 0,
+        hydroDamageBonus: 0,
+        pyroDamageBonus: 0,
 
-      damageBonusesByElement: {},
+        ...properties,
+      },
     },
   };
 }

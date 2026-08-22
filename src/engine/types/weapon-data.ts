@@ -1,18 +1,15 @@
-import type { CharacterPropertyTarget } from "@/engine/calculation/util/apply-character-properties";
+import type { CharacterPropertyKey } from "@/engine/types/core";
 
 export type RefinementValues = readonly number[];
 
-export type GeneratedWeaponProp = {
-  target: CharacterPropertyTarget;
+export type GeneratedWeaponSecondaryStat = {
+  property: CharacterPropertyKey;
   base: number;
   curve: readonly number[];
 };
 
 export type GeneratedWeaponRefinement = {
-  stats: Partial<Record<Extract<CharacterPropertyTarget, { type: "stat" }>["stat"], RefinementValues>>;
-  damageBonuses: Partial<
-    Record<Extract<CharacterPropertyTarget, { type: "damage-bonus" }>["element"], RefinementValues>
-  >;
+  properties: Partial<Record<CharacterPropertyKey, RefinementValues>>;
   params: readonly RefinementValues[];
 };
 
@@ -22,7 +19,7 @@ export type GeneratedWeaponData = {
     base: number;
     curve: readonly number[];
   };
-  secondaryStat: GeneratedWeaponProp | null;
+  secondaryStat: GeneratedWeaponSecondaryStat | null;
   ascensions: readonly {
     ascension: number;
     normalMaxLevel: number;

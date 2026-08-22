@@ -16,7 +16,7 @@ function makeCharacter(): CharacterState {
       burst: 1,
     },
     calculation: {
-      stats: {
+      properties: {
         baseHp: 0,
         flatHp: 0,
         hpPercent: 0,
@@ -31,8 +31,15 @@ function makeCharacter(): CharacterState {
         critDamage: 0,
         energyRecharge: 1,
         healingBonus: 0,
+        physicalDamageBonus: 0,
+        anemoDamageBonus: 0,
+        cryoDamageBonus: 0,
+        dendroDamageBonus: 0,
+        electroDamageBonus: 0,
+        geoDamageBonus: 0,
+        hydroDamageBonus: 0,
+        pyroDamageBonus: 0,
       },
-      damageBonusesByElement: {},
     },
     weapon: {
       refinement: 1,
@@ -80,7 +87,7 @@ describe("calculateTransformativeReaction", () => {
 
   it("composes reaction bonuses, crit, defense, and resistance", () => {
     const attacker = makeCharacter();
-    attacker.calculation.stats.em = 1000;
+    attacker.calculation.properties.em = 1000;
 
     const evaluation: EvaluationContext = {
       attacker,

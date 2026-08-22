@@ -1,17 +1,9 @@
-import type { DamageElement } from "@/engine/constants/elements";
-import type { BaseStatKey, CharacterStatComponent } from "@/engine/types/core";
+import type { BaseStatKey, CharacterPropertyKey } from "@/engine/types/core";
 
-export type CharacterAscensionBonus =
-  | {
-      type: "stat";
-      stat: CharacterStatComponent;
-      value: number;
-    }
-  | {
-      type: "damage-bonus";
-      element: DamageElement;
-      value: number;
-    };
+export type CharacterAscensionBonus = {
+  property: CharacterPropertyKey;
+  value: number;
+};
 
 /**
  * Sentinel-first:

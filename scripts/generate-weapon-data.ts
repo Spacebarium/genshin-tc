@@ -5,8 +5,8 @@ import stringify from "json-stringify-pretty-compact";
 import type {
   GeneratedWeaponData,
   GeneratedWeaponDatabase,
-  GeneratedWeaponProp,
   GeneratedWeaponRefinement,
+  GeneratedWeaponSecondaryStat,
   RefinementValues,
 } from "@/engine/types/weapon-data";
 
@@ -95,19 +95,19 @@ function resolveSecondaryStat(
   weaponId: number,
   prop: RawWeaponProp | undefined,
   growCurves: GrowCurves,
-): GeneratedWeaponProp | null {
+): GeneratedWeaponSecondaryStat | null {
   if (!prop || !prop.propType) {
     return null;
   }
 
-  const target = FIGHT_PROP_MAP[prop.propType as keyof typeof FIGHT_PROP_MAP];
+  const property = FIGHT_PROP_MAP[prop.propType as keyof typeof FIGHT_PROP_MAP];
 
-  if (!target) {
+  if (!property) {
     throw new Error(`Unsupported secondary fight prop ${prop.propType} on weapon ${weaponId}`);
   }
 
   return {
-    target,
+    property,
     base: prop.initValue,
     curve: getGrowCurve(growCurves, prop.type),
   };
@@ -121,8 +121,7 @@ function buildRefinement(
     .filter((affix) => affix.id === refinementId)
     .sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
 
-  const stats: GeneratedWeaponRefinement["stats"] = {};
-  const damageBonuses: GeneratedWeaponRefinement["damageBonuses"] = {};
+  const properties: GeneratedWeaponRefinement["properties"] = {};
 
   const propTypes = Array.from(
     new Set(
@@ -148,11 +147,7 @@ function buildRefinement(
       ),
     ];
 
-    if (target.type === "stat") {
-      stats[target.stat] = values;
-    } else {
-      damageBonuses[target.element] = values;
-    }
+    properties[target] = values;
   }
 
   const trimmedParams = refinementRows.map((row) => trimParams(row.paramList));
@@ -165,8 +160,7 @@ function buildRefinement(
   );
 
   return {
-    stats,
-    damageBonuses,
+    properties,
     params,
   };
 }

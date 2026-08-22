@@ -115,7 +115,7 @@
       {"ascension": 3, "normalMaxLevel": 60, "baseAtk": 35},
       {"ascension": 4, "normalMaxLevel": 70, "baseAtk": 46.7}
     ],
-    "refinement": {"stats": {}, "damageBonuses": {}, "params": []}
+    "refinement": {"properties": {}, "params": []}
   },
   "silverSword": {
     "id": 11201,
@@ -233,7 +233,7 @@
       {"ascension": 3, "normalMaxLevel": 60, "baseAtk": 35},
       {"ascension": 4, "normalMaxLevel": 70, "baseAtk": 46.7}
     ],
-    "refinement": {"stats": {}, "damageBonuses": {}, "params": []}
+    "refinement": {"properties": {}, "params": []}
   },
   "coolSteel": {
     "id": 11301,
@@ -344,7 +344,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.0766,
       "curve": [
         -1,
@@ -460,8 +460,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24]]
     }
   },
@@ -574,7 +573,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.102,
       "curve": [
         -1,
@@ -690,8 +689,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.14, 0.175, 0.21, 0.245, 0.28]]
     }
   },
@@ -804,7 +802,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "defPercent"},
+      "property": "defPercent",
       "base": 0.063733,
       "curve": [
         -1,
@@ -920,8 +918,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.01, 0.0125, 0.015, 0.0175, 0.02], [-1, 1, 1, 1, 1, 1]]
     }
   },
@@ -1034,7 +1031,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 30.6,
       "curve": [
         -1,
@@ -1150,8 +1147,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.2, 0.25, 0.3, 0.35, 0.4], [-1, 12, 12, 12, 12, 12]]
     }
   },
@@ -1264,7 +1260,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.0766,
       "curve": [
         -1,
@@ -1380,8 +1376,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.5, 0.5, 0.5, 0.5, 0.5],
         [-1, 2.4, 2.8, 3.2, 3.6, 4],
@@ -1498,7 +1493,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.113333,
       "curve": [
         -1,
@@ -1614,8 +1609,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24], [-1, 15, 15, 15, 15, 15]]
     }
   },
@@ -1728,7 +1722,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.133333,
       "curve": [
         -1,
@@ -1844,8 +1838,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.6, 0.7, 0.8, 0.9, 1], [-1, 12, 10.5, 9, 7.5, 6]]
     }
   },
@@ -1958,7 +1951,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -2074,8 +2067,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 1, 1, 1, 1, 1], [-1, 1, 1.25, 1.5, 1.75, 2]]
     }
   },
@@ -2188,7 +2180,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.133333,
       "curve": [
         -1,
@@ -2304,8 +2296,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.4, 0.5, 0.6, 0.7, 0.8], [-1, 30, 26, 22, 19, 16]]
     }
   },
@@ -2418,7 +2409,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -2534,8 +2525,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.08, 0.1, 0.12, 0.14, 0.16]]
     }
   },
@@ -2648,7 +2638,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -2764,8 +2754,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.2, 0.24, 0.28, 0.32, 0.36]]
     }
   },
@@ -2878,7 +2867,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "damage-bonus", "element": "physical"},
+      "property": "physicalDamageBonus",
       "base": 0.075067,
       "curve": [
         -1,
@@ -2994,8 +2983,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.04, 0.05, 0.06, 0.07, 0.08]]
     }
   },
@@ -3108,7 +3096,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -3224,8 +3212,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.06, 0.075, 0.09, 0.105, 0.12],
         [-1, 1, 1, 1, 1, 1],
@@ -3342,7 +3329,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.08,
       "curve": [
         -1,
@@ -3458,8 +3445,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24], [-1, 30, 30, 30, 30, 30]]
     }
   },
@@ -3572,7 +3558,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.06,
       "curve": [
         -1,
@@ -3688,8 +3674,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.6, 0.7, 0.8, 0.9, 1],
@@ -3807,7 +3792,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 11.999988,
       "curve": [
         -1,
@@ -3923,8 +3908,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24], [-1, 5, 5, 5, 5, 5]]
     }
   },
@@ -4037,7 +4021,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.0766,
       "curve": [
         -1,
@@ -4153,8 +4137,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.5], [-1, 2], [-1, 10], [-1, 66]]
     }
   },
@@ -4267,7 +4250,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -4383,8 +4366,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 0.06, 0.075, 0.09, 0.105, 0.12]
@@ -4500,7 +4482,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.12,
       "curve": [
         -1,
@@ -4616,8 +4598,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 30, 30, 30, 30, 30],
         [-1, 3, 3, 3, 3, 3],
@@ -4735,7 +4716,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "defPercent"},
+      "property": "defPercent",
       "base": 0.150133,
       "curve": [
         -1,
@@ -4851,8 +4832,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.4, 0.5, 0.6, 0.7, 0.8],
         [-1, 4000, 5000, 6000, 7000, 8000],
@@ -4970,7 +4950,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -5086,8 +5066,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 1.8], [-1, 0.15], [-1, 8], [-1, 8]]
     }
   },
@@ -5200,7 +5179,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -5316,8 +5295,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 60, 75, 90, 105, 120],
         [-1, 12, 12, 12, 12, 12],
@@ -5435,7 +5413,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -5551,8 +5529,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 10, 10, 10, 10, 10],
         [-1, 0.036, 0.045, 0.054, 0.063, 0.072],
@@ -5670,7 +5647,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -5786,8 +5763,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 10, 10, 10, 10, 10],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -5904,7 +5880,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.06,
       "curve": [
         -1,
@@ -6020,8 +5996,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 10, 10, 10, 10, 10],
@@ -6143,7 +6118,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -6259,8 +6234,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 15, 15, 15, 15, 15],
@@ -6381,7 +6355,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -6497,8 +6471,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -6615,7 +6588,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -6731,8 +6704,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 30, 30, 30, 30, 30],
         [-1, 10, 10, 10, 10, 10],
@@ -6851,7 +6823,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -6967,8 +6939,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 1.6, 2, 2.4, 2.8, 3.2], [-1, 12, 12, 12, 12, 12]]
     }
   },
@@ -7081,7 +7052,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -7197,8 +7168,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.15, 0.15, 0.15, 0.15, 0.15],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -7316,7 +7286,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "defPercent"},
+      "property": "defPercent",
       "base": 0.150133,
       "curve": [
         -1,
@@ -7432,8 +7402,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.16, 0.2, 0.24, 0.28, 0.32], [-1, 15, 15, 15, 15, 15]]
     }
   },
@@ -7546,7 +7515,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -7662,8 +7631,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
@@ -7779,7 +7747,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.133333,
       "curve": [
         -1,
@@ -7895,8 +7863,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 12, 12, 12, 12, 12],
@@ -8013,7 +7980,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -8129,8 +8096,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -8247,7 +8213,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.06,
       "curve": [
         -1,
@@ -8363,8 +8329,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 14, 14, 14, 14, 14],
         [-1, 14, 14, 14, 14, 14],
@@ -8483,7 +8448,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -8599,8 +8564,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 12, 12, 12, 12, 12],
@@ -8718,7 +8682,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "damage-bonus", "element": "physical"},
+      "property": "physicalDamageBonus",
       "base": 0.09,
       "curve": [
         -1,
@@ -8834,8 +8798,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 1, 1.15, 1.3, 1.45, 1.6],
@@ -8953,7 +8916,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.12,
       "curve": [
         -1,
@@ -9069,8 +9032,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"critRate": [-1, 0.04, 0.05, 0.06, 0.07, 0.08]},
-      "damageBonuses": {},
+      "properties": {"critRate": [-1, 0.04, 0.05, 0.06, 0.07, 0.08]},
       "params": [
         [-1, 0.04, 0.05, 0.06, 0.07, 0.08],
         [-1, 0.1, 0.1, 0.1, 0.1, 0.1],
@@ -9189,7 +9151,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 43.2,
       "curve": [
         -1,
@@ -9305,8 +9267,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.1, 0.125, 0.15, 0.175, 0.2],
         [-1, 0.5, 0.5, 0.5, 0.5, 0.5],
@@ -9426,7 +9387,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.108,
       "curve": [
         -1,
@@ -9542,8 +9503,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.04, 0.05, 0.06, 0.07, 0.08],
@@ -9660,7 +9620,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.096,
       "curve": [
         -1,
@@ -9776,8 +9736,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"hpPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"hpPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.012, 0.015, 0.018, 0.021, 0.024]
@@ -9893,7 +9852,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.096,
       "curve": [
         -1,
@@ -10009,8 +9968,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16],
@@ -10130,7 +10088,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.072,
       "curve": [
         -1,
@@ -10246,8 +10204,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 2, 2, 2, 2, 2],
@@ -10366,7 +10323,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.144,
       "curve": [
         -1,
@@ -10482,8 +10439,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"hpPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"hpPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.0012, 0.0015, 0.0018, 0.0021, 0.0024],
@@ -10603,7 +10559,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -10719,8 +10675,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"critRate": [-1, 0.04, 0.05, 0.06, 0.07, 0.08]},
-      "damageBonuses": {},
+      "properties": {"critRate": [-1, 0.04, 0.05, 0.06, 0.07, 0.08]},
       "params": [
         [-1, 0.04, 0.05, 0.06, 0.07, 0.08],
         [-1, 1.2, 1.5, 1.8, 2.1, 2.4],
@@ -10839,7 +10794,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -10955,8 +10910,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16],
         [-1, 6, 6, 6, 6, 6],
@@ -11076,7 +11030,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -11192,8 +11146,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"defPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"defPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -11312,7 +11265,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.096,
       "curve": [
         -1,
@@ -11428,8 +11381,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"critDamage": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"critDamage": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -11546,7 +11498,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "defPercent"},
+      "property": "defPercent",
       "base": 0.18,
       "curve": [
         -1,
@@ -11662,8 +11614,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16],
         [-1, 6, 6, 6, 6, 6],
@@ -11785,7 +11736,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.048,
       "curve": [
         -1,
@@ -11901,8 +11852,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.24, 0.3, 0.36, 0.42, 0.48],
         [-1, 12, 12, 12, 12, 12],
@@ -12020,7 +11970,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.072,
       "curve": [
         -1,
@@ -12136,8 +12086,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 3, 3, 3, 3, 3],
@@ -12256,7 +12205,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -12372,8 +12321,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"defPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"defPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [[-1, 0.64, 0.8, 0.96, 1.12, 1.28], [-1, 5, 5, 5, 5, 5]]
     }
   },
@@ -12486,7 +12434,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.048,
       "curve": [
         -1,
@@ -12602,8 +12550,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 4, 4.5, 5, 5.5, 6],
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16],
@@ -12723,7 +12670,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.072,
       "curve": [
         -1,
@@ -12839,8 +12786,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.32, 0.4],
         [-1, 8, 8, 8, 8, 8],
@@ -12966,7 +12912,7 @@
       {"ascension": 3, "normalMaxLevel": 60, "baseAtk": 35},
       {"ascension": 4, "normalMaxLevel": 70, "baseAtk": 46.7}
     ],
-    "refinement": {"stats": {}, "damageBonuses": {}, "params": []}
+    "refinement": {"properties": {}, "params": []}
   },
   "oldMercsPal": {
     "id": 12201,
@@ -13084,7 +13030,7 @@
       {"ascension": 3, "normalMaxLevel": 60, "baseAtk": 35},
       {"ascension": 4, "normalMaxLevel": 70, "baseAtk": 46.7}
     ],
-    "refinement": {"stats": {}, "damageBonuses": {}, "params": []}
+    "refinement": {"properties": {}, "params": []}
   },
   "ferrousShadow": {
     "id": 12301,
@@ -13195,7 +13141,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.0766,
       "curve": [
         -1,
@@ -13311,8 +13257,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.7, 0.75, 0.8, 0.85, 0.9],
         [-1, 0.3, 0.35, 0.4, 0.45, 0.5]
@@ -13428,7 +13373,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 40.8,
       "curve": [
         -1,
@@ -13544,8 +13489,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24]]
     }
   },
@@ -13658,7 +13602,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "defPercent"},
+      "property": "defPercent",
       "base": 0.0956,
       "curve": [
         -1,
@@ -13774,8 +13718,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.08, 0.1, 0.12, 0.14, 0.16]]
     }
   },
@@ -13888,7 +13831,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.0766,
       "curve": [
         -1,
@@ -14004,8 +13947,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.6, 0.75, 0.9, 1.05, 1.2],
         [-1, 15, 15, 15, 15, 15],
@@ -14122,7 +14064,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "damage-bonus", "element": "physical"},
+      "property": "physicalDamageBonus",
       "base": 0.0956,
       "curve": [
         -1,
@@ -14238,8 +14180,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.06, 0.07, 0.08, 0.09, 0.1]]
     }
   },
@@ -14352,7 +14293,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.133333,
       "curve": [
         -1,
@@ -14468,8 +14409,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.6, 0.7, 0.8, 0.9, 1], [-1, 12, 10.5, 9, 7.5, 6]]
     }
   },
@@ -14582,7 +14522,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -14698,8 +14638,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.23, 0.26, 0.29, 0.32],
         [-1, 45, 45, 45, 45, 45],
@@ -14816,7 +14755,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -14932,8 +14871,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.4, 0.5, 0.6, 0.7, 0.8], [-1, 30, 26, 22, 19, 16]]
     }
   },
@@ -15046,7 +14984,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -15162,8 +15100,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.08, 0.1, 0.12, 0.14, 0.16]]
     }
   },
@@ -15276,7 +15213,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -15392,8 +15329,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.2, 0.24, 0.28, 0.32, 0.36]]
     }
   },
@@ -15506,7 +15442,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -15622,8 +15558,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.5, 0.5, 0.5, 0.5, 0.5], [-1, 2.4, 3, 3.6, 4.2, 4.8]]
     }
   },
@@ -15736,7 +15671,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "defPercent"},
+      "property": "defPercent",
       "base": 0.1126,
       "curve": [
         -1,
@@ -15852,8 +15787,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.06, 0.075, 0.09, 0.105, 0.12]]
     }
   },
@@ -15966,7 +15900,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.12,
       "curve": [
         -1,
@@ -16082,8 +16016,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24], [-1, 30, 30, 30, 30, 30]]
     }
   },
@@ -16196,7 +16129,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.06,
       "curve": [
         -1,
@@ -16312,8 +16245,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 4, 4, 4, 4, 4],
         [-1, 0.06, 0.07, 0.08, 0.09, 0.1],
@@ -16430,7 +16362,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -16546,8 +16478,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.07, 0.08, 0.09, 0.1, 0.11],
         [-1, 0.03, 0.04, 0.05, 0.06, 0.07],
@@ -16664,7 +16595,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "damage-bonus", "element": "physical"},
+      "property": "physicalDamageBonus",
       "base": 0.075067,
       "curve": [
         -1,
@@ -16780,8 +16711,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.6, 0.7, 0.8, 0.9, 1],
         [-1, 0.8, 0.95, 1.1, 1.25, 1.4],
@@ -16899,7 +16829,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.12,
       "curve": [
         -1,
@@ -17015,8 +16945,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 1, 1, 1, 1, 1],
@@ -17134,7 +17063,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -17250,8 +17179,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.06, 0.075, 0.09, 0.105, 0.12],
         [-1, 3, 3, 3, 3, 3],
@@ -17370,7 +17298,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -17486,8 +17414,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 10, 10, 10, 10, 10],
         [-1, 0.24, 0.3, 0.36, 0.42, 0.48],
@@ -17605,7 +17532,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -17721,8 +17648,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 0.4, 0.5, 0.6, 0.7, 0.8]
@@ -17838,7 +17764,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -17954,8 +17880,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 60, 75, 90, 105, 120],
         [-1, 12, 12, 12, 12, 12],
@@ -18073,7 +17998,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 24,
       "curve": [
         -1,
@@ -18189,8 +18114,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 8, 8, 8, 8, 8],
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
@@ -18307,7 +18231,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.04,
       "curve": [
         -1,
@@ -18423,8 +18347,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 12, 12, 12, 12, 12],
         [-1, 12, 12, 12, 12, 12],
@@ -18544,7 +18467,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -18660,8 +18583,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.24, 0.3, 0.36, 0.42, 0.48], [-1, 8, 8, 8, 8, 8]]
     }
   },
@@ -18774,7 +18696,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -18890,8 +18812,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.12, 0.15, 0.18, 0.21, 0.24]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.12, 0.15, 0.18, 0.21, 0.24]},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 0.02, 0.025, 0.03, 0.035, 0.04],
@@ -19008,7 +18929,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.12,
       "curve": [
         -1,
@@ -19124,8 +19045,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 30, 30, 30, 30, 30],
         [-1, 10, 10, 10, 10, 10],
@@ -19244,7 +19164,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -19360,8 +19280,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -19478,7 +19397,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -19594,8 +19513,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.16, 0.2, 0.24, 0.28, 0.32], [-1, 8, 8, 8, 8, 8]]
     }
   },
@@ -19708,7 +19626,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -19824,8 +19742,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 12, 15, 18, 21, 24],
         [-1, 60, 75, 90, 105, 120],
@@ -19943,7 +19860,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.133333,
       "curve": [
         -1,
@@ -20059,8 +19976,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 60, 75, 90, 105, 120],
         [-1, 12, 12, 12, 12, 12],
@@ -20177,7 +20093,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.06,
       "curve": [
         -1,
@@ -20293,8 +20209,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.18, 0.225, 0.27, 0.315, 0.36],
         [-1, 120, 150, 180, 210, 240],
@@ -20414,7 +20329,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -20530,8 +20445,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 64, 80, 96, 112, 128],
         [-1, 12, 12, 12, 12, 12],
@@ -20649,7 +20563,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.08,
       "curve": [
         -1,
@@ -20765,8 +20679,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16],
         [-1, 0.8, 1, 1.2, 1.4, 1.6],
@@ -20884,7 +20797,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.108,
       "curve": [
         -1,
@@ -21000,8 +20913,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [[-1, 0.2, 0.25, 0.3, 0.35, 0.4], [-1, 0.4, 0.5, 0.6, 0.7, 0.8]]
     }
   },
@@ -21114,7 +21026,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "damage-bonus", "element": "physical"},
+      "property": "physicalDamageBonus",
       "base": 0.045,
       "curve": [
         -1,
@@ -21230,8 +21142,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.16, 0.2, 0.24, 0.28, 0.32]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.16, 0.2, 0.24, 0.28, 0.32]},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 0.3, 0.3, 0.3, 0.3, 0.3],
@@ -21351,7 +21262,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.108,
       "curve": [
         -1,
@@ -21467,8 +21378,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.04, 0.05, 0.06, 0.07, 0.08],
@@ -21585,7 +21495,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -21701,8 +21611,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"defPercent": [-1, 0.28, 0.35, 0.42, 0.49, 0.56]},
-      "damageBonuses": {},
+      "properties": {"defPercent": [-1, 0.28, 0.35, 0.42, 0.49, 0.56]},
       "params": [
         [-1, 0.28, 0.35, 0.42, 0.49, 0.56],
         [-1, 0.4, 0.5, 0.6, 0.7, 0.8],
@@ -21819,7 +21728,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.072,
       "curve": [
         -1,
@@ -21935,8 +21844,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 8, 8, 8, 8, 8],
@@ -22055,7 +21963,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.048,
       "curve": [
         -1,
@@ -22171,8 +22079,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [
         [-1, 0.18, 0.225, 0.27, 0.315, 0.36],
         [-1, 15, 15, 15, 15, 15],
@@ -22289,7 +22196,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.024,
       "curve": [
         -1,
@@ -22405,8 +22312,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.5, 0.5, 0.5, 0.5, 0.5],
         [-1, 2, 2, 2, 2, 2],
@@ -22525,7 +22431,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.024,
       "curve": [
         -1,
@@ -22641,8 +22547,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.28, 0.35, 0.42, 0.49, 0.56],
@@ -22764,7 +22669,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.072,
       "curve": [
         -1,
@@ -22880,8 +22785,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.1, 0.1, 0.1, 0.1, 0.1],
         [-1, 0.075, 0.095, 0.115, 0.135, 0.155],
@@ -23001,7 +22905,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.096,
       "curve": [
         -1,
@@ -23117,8 +23021,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.28, 0.35, 0.42, 0.49, 0.56],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -23242,7 +23145,7 @@
       {"ascension": 3, "normalMaxLevel": 60, "baseAtk": 35},
       {"ascension": 4, "normalMaxLevel": 70, "baseAtk": 46.7}
     ],
-    "refinement": {"stats": {}, "damageBonuses": {}, "params": []}
+    "refinement": {"properties": {}, "params": []}
   },
   "ironPoint": {
     "id": 13201,
@@ -23360,7 +23263,7 @@
       {"ascension": 3, "normalMaxLevel": 60, "baseAtk": 35},
       {"ascension": 4, "normalMaxLevel": 70, "baseAtk": 46.7}
     ],
-    "refinement": {"stats": {}, "damageBonuses": {}, "params": []}
+    "refinement": {"properties": {}, "params": []}
   },
   "whiteTassel": {
     "id": 13301,
@@ -23471,7 +23374,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.051,
       "curve": [
         -1,
@@ -23587,8 +23490,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.24, 0.3, 0.36, 0.42, 0.48]]
     }
   },
@@ -23701,7 +23603,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.051067,
       "curve": [
         -1,
@@ -23817,8 +23719,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 1.6, 2, 2.4, 2.8, 3.2], [-1, 10, 10, 10, 10, 10]]
     }
   },
@@ -23931,7 +23832,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.102133,
       "curve": [
         -1,
@@ -24046,11 +23947,7 @@
       {"ascension": 5, "normalMaxLevel": 80, "baseAtk": 97.3},
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
-    "refinement": {
-      "stats": {},
-      "damageBonuses": {},
-      "params": [[-1, 0.4, 0.5, 0.6, 0.7, 0.8]]
-    }
+    "refinement": {"properties": {}, "params": [[-1, 0.4, 0.5, 0.6, 0.7, 0.8]]}
   },
   "dragonsBane": {
     "id": 13401,
@@ -24161,7 +24058,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 48,
       "curve": [
         -1,
@@ -24277,8 +24174,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.2, 0.24, 0.28, 0.32, 0.36]]
     }
   },
@@ -24391,7 +24287,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -24507,8 +24403,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.08, 0.1, 0.12, 0.14, 0.16]]
     }
   },
@@ -24621,7 +24516,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "damage-bonus", "element": "physical"},
+      "property": "physicalDamageBonus",
       "base": 0.075067,
       "curve": [
         -1,
@@ -24737,8 +24632,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.2, 0.25, 0.3, 0.35, 0.4]]
     }
   },
@@ -24851,7 +24745,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.12,
       "curve": [
         -1,
@@ -24967,8 +24861,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24], [-1, 30, 30, 30, 30, 30]]
     }
   },
@@ -25081,7 +24974,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.08,
       "curve": [
         -1,
@@ -25197,8 +25090,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 2, 2, 2, 2, 2],
         [-1, 0.24, 0.3, 0.36, 0.42, 0.48],
@@ -25316,7 +25208,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -25432,8 +25324,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.07, 0.08, 0.09, 0.1, 0.11],
         [-1, 0.03, 0.04, 0.05, 0.06, 0.07],
@@ -25550,7 +25441,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -25666,8 +25557,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.6, 0.7, 0.8, 0.9, 1], [-1, 12, 10.5, 9, 7.5, 6]]
     }
   },
@@ -25780,7 +25670,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -25896,8 +25786,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.08, 0.1, 0.12, 0.14, 0.16]]
     }
   },
@@ -26010,7 +25899,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "damage-bonus", "element": "physical"},
+      "property": "physicalDamageBonus",
       "base": 0.150133,
       "curve": [
         -1,
@@ -26126,8 +26015,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.6, 0.7, 0.8, 0.9, 1],
         [-1, 0.8, 0.95, 1.1, 1.25, 1.4],
@@ -26245,7 +26133,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 24,
       "curve": [
         -1,
@@ -26361,8 +26249,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.06, 0.075, 0.09, 0.105, 0.12],
         [-1, 3, 3, 3, 3, 3],
@@ -26481,7 +26368,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -26597,8 +26484,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 0.06, 0.075, 0.09, 0.105, 0.12]
@@ -26714,7 +26600,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.03,
       "curve": [
         -1,
@@ -26830,8 +26716,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 0.4, 0.5, 0.6, 0.7, 0.8]
@@ -26947,7 +26832,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 24,
       "curve": [
         -1,
@@ -27063,8 +26948,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 12, 12, 12, 12, 12],
@@ -27182,7 +27066,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -27298,8 +27182,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 48, 60, 72, 84, 96],
@@ -27416,7 +27299,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.06,
       "curve": [
         -1,
@@ -27531,11 +27414,7 @@
       {"ascension": 5, "normalMaxLevel": 80, "baseAtk": 129.7},
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
-    "refinement": {
-      "stats": {},
-      "damageBonuses": {},
-      "params": [[-1, 120, 150, 180, 210, 240]]
-    }
+    "refinement": {"properties": {}, "params": [[-1, 120, 150, 180, 210, 240]]}
   },
   "rightfulReward": {
     "id": 13425,
@@ -27646,7 +27525,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -27762,8 +27641,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 8, 10, 12, 14, 16], [-1, 10, 10, 10, 10, 10]]
     }
   },
@@ -27876,7 +27754,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -27992,8 +27870,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 8, 10, 12, 14, 16], [-1, 10, 10, 10, 10, 10]]
     }
   },
@@ -28106,7 +27983,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -28222,8 +28099,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 30, 30, 30, 30, 30],
         [-1, 10, 10, 10, 10, 10],
@@ -28342,7 +28218,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -28458,8 +28334,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.15, 0.15, 0.15, 0.15, 0.15],
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
@@ -28577,7 +28452,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "defPercent"},
+      "property": "defPercent",
       "base": 0.1126,
       "curve": [
         -1,
@@ -28693,8 +28568,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.16, 0.2, 0.24, 0.28, 0.32], [-1, 15, 15, 15, 15, 15]]
     }
   },
@@ -28807,7 +28681,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -28923,8 +28797,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.1, 0.1, 0.1, 0.1, 0.1],
@@ -29041,7 +28914,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -29157,8 +29030,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.48, 0.6, 0.72, 0.84, 0.96],
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
@@ -29275,7 +29147,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.02,
       "curve": [
         -1,
@@ -29391,8 +29263,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 6, 6, 6, 6, 6],
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16],
@@ -29510,7 +29381,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -29626,8 +29497,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 15, 15, 15, 15, 15],
@@ -29745,7 +29615,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 24,
       "curve": [
         -1,
@@ -29861,8 +29731,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 4, 5, 6, 7, 8],
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
@@ -29980,7 +29849,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.144,
       "curve": [
         -1,
@@ -30096,8 +29965,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"hpPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"hpPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.008, 0.01, 0.012, 0.014, 0.016],
@@ -30214,7 +30082,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.08,
       "curve": [
         -1,
@@ -30330,8 +30198,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"critRate": [-1, 0.08, 0.1, 0.12, 0.14, 0.16]},
-      "damageBonuses": {},
+      "properties": {"critRate": [-1, 0.08, 0.1, 0.12, 0.14, 0.16]},
       "params": [
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16],
         [-1, 0.12, 0.12, 0.12, 0.12, 0.12],
@@ -30450,7 +30317,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.108,
       "curve": [
         -1,
@@ -30566,8 +30433,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.04, 0.05, 0.06, 0.07, 0.08],
@@ -30684,7 +30550,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.048,
       "curve": [
         -1,
@@ -30800,8 +30666,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.032, 0.039, 0.046, 0.053, 0.06],
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24]
@@ -30917,7 +30782,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.036,
       "curve": [
         -1,
@@ -31033,8 +30898,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 1, 1, 1, 1, 1],
@@ -31153,7 +31017,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.12,
       "curve": [
         -1,
@@ -31269,8 +31133,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.28, 0.35, 0.42, 0.49, 0.56],
         [-1, 0.8, 0.9, 1, 1.1, 1.2],
@@ -31388,7 +31251,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.096,
       "curve": [
         -1,
@@ -31504,8 +31367,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.52, 0.65, 0.78, 0.91, 1.04],
         [-1, 0.28, 0.35, 0.42, 0.49, 0.56],
@@ -31624,7 +31486,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.048,
       "curve": [
         -1,
@@ -31740,8 +31602,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.25, 0.25, 0.25, 0.25, 0.25],
         [-1, 14, 14, 14, 14, 14],
@@ -31860,7 +31721,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.072,
       "curve": [
         -1,
@@ -31976,8 +31837,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.15, 0.19, 0.23, 0.27, 0.31]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.15, 0.19, 0.23, 0.27, 0.31]},
       "params": [
         [-1, 0.15, 0.19, 0.23, 0.27, 0.31],
         [-1, 0.18, 0.23, 0.28, 0.33, 0.38],
@@ -32096,7 +31956,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.144,
       "curve": [
         -1,
@@ -32212,8 +32072,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.12, 0.15, 0.18, 0.21, 0.24]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.12, 0.15, 0.18, 0.21, 0.24]},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
@@ -32331,7 +32190,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.144,
       "curve": [
         -1,
@@ -32447,8 +32306,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.24, 0.3, 0.36, 0.42, 0.48],
         [-1, 20, 20, 20, 20, 20],
@@ -32566,7 +32424,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.048,
       "curve": [
         -1,
@@ -32682,8 +32540,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 3.5, 3.5, 3.5, 3.5, 3.5],
         [-1, 0.36, 0.48, 0.6, 0.72, 0.84],
@@ -32803,7 +32660,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.048,
       "curve": [
         -1,
@@ -32919,8 +32776,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 17, 17, 17, 17, 17],
         [-1, 3, 3, 3, 3, 3],
@@ -33048,7 +32904,7 @@
       {"ascension": 3, "normalMaxLevel": 60, "baseAtk": 35},
       {"ascension": 4, "normalMaxLevel": 70, "baseAtk": 46.7}
     ],
-    "refinement": {"stats": {}, "damageBonuses": {}, "params": []}
+    "refinement": {"properties": {}, "params": []}
   },
   "pocketGrimoire": {
     "id": 14201,
@@ -33166,7 +33022,7 @@
       {"ascension": 3, "normalMaxLevel": 60, "baseAtk": 35},
       {"ascension": 4, "normalMaxLevel": 70, "baseAtk": 46.7}
     ],
-    "refinement": {"stats": {}, "damageBonuses": {}, "params": []}
+    "refinement": {"properties": {}, "params": []}
   },
   "magicGuide": {
     "id": 14301,
@@ -33277,7 +33133,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 40.8,
       "curve": [
         -1,
@@ -33393,8 +33249,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24]]
     }
   },
@@ -33507,7 +33362,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.0766,
       "curve": [
         -1,
@@ -33623,8 +33478,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.24, 0.3, 0.36, 0.42, 0.48],
         [-1, 10, 10, 10, 10, 10],
@@ -33741,7 +33595,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.085,
       "curve": [
         -1,
@@ -33857,8 +33711,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.01, 0.0125, 0.015, 0.0175, 0.02]]
     }
   },
@@ -33971,7 +33824,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 20.4,
       "curve": [
         -1,
@@ -34087,8 +33940,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.2, 0.25, 0.3, 0.35, 0.4]]
     }
   },
@@ -34201,7 +34053,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.034,
       "curve": [
         -1,
@@ -34317,8 +34169,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.14, 0.16, 0.18, 0.2], [-1, 15, 15, 15, 15, 15]]
     }
   },
@@ -34431,7 +34282,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -34547,8 +34398,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.6, 0.7, 0.8, 0.9, 1], [-1, 12, 10.5, 9, 7.5, 6]]
     }
   },
@@ -34661,7 +34511,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.12,
       "curve": [
         -1,
@@ -34777,8 +34627,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.6, 0.75, 0.9, 1.05, 1.2],
         [-1, 0.48, 0.6, 0.72, 0.84, 0.96],
@@ -34897,7 +34746,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 48,
       "curve": [
         -1,
@@ -35013,8 +34862,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.4, 0.5, 0.6, 0.7, 0.8], [-1, 30, 26, 22, 19, 16]]
     }
   },
@@ -35127,7 +34975,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -35243,8 +35091,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.08, 0.1, 0.12, 0.14, 0.16]]
     }
   },
@@ -35357,7 +35204,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.06,
       "curve": [
         -1,
@@ -35473,8 +35320,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.2, 0.25, 0.3, 0.35, 0.4]]
     }
   },
@@ -35587,7 +35433,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -35703,8 +35549,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 6, 6, 6, 6, 6],
         [-1, 2, 2, 2, 2, 2],
@@ -35822,7 +35667,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 24,
       "curve": [
         -1,
@@ -35938,8 +35783,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.08, 0.1, 0.12, 0.14, 0.16]]
     }
   },
@@ -36052,7 +35896,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.12,
       "curve": [
         -1,
@@ -36168,8 +36012,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24], [-1, 30, 30, 30, 30, 30]]
     }
   },
@@ -36282,7 +36125,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.12,
       "curve": [
         -1,
@@ -36398,8 +36241,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.5, 0.5, 0.5, 0.5, 0.5],
         [-1, 4, 4, 4, 4, 4],
@@ -36517,7 +36359,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -36633,8 +36475,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 5, 5, 5, 5, 5],
@@ -36752,7 +36593,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -36868,8 +36709,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.6, 0.7, 0.8, 0.9, 1],
         [-1, 0.8, 0.95, 1.1, 1.25, 1.4],
@@ -36987,7 +36827,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.12,
       "curve": [
         -1,
@@ -37103,8 +36943,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 6, 6, 6, 6, 6],
@@ -37222,7 +37061,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -37338,8 +37177,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.1, 0.125, 0.15, 0.175, 0.2],
         [-1, 6, 6, 6, 6, 6],
@@ -37456,7 +37294,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -37572,8 +37410,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.24, 0.3, 0.36, 0.42, 0.48], [-1, 10, 10, 10, 10, 10]]
     }
   },
@@ -37686,7 +37523,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -37802,8 +37639,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 10, 10, 10, 10, 10],
         [-1, 0.24, 0.3, 0.36, 0.42, 0.48],
@@ -37921,7 +37757,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -38037,8 +37873,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, -0.05, -0.05, -0.05, -0.05, -0.05],
         [-1, 24, 27, 30, 33, 36],
@@ -38156,7 +37991,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.08,
       "curve": [
         -1,
@@ -38272,8 +38107,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 10, 10, 10, 10, 10],
         [-1, 5, 5, 5, 5, 5],
@@ -38391,7 +38225,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -38507,8 +38341,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16],
         [-1, 15, 15, 15, 15, 15],
@@ -38629,7 +38462,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -38745,8 +38578,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 6, 6, 6, 6, 6],
         [-1, 0.3, 0.3, 0.3, 0.3, 0.3],
@@ -38864,7 +38696,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -38980,8 +38812,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.4, 0.5, 0.6, 0.7, 0.8], [-1, 15, 15, 15, 15, 15]]
     }
   },
@@ -39094,7 +38925,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.133333,
       "curve": [
         -1,
@@ -39210,8 +39041,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.15, 0.15, 0.15, 0.15, 0.15],
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
@@ -39331,7 +39161,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -39447,8 +39277,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.006, 0.007, 0.008, 0.009, 0.01],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -39565,7 +39394,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -39681,8 +39510,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 100, 125, 150, 175, 200], [-1, 20, 20, 20, 20, 20]]
     }
   },
@@ -39795,7 +39623,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 48,
       "curve": [
         -1,
@@ -39911,8 +39739,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.48, 0.6, 0.72, 0.84, 0.96],
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
@@ -40029,7 +39856,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.12,
       "curve": [
         -1,
@@ -40145,8 +39972,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 72, 90, 108, 126, 144],
         [-1, 10, 10, 10, 10, 10],
@@ -40264,7 +40090,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.06,
       "curve": [
         -1,
@@ -40380,8 +40206,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 100, 125, 150, 175, 200],
@@ -40500,7 +40325,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -40616,8 +40441,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 60, 75, 90, 105, 120],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -40735,7 +40559,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.072,
       "curve": [
         -1,
@@ -40851,8 +40675,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 0.5, 0.5, 0.5, 0.5, 0.5],
@@ -40970,7 +40793,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.072,
       "curve": [
         -1,
@@ -41086,8 +40909,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.1, 0.1, 0.1, 0.1, 0.1],
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
@@ -41203,7 +41025,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.108,
       "curve": [
         -1,
@@ -41319,8 +41141,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.04, 0.05, 0.06, 0.07, 0.08],
@@ -41437,7 +41258,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.108,
       "curve": [
         -1,
@@ -41553,8 +41374,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.003, 0.005, 0.007, 0.009, 0.011],
         [-1, 0.12, 0.2, 0.28, 0.36, 0.44],
@@ -41673,7 +41493,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.108,
       "curve": [
         -1,
@@ -41789,8 +41609,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"healingBonus": [-1, 0.1, 0.125, 0.15, 0.175, 0.2]},
-      "damageBonuses": {},
+      "properties": {"healingBonus": [-1, 0.1, 0.125, 0.15, 0.175, 0.2]},
       "params": [
         [-1, 0.1, 0.125, 0.15, 0.175, 0.2],
         [-1, 0.01, 0.015, 0.02, 0.025, 0.03],
@@ -41909,7 +41728,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.144,
       "curve": [
         -1,
@@ -42025,8 +41844,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 24, 24, 24, 24, 24],
@@ -42144,7 +41962,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 57.6,
       "curve": [
         -1,
@@ -42260,8 +42078,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 32, 40, 48, 56, 64],
         [-1, 0.1, 0.14, 0.18, 0.22, 0.26],
@@ -42378,7 +42195,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.096,
       "curve": [
         -1,
@@ -42494,8 +42311,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.1, 0.125, 0.15, 0.175, 0.2],
         [-1, 0.048, 0.06, 0.072, 0.084, 0.096],
@@ -42616,7 +42432,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.048,
       "curve": [
         -1,
@@ -42732,8 +42548,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.16, 0.2, 0.24, 0.28, 0.32]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.16, 0.2, 0.24, 0.28, 0.32]},
       "params": [
         [-1, 4, 4, 4, 4, 4],
         [-1, 0.3, 0.3, 0.3, 0.3, 0.3],
@@ -42853,7 +42668,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -42969,8 +42784,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"hpPercent": [-1, 0.16, 0.2, 0.24, 0.28, 0.32]},
-      "damageBonuses": {},
+      "properties": {"hpPercent": [-1, 0.16, 0.2, 0.24, 0.28, 0.32]},
       "params": [
         [-1, 4, 4, 4, 4, 4],
         [-1, 0.3, 0.3, 0.3, 0.3, 0.3],
@@ -43089,7 +42903,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.036,
       "curve": [
         -1,
@@ -43205,8 +43019,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 2.5, 2.75, 3, 3.25, 3.5],
         [-1, 0.7, 0.7, 0.7, 0.7, 0.7],
@@ -43324,7 +43137,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -43440,8 +43253,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"hpPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"hpPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 15, 15, 15, 15, 15],
@@ -43563,7 +43375,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 57.6,
       "curve": [
         -1,
@@ -43679,8 +43491,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"em": [-1, 100, 125, 150, 175, 200]},
-      "damageBonuses": {},
+      "properties": {"em": [-1, 100, 125, 150, 175, 200]},
       "params": [
         [-1, 0.28, 0.35, 0.42, 0.49, 0.56],
         [-1, 15, 15, 15, 15, 15],
@@ -43797,7 +43608,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 57.6,
       "curve": [
         -1,
@@ -43913,8 +43724,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 120, 150, 180, 210, 240],
         [-1, 96, 120, 144, 168, 192],
@@ -44034,7 +43844,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.096,
       "curve": [
         -1,
@@ -44150,8 +43960,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.28, 0.35, 0.42, 0.49, 0.56]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.28, 0.35, 0.42, 0.49, 0.56]},
       "params": [
         [-1, 0.28, 0.35, 0.42, 0.49, 0.56],
         [-1, 15, 15, 15, 15, 15],
@@ -44269,7 +44078,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 57.6,
       "curve": [
         -1,
@@ -44385,8 +44194,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 60, 75, 90, 105, 120],
         [-1, 10, 10, 10, 10, 10],
@@ -44507,7 +44315,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -44623,8 +44431,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"critRate": [-1, 0.08, 0.1, 0.12, 0.14, 0.16]},
-      "damageBonuses": {},
+      "properties": {"critRate": [-1, 0.08, 0.1, 0.12, 0.14, 0.16]},
       "params": [
         [-1, 80, 100, 120, 140, 160],
         [-1, 0.24, 0.3, 0.36, 0.42, 0.48],
@@ -44744,7 +44551,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -44860,8 +44667,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"hpPercent": [-1, 0.1, 0.12, 0.14, 0.16, 0.18]},
-      "damageBonuses": {},
+      "properties": {"hpPercent": [-1, 0.1, 0.12, 0.14, 0.16, 0.18]},
       "params": [
         [-1, 0.14, 0.16, 0.18, 0.2, 0.22],
         [-1, 0.6, 0.8, 1, 1.2, 1.4],
@@ -44980,7 +44786,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.036,
       "curve": [
         -1,
@@ -45096,8 +44902,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.12, 0.15, 0.18, 0.21, 0.24]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.12, 0.15, 0.18, 0.21, 0.24]},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 1000, 1000, 1000, 1000, 1000],
@@ -45226,7 +45031,7 @@
       {"ascension": 3, "normalMaxLevel": 60, "baseAtk": 35},
       {"ascension": 4, "normalMaxLevel": 70, "baseAtk": 46.7}
     ],
-    "refinement": {"stats": {}, "damageBonuses": {}, "params": []}
+    "refinement": {"properties": {}, "params": []}
   },
   "seasonedHuntersBow": {
     "id": 15201,
@@ -45344,7 +45149,7 @@
       {"ascension": 3, "normalMaxLevel": 60, "baseAtk": 35},
       {"ascension": 4, "normalMaxLevel": 70, "baseAtk": 46.7}
     ],
-    "refinement": {"stats": {}, "damageBonuses": {}, "params": []}
+    "refinement": {"properties": {}, "params": []}
   },
   "ravenBow": {
     "id": 15301,
@@ -45455,7 +45260,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 20.4,
       "curve": [
         -1,
@@ -45571,8 +45376,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24]]
     }
   },
@@ -45685,7 +45489,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.102,
       "curve": [
         -1,
@@ -45801,8 +45605,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.24, 0.3, 0.36, 0.42, 0.48]]
     }
   },
@@ -45915,7 +45718,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.102133,
       "curve": [
         -1,
@@ -46031,8 +45834,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.08, 0.1, 0.12, 0.14, 0.16]]
     }
   },
@@ -46145,7 +45947,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.068,
       "curve": [
         -1,
@@ -46261,8 +46063,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.3, 0.3, 0.3, 0.3, 0.3],
         [-1, 0.36, 0.42, 0.48, 0.54, 0.6],
@@ -46379,7 +46180,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.068,
       "curve": [
         -1,
@@ -46494,11 +46295,7 @@
       {"ascension": 5, "normalMaxLevel": 80, "baseAtk": 97.3},
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 116.7}
     ],
-    "refinement": {
-      "stats": {},
-      "damageBonuses": {},
-      "params": [[-1, 1, 1.25, 1.5, 1.75, 2]]
-    }
+    "refinement": {"properties": {}, "params": [[-1, 1, 1.25, 1.5, 1.75, 2]]}
   },
   "favoniusWarbow": {
     "id": 15401,
@@ -46609,7 +46406,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.133333,
       "curve": [
         -1,
@@ -46725,8 +46522,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.6, 0.7, 0.8, 0.9, 1], [-1, 12, 10.5, 9, 7.5, 6]]
     }
   },
@@ -46839,7 +46635,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -46955,8 +46751,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.24, 0.3, 0.36, 0.42, 0.48]]
     }
   },
@@ -47069,7 +46864,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -47185,8 +46980,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.4, 0.5, 0.6, 0.7, 0.8], [-1, 30, 26, 22, 19, 16]]
     }
   },
@@ -47299,7 +47093,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -47415,8 +47209,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.08, 0.1, 0.12, 0.14, 0.16]]
     }
   },
@@ -47529,7 +47322,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -47645,8 +47438,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.4, 0.5, 0.6, 0.7, 0.8], [-1, 0.1, 0.1, 0.1, 0.1, 0.1]]
     }
   },
@@ -47759,7 +47551,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -47875,8 +47667,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.1, 0.1, 0.1, 0.1, 0.1],
         [-1, 0.36, 0.45, 0.54, 0.63, 0.72],
@@ -47993,7 +47784,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "damage-bonus", "element": "physical"},
+      "property": "physicalDamageBonus",
       "base": 0.150133,
       "curve": [
         -1,
@@ -48109,8 +47900,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.04, 0.05, 0.06, 0.07, 0.08],
         [-1, 0.012, 0.015, 0.018, 0.021, 0.024],
@@ -48227,7 +48017,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.08,
       "curve": [
         -1,
@@ -48343,8 +48133,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24], [-1, 30, 30, 30, 30, 30]]
     }
   },
@@ -48457,7 +48246,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.06,
       "curve": [
         -1,
@@ -48573,8 +48362,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.5, 0.5, 0.5, 0.5, 0.5],
         [-1, 0.4, 0.5, 0.6, 0.7, 0.8],
@@ -48693,7 +48481,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -48809,8 +48597,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.02, 0.025, 0.03, 0.035, 0.04], [-1, 4, 4, 4, 4, 4]]
     }
   },
@@ -48923,7 +48710,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.066667,
       "curve": [
         -1,
@@ -49039,8 +48826,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 7, 7, 7, 7, 7],
         [-1, 0.06, 0.075, 0.09, 0.105, 0.12],
@@ -49158,7 +48944,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "damage-bonus", "element": "physical"},
+      "property": "physicalDamageBonus",
       "base": 0.1126,
       "curve": [
         -1,
@@ -49274,8 +49060,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 5, 5, 5, 5, 5],
@@ -49393,7 +49178,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -49509,8 +49294,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.16, 0.2, 0.24, 0.28, 0.32], [-1, 6, 6, 6, 6, 6]]
     }
   },
@@ -49623,7 +49407,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.12,
       "curve": [
         -1,
@@ -49739,8 +49523,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
@@ -49857,7 +49640,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -49972,11 +49755,7 @@
       {"ascension": 5, "normalMaxLevel": 80, "baseAtk": 129.7},
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
-    "refinement": {
-      "stats": {},
-      "damageBonuses": {},
-      "params": [[-1, 0.1], [-1, 6], [-1, 66]]
-    }
+    "refinement": {"properties": {}, "params": [[-1, 0.1], [-1, 6], [-1, 66]]}
   },
   "mouunsMoon": {
     "id": 15416,
@@ -50087,7 +49866,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -50203,8 +49982,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 0.4, 0.5, 0.6, 0.7, 0.8]
@@ -50320,7 +50098,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.12,
       "curve": [
         -1,
@@ -50436,8 +50214,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 60, 80, 100, 120, 140],
         [-1, 12, 12, 12, 12, 12],
@@ -50555,7 +50332,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -50671,8 +50448,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.8, 1, 1.2, 1.4, 1.6],
         [-1, 15, 15, 15, 15, 15],
@@ -50791,7 +50567,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -50907,8 +50683,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 40, 50, 60, 70, 80],
         [-1, 6, 6, 6, 6, 6],
@@ -51026,7 +50801,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.04,
       "curve": [
         -1,
@@ -51142,8 +50917,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 10, 10, 10, 10, 10],
         [-1, 0.6, 0.75, 0.9, 1.05, 1.2],
@@ -51261,7 +51035,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -51377,8 +51151,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.16, 0.2, 0.24, 0.28, 0.32], [-1, 8, 8, 8, 8, 8]]
     }
   },
@@ -51491,7 +51264,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "em"},
+      "property": "em",
       "base": 36,
       "curve": [
         -1,
@@ -51607,8 +51380,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 40, 50, 60, 70, 80], [-1, 18, 18, 18, 18, 18]]
     }
   },
@@ -51721,7 +51493,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -51837,8 +51609,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 30, 30, 30, 30, 30],
         [-1, 10, 10, 10, 10, 10],
@@ -51957,7 +51728,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -52073,8 +51844,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.15, 0.15, 0.15, 0.15, 0.15],
         [-1, 0.5, 0.5, 0.5, 0.5, 0.5],
@@ -52193,7 +51963,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.06,
       "curve": [
         -1,
@@ -52309,8 +52079,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.048, 0.06, 0.072, 0.084, 0.096],
         [-1, 24, 30, 36, 42, 48]
@@ -52426,7 +52195,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.09,
       "curve": [
         -1,
@@ -52542,8 +52311,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.4, 0.5, 0.6, 0.7, 0.8], [-1, 15, 15, 15, 15, 15]]
     }
   },
@@ -52656,7 +52424,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.133333,
       "curve": [
         -1,
@@ -52772,8 +52540,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 60, 75, 90, 105, 120],
         [-1, 12, 12, 12, 12, 12],
@@ -52890,7 +52657,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.1,
       "curve": [
         -1,
@@ -53006,8 +52773,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 8, 8, 8, 8, 8], [-1, 0.28, 0.35, 0.42, 0.49, 0.56]]
     }
   },
@@ -53120,7 +52886,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.06,
       "curve": [
         -1,
@@ -53236,8 +53002,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 0.12, 0.15, 0.18, 0.21, 0.24], [-1, 64, 80, 96, 112, 128]]
     }
   },
@@ -53350,7 +53115,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "defPercent"},
+      "property": "defPercent",
       "base": 0.1126,
       "curve": [
         -1,
@@ -53466,8 +53231,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 155.6}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [[-1, 120, 150, 180, 210, 240], [-1, 12, 12, 12, 12, 12]]
     }
   },
@@ -53580,7 +53344,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.048,
       "curve": [
         -1,
@@ -53696,8 +53460,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"critDamage": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"critDamage": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.6, 0.7, 0.8, 0.9, 1],
@@ -53815,7 +53578,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "atkPercent"},
+      "property": "atkPercent",
       "base": 0.108,
       "curve": [
         -1,
@@ -53931,8 +53694,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 0.08, 0.1, 0.12, 0.14, 0.16]
@@ -54048,7 +53810,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "energyRecharge"},
+      "property": "energyRecharge",
       "base": 0.12,
       "curve": [
         -1,
@@ -54164,8 +53926,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"em": [-1, 60, 75, 90, 105, 120]},
-      "damageBonuses": {},
+      "properties": {"em": [-1, 60, 75, 90, 105, 120]},
       "params": [
         [-1, 60, 75, 90, 105, 120],
         [-1, 0.2, 0.2, 0.2, 0.2, 0.2],
@@ -54285,7 +54046,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.072,
       "curve": [
         -1,
@@ -54401,8 +54162,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 12, 12, 12, 12, 12],
@@ -54522,7 +54282,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -54638,8 +54398,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"hpPercent": [-1, 0.16, 0.2, 0.24, 0.28, 0.32]},
-      "damageBonuses": {},
+      "properties": {"hpPercent": [-1, 0.16, 0.2, 0.24, 0.28, 0.32]},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
@@ -54757,7 +54516,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.144,
       "curve": [
         -1,
@@ -54873,8 +54632,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"atkPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
-      "damageBonuses": {},
+      "properties": {"atkPercent": [-1, 0.2, 0.25, 0.3, 0.35, 0.4]},
       "params": [
         [-1, 0.2, 0.25, 0.3, 0.35, 0.4],
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
@@ -54994,7 +54752,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critRate"},
+      "property": "critRate",
       "base": 0.096,
       "curve": [
         -1,
@@ -55110,8 +54868,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 1.6, 2, 2.4, 2.8, 3.2],
@@ -55230,7 +54987,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.144,
       "curve": [
         -1,
@@ -55346,8 +55103,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
         [-1, 0.16, 0.2, 0.24, 0.28, 0.32],
@@ -55468,7 +55224,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "hpPercent"},
+      "property": "hpPercent",
       "base": 0.144,
       "curve": [
         -1,
@@ -55584,8 +55340,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.12, 0.15, 0.18, 0.21, 0.24],
         [-1, 0.24, 0.3, 0.36, 0.42, 0.48],
@@ -55707,7 +55462,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.144,
       "curve": [
         -1,
@@ -55823,8 +55578,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 0.24, 0.3, 0.36, 0.42, 0.48],
         [-1, 12, 12, 12, 12, 12],
@@ -55944,7 +55698,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.096,
       "curve": [
         -1,
@@ -56060,8 +55814,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {},
-      "damageBonuses": {},
+      "properties": {},
       "params": [
         [-1, 3, 3, 3, 3, 3],
         [-1, 0.6, 0.75, 0.9, 1.05, 1.2],
@@ -56181,7 +55934,7 @@
       ]
     },
     "secondaryStat": {
-      "target": {"type": "stat", "stat": "critDamage"},
+      "property": "critDamage",
       "base": 0.192,
       "curve": [
         -1,
@@ -56297,8 +56050,7 @@
       {"ascension": 6, "normalMaxLevel": 90, "baseAtk": 186.7}
     ],
     "refinement": {
-      "stats": {"defPercent": [-1, 0.16, 0.2, 0.24, 0.28, 0.32]},
-      "damageBonuses": {},
+      "properties": {"defPercent": [-1, 0.16, 0.2, 0.24, 0.28, 0.32]},
       "params": [
         [-1, 6, 6, 6, 6, 6],
         [-1, 0.4, 0.5, 0.6, 0.7, 0.8],

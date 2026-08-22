@@ -1,13 +1,15 @@
-import type { DamageElement } from "@/engine/constants/elements";
 import type { GeneratedCharacterData } from "@/engine/types/character-data";
 import type { GeneratedWeaponData } from "@/engine/types/weapon-data";
-import type { CharacterCalculationState, CharacterStatComponents } from "@/engine/types/core";
+import type { ArtifactStats, CharacterCalculationState, CharacterPropertyKey } from "@/engine/types/core";
 import { typedEntries } from "@/util/typed-entries";
 
-export type ArtifactStats = {
-  stats: Partial<CharacterStatComponents>;
-  damageBonusesByElement: Partial<Record<DamageElement, number>>;
-};
+export function addCharacterProperty(
+  state: CharacterCalculationState,
+  property: CharacterPropertyKey,
+  value: number,
+): void {
+  state.properties[property] += value;
+}
 
 export function resolveCharacterProgression(
   character: GeneratedCharacterData,
@@ -26,7 +28,7 @@ export function resolveCharacterProgression(
     throw new Error(`Invalid character level ${level} at ascension level ${ascension}`);
   }
 
-  const stats: CharacterStatComponents = {
+  const properties: Record<CharacterPropertyKey, number> = {
     baseHp: character.base.hp * character.curves.hp[level] + promotion.base.hp,
     flatHp: 0,
     hpPercent: 0,
@@ -41,35 +43,30 @@ export function resolveCharacterProgression(
     critDamage: character.inherent.critDamage,
     energyRecharge: character.inherent.energyRecharge,
     healingBonus: 0,
+    physicalDamageBonus: 0,
+    anemoDamageBonus: 0,
+    cryoDamageBonus: 0,
+    dendroDamageBonus: 0,
+    electroDamageBonus: 0,
+    geoDamageBonus: 0,
+    hydroDamageBonus: 0,
+    pyroDamageBonus: 0,
   };
 
-  const damageBonusesByElement: Partial<Record<DamageElement, number>> = {};
+  const state: CharacterCalculationState = { properties };
   const bonus = promotion.bonusStat;
 
-  if (bonus.type === "stat") {
-    stats[bonus.stat] += bonus.value;
-  } else {
-    damageBonusesByElement[bonus.element] =
-      (damageBonusesByElement[bonus.element] ?? 0) + bonus.value;
-  }
+  addCharacterProperty(state, bonus.property, bonus.value);
 
-  return {
-    stats,
-    damageBonusesByElement,
-  };
+  return state;
 }
 
 export function applyArtifactStats(
   calculation: CharacterCalculationState,
   artifacts: ArtifactStats,
 ): CharacterCalculationState {
-  for (const [stat, value] of typedEntries(artifacts.stats)) {
-    calculation.stats[stat] += value;
-  }
-
-  for (const [element, value] of typedEntries(artifacts.damageBonusesByElement)) {
-    calculation.damageBonusesByElement[element] =
-      (calculation.damageBonusesByElement[element] ?? 0) + value;
+  for (const [property, value] of typedEntries(artifacts.properties)) {
+    addCharacterProperty(calculation, property, value);
   }
 
   return calculation;
@@ -92,21 +89,16 @@ export function applyWeaponStats(
     throw new Error(`Invalid weapon level ${level} at ascension level ${ascension}`);
   }
 
-  calculation.stats.baseAtk +=
-    weapon.baseAtk.base * weapon.baseAtk.curve[level] + promotion.baseAtk;
+  addCharacterProperty(
+    calculation,
+    "baseAtk",
+    weapon.baseAtk.base * weapon.baseAtk.curve[level] + promotion.baseAtk,
+  );
 
   const secondary = weapon.secondaryStat;
   if (secondary === null) return calculation;
 
-  const value = secondary.base * secondary.curve[level];
-
-  if (secondary.target.type === "stat") {
-    calculation.stats[secondary.target.stat] += value;
-  } else {
-    const element = secondary.target.element;
-    calculation.damageBonusesByElement[element] =
-      (calculation.damageBonusesByElement[element] ?? 0) + value;
-  }
+  addCharacterProperty(calculation, secondary.property, secondary.base * secondary.curve[level]);
 
   return calculation;
 }

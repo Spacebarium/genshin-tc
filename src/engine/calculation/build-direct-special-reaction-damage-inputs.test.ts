@@ -11,7 +11,7 @@ import type {
 import { buildDirectSpecialReactionDamageInputs } from "./build-direct-special-reaction-damage-inputs";
 
 function makeCharacter(
-  overrides: Partial<CharacterState["calculation"]["stats"]> = {},
+  overrides: Partial<CharacterState["calculation"]["properties"]> = {},
 ): CharacterState {
   return {
     id: "attacker",
@@ -23,7 +23,7 @@ function makeCharacter(
       burst: 10,
     },
     calculation: {
-      stats: {
+      properties: {
         baseHp: 0,
         flatHp: 0,
         hpPercent: 0,
@@ -38,9 +38,16 @@ function makeCharacter(
         critDamage: 1,
         energyRecharge: 1,
         healingBonus: 0,
+        physicalDamageBonus: 0,
+        anemoDamageBonus: 0,
+        cryoDamageBonus: 0,
+        dendroDamageBonus: 0,
+        electroDamageBonus: 0,
+        geoDamageBonus: 0,
+        hydroDamageBonus: 0,
+        pyroDamageBonus: 0,
         ...overrides,
       },
-      damageBonusesByElement: {},
     },
     weapon: {
       refinement: 1,
@@ -294,7 +301,7 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
   it("does not use ordinary damage bonus", () => {
     const attacker = makeCharacter();
 
-    attacker.calculation.damageBonusesByElement.electro = 5;
+    attacker.calculation.properties.electroDamageBonus = 5;
 
     const result = buildDirectSpecialReactionDamageInputs(
       makeEvaluation({

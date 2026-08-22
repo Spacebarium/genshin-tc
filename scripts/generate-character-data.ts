@@ -256,7 +256,7 @@ function generateCharacterData(
         },
 
         bonusStat: {
-          ...mappedAscensionProp,
+          property: mappedAscensionProp,
           value: ascensionProp.value ?? 0,
         },
       };

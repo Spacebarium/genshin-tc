@@ -13,7 +13,7 @@ import { buildTransformativeReactionDamageInputs } from "./build-transformative-
 
 function makeCharacter(
   id: string,
-  overrides: Partial<CharacterState["calculation"]["stats"]> = {},
+  overrides: Partial<CharacterState["calculation"]["properties"]> = {},
 ): CharacterState {
   return {
     id,
@@ -25,7 +25,7 @@ function makeCharacter(
       burst: 1,
     },
     calculation: {
-      stats: {
+      properties: {
         baseHp: 0,
         flatHp: 0,
         hpPercent: 0,
@@ -40,9 +40,16 @@ function makeCharacter(
         critDamage: 0,
         energyRecharge: 1,
         healingBonus: 0,
+        physicalDamageBonus: 0,
+        anemoDamageBonus: 0,
+        cryoDamageBonus: 0,
+        dendroDamageBonus: 0,
+        electroDamageBonus: 0,
+        geoDamageBonus: 0,
+        hydroDamageBonus: 0,
+        pyroDamageBonus: 0,
         ...overrides,
       },
-      damageBonusesByElement: {},
     },
     weapon: {
       refinement: 1,
@@ -172,8 +179,8 @@ describe("buildTransformativeReactionDamageInputs", () => {
   it("uses transformative reaction crit only", () => {
     const evaluation = makeEvaluation("hyperbloom");
 
-    evaluation.attacker.calculation.stats.critRate = 0.8;
-    evaluation.attacker.calculation.stats.critDamage = 2;
+    evaluation.attacker.calculation.properties.critRate = 0.8;
+    evaluation.attacker.calculation.properties.critDamage = 2;
 
     const result = buildTransformativeReactionDamageInputs(evaluation, [
       contribution("critRate", 0.25),
@@ -239,8 +246,8 @@ describe("buildTransformativeReactionDamageInputs", () => {
   it("ignores ordinary damage bonus and attacker crit", () => {
     const evaluation = makeEvaluation("hyperbloom");
 
-    evaluation.attacker.calculation.stats.critRate = 0.8;
-    evaluation.attacker.calculation.stats.critDamage = 2;
+    evaluation.attacker.calculation.properties.critRate = 0.8;
+    evaluation.attacker.calculation.properties.critDamage = 2;
 
     const result = buildTransformativeReactionDamageInputs(evaluation, [
       contribution("damageBonus", 5),

@@ -14,7 +14,7 @@ import { buildStandardDamageInputs } from "./build-standard-damage-inputs";
 
 function makeCharacter(
   id: string,
-  overrides: Partial<CharacterState["calculation"]["stats"]> = {},
+  overrides: Partial<CharacterState["calculation"]["properties"]> = {},
 ): CharacterState {
   return {
     id,
@@ -26,7 +26,7 @@ function makeCharacter(
       burst: 10,
     },
     calculation: {
-      stats: {
+      properties: {
         baseHp: 0,
         flatHp: 0,
         hpPercent: 0,
@@ -41,9 +41,16 @@ function makeCharacter(
         critDamage: 1,
         energyRecharge: 1,
         healingBonus: 0,
+        physicalDamageBonus: 0,
+        anemoDamageBonus: 0,
+        cryoDamageBonus: 0,
+        dendroDamageBonus: 0,
+        electroDamageBonus: 0,
+        geoDamageBonus: 0,
+        hydroDamageBonus: 0,
+        pyroDamageBonus: 0,
         ...overrides,
       },
-      damageBonusesByElement: {},
     },
     weapon: {
       refinement: 1,
@@ -273,7 +280,7 @@ describe("buildStandardDamageInputs", () => {
   it("adds materialized and contextual damage bonus", () => {
     const attacker = makeCharacter("attacker");
 
-    attacker.calculation.damageBonusesByElement.pyro = 0.3;
+    attacker.calculation.properties.pyroDamageBonus = 0.3;
 
     const result = buildStandardDamageInputs(
       makeEvaluation({
@@ -290,8 +297,8 @@ describe("buildStandardDamageInputs", () => {
   it("uses runtime element for damage bonus", () => {
     const attacker = makeCharacter("attacker");
 
-    attacker.calculation.damageBonusesByElement.pyro = 0.2;
-    attacker.calculation.damageBonusesByElement.hydro = 0.5;
+    attacker.calculation.properties.pyroDamageBonus = 0.2;
+    attacker.calculation.properties.hydroDamageBonus = 0.5;
 
     const result = buildStandardDamageInputs(
       makeEvaluation({

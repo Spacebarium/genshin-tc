@@ -45,6 +45,17 @@ export type CharacterStatComponent =
   | "energyRecharge"
   | "healingBonus";
 
+export type CharacterPropertyKey =
+  | CharacterStatComponent
+  | "physicalDamageBonus"
+  | "anemoDamageBonus"
+  | "cryoDamageBonus"
+  | "dendroDamageBonus"
+  | "electroDamageBonus"
+  | "geoDamageBonus"
+  | "hydroDamageBonus"
+  | "pyroDamageBonus";
+
 /**
  * Values that formulas and expressions may read.
  *
@@ -423,7 +434,6 @@ export type EffectDefinition = {
 // 11. Character calculation state
 // ============================================================================
 
-export type CharacterStatComponents = Record<CharacterStatComponent, number>;
 export type TalentLevels = Record<TalentKey, number>;
 
 /**
@@ -432,10 +442,12 @@ export type TalentLevels = Record<TalentKey, number>;
  *
  * Formula-only or context-dependent modifiers remain contributions until
  * the relevant damage calculation consumes them.
+ *
+ * `properties` is one full store over `CharacterPropertyKey` (stat
+ * components plus elemental/physical DMG Bonus properties).
  */
 export type CharacterCalculationState = {
-  stats: CharacterStatComponents;
-  damageBonusesByElement: Partial<Record<DamageElement, number>>;
+  properties: Record<CharacterPropertyKey, number>;
 };
 
 // ============================================================================
@@ -663,8 +675,7 @@ export type DamageResult = {
 // ============================================================================
 
 export type ArtifactStats = {
-  stats?: Partial<Record<CharacterStatComponent, number>>;
-  damageBonus?: Partial<Record<DamageElement, number>>;
+  properties: Partial<Record<CharacterPropertyKey, number>>;
 };
 
 export type PartyMemberState = {

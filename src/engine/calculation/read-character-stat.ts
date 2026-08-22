@@ -1,6 +1,36 @@
-import type { CharacterCalculationState, CharacterStatKey } from "@/engine/types/core";
+import type { DamageElement } from "@/engine/constants/elements";
+import type {
+  CharacterCalculationState,
+  CharacterPropertyKey,
+  CharacterStatKey,
+} from "@/engine/types/core";
 
 import { assertNever } from "@/engine/calculation/util/resolver-helpers";
+
+export function readCharacterProperty(
+  state: CharacterCalculationState,
+  property: CharacterPropertyKey,
+): number {
+  return state.properties[property];
+}
+
+export const DAMAGE_BONUS_PROPERTY_BY_ELEMENT = {
+  physical: "physicalDamageBonus",
+  anemo: "anemoDamageBonus",
+  cryo: "cryoDamageBonus",
+  dendro: "dendroDamageBonus",
+  electro: "electroDamageBonus",
+  geo: "geoDamageBonus",
+  hydro: "hydroDamageBonus",
+  pyro: "pyroDamageBonus",
+} satisfies Record<DamageElement, CharacterPropertyKey>;
+
+export function readElementDamageBonus(
+  state: CharacterCalculationState,
+  element: DamageElement,
+): number {
+  return readCharacterProperty(state, DAMAGE_BONUS_PROPERTY_BY_ELEMENT[element]);
+}
 
 export function readCharacterStat(
   state: CharacterCalculationState,
@@ -15,16 +45,25 @@ export function readCharacterStat(
     case "critDamage":
     case "energyRecharge":
     case "healingBonus":
-      return state.stats[stat];
+      return readCharacterProperty(state, stat);
 
     case "hp":
-      return state.stats.baseHp * (1 + state.stats.hpPercent) + state.stats.flatHp;
+      return (
+        readCharacterProperty(state, "baseHp") * (1 + readCharacterProperty(state, "hpPercent")) +
+        readCharacterProperty(state, "flatHp")
+      );
 
     case "atk":
-      return state.stats.baseAtk * (1 + state.stats.atkPercent) + state.stats.flatAtk;
+      return (
+        readCharacterProperty(state, "baseAtk") * (1 + readCharacterProperty(state, "atkPercent")) +
+        readCharacterProperty(state, "flatAtk")
+      );
 
     case "def":
-      return state.stats.baseDef * (1 + state.stats.defPercent) + state.stats.flatDef;
+      return (
+        readCharacterProperty(state, "baseDef") * (1 + readCharacterProperty(state, "defPercent")) +
+        readCharacterProperty(state, "flatDef")
+      );
   }
 
   return assertNever(stat);

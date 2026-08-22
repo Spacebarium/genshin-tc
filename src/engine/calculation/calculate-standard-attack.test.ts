@@ -54,7 +54,7 @@ function makeEvaluation(attack: AttackDefinition): EvaluationContext {
     critDamage: 1,
   });
 
-  attacker.calculation.damageBonusesByElement.hydro = 0.466;
+  attacker.calculation.properties.hydroDamageBonus = 0.466;
 
   return {
     attacker,
@@ -152,8 +152,8 @@ describe("calculateStandardAttack", () => {
       inputs: {},
     };
 
-    evaluation.attacker.calculation.damageBonusesByElement.hydro = 0;
-    evaluation.attacker.calculation.damageBonusesByElement.pyro = 0.5;
+    evaluation.attacker.calculation.properties.hydroDamageBonus = 0;
+    evaluation.attacker.calculation.properties.pyroDamageBonus = 0.5;
     evaluation.enemy.resistances.pyro = 0.1;
 
     const contributions = [

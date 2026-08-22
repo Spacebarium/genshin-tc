@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import type { CharacterCalculationState } from "@/engine/types/core";
-import { readCharacterStat } from "@/engine/calculation/read-character-stat";
+import { DAMAGE_ELEMENTS } from "@/engine/constants/elements";
+import {
+  readCharacterProperty,
+  readCharacterStat,
+  readElementDamageBonus,
+} from "@/engine/calculation/read-character-stat";
 
 function makeState(
-  stats: Partial<CharacterCalculationState["stats"]> = {},
+  properties: Partial<CharacterCalculationState["properties"]> = {},
 ): CharacterCalculationState {
   return {
-    stats: {
+    properties: {
       baseHp: 10_000,
       flatHp: 0,
       hpPercent: 0,
@@ -26,12 +31,28 @@ function makeState(
       energyRecharge: 1,
       healingBonus: 0,
 
-      ...stats,
-    },
+      physicalDamageBonus: 0,
+      anemoDamageBonus: 0,
+      cryoDamageBonus: 0,
+      dendroDamageBonus: 0,
+      electroDamageBonus: 0,
+      geoDamageBonus: 0,
+      hydroDamageBonus: 0,
+      pyroDamageBonus: 0,
 
-    damageBonusesByElement: {},
+      ...properties,
+    },
   };
 }
+
+describe("readCharacterProperty", () => {
+  it("reads a materialized property directly", () => {
+    const state = makeState({ baseAtk: 1234 });
+
+    expect(readCharacterProperty(state, "baseAtk")).toBe(1234);
+    expect(readCharacterProperty(state, "pyroDamageBonus")).toBe(0);
+  });
+});
 
 describe("readCharacterStat", () => {
   it("reads base ATK without including ATK% or flat ATK", () => {
@@ -48,13 +69,8 @@ describe("readCharacterStat", () => {
   });
 
   it("changing flat ATK changes total ATK but not base ATK", () => {
-    const before = makeState({
-      flatAtk: 300,
-    });
-
-    const after = makeState({
-      flatAtk: 800,
-    });
+    const before = makeState({ flatAtk: 300 });
+    const after = makeState({ flatAtk: 800 });
 
     expect(readCharacterStat(before, "baseAtk")).toBe(900);
     expect(readCharacterStat(after, "baseAtk")).toBe(900);
@@ -64,18 +80,62 @@ describe("readCharacterStat", () => {
   });
 
   it("changing ATK% changes total ATK but not base ATK", () => {
-    const before = makeState({
-      atkPercent: 0.5,
-    });
-
-    const after = makeState({
-      atkPercent: 1.5,
-    });
+    const before = makeState({ atkPercent: 0.5 });
+    const after = makeState({ atkPercent: 1.5 });
 
     expect(readCharacterStat(before, "baseAtk")).toBe(900);
     expect(readCharacterStat(after, "baseAtk")).toBe(900);
 
     expect(readCharacterStat(before, "atk")).toBe(1650);
     expect(readCharacterStat(after, "atk")).toBe(2550);
+  });
+
+  it("derives total HP from base HP, HP%, and flat HP", () => {
+    const state = makeState({ hpPercent: 0.2, flatHp: 500 });
+
+    // 10000 * (1 + 0.2) + 500
+    expect(readCharacterStat(state, "hp")).toBe(12500);
+  });
+
+  it("derives total DEF from base DEF, DEF%, and flat DEF", () => {
+    const state = makeState({ defPercent: 0.25, flatDef: 200 });
+
+    // 700 * (1 + 0.25) + 200
+    expect(readCharacterStat(state, "def")).toBe(1075);
+  });
+
+  it.each([
+    ["em", 80],
+    ["critRate", 0.2],
+    ["critDamage", 1.4],
+    ["energyRecharge", 1.2],
+    ["healingBonus", 0.15],
+    ["baseHp", 9999],
+    ["baseDef", 555],
+  ] as const)("reads %s directly from properties", (stat, value) => {
+    const state = makeState({ [stat]: value } as Partial<CharacterCalculationState["properties"]>);
+
+    expect(readCharacterStat(state, stat)).toBe(value);
+  });
+});
+
+describe("readElementDamageBonus", () => {
+  it.each(DAMAGE_ELEMENTS)("maps %s to a stored damage bonus property", (element) => {
+    const state = makeState();
+
+    expect(readElementDamageBonus(state, element)).toBe(0);
+  });
+
+  it("reads the correct stored property per element", () => {
+    const state = makeState({
+      physicalDamageBonus: 0.1,
+      pyroDamageBonus: 0.2,
+      hydroDamageBonus: 0.3,
+    });
+
+    expect(readElementDamageBonus(state, "physical")).toBe(0.1);
+    expect(readElementDamageBonus(state, "pyro")).toBe(0.2);
+    expect(readElementDamageBonus(state, "hydro")).toBe(0.3);
+    expect(readElementDamageBonus(state, "cryo")).toBe(0);
   });
 });

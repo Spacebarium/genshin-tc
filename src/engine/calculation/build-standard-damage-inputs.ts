@@ -10,7 +10,7 @@ import type {
 import { resolveAttackBaseDamage } from "@/engine/calculation/util/attack-damage-helpers";
 import { resolveResistanceMultiplier, sumContributions } from "@/engine/calculation/util/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
-import { readCharacterStat } from "./read-character-stat";
+import { readCharacterStat, readElementDamageBonus } from "./read-character-stat";
 import { resolveValue } from "./resolve-value";
 
 function resolveAdditiveBaseDamage(
@@ -40,7 +40,7 @@ function resolveDamageBonus(
   contributions: readonly ResolvedContribution[],
 ): number {
   return (
-    (attacker.calculation.damageBonusesByElement[element] ?? 0) +
+    readElementDamageBonus(attacker.calculation, element) +
     sumContributions(contributions, "damageBonus")
   );
 }
