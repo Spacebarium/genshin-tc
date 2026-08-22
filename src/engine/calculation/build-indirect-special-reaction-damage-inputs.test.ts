@@ -71,7 +71,7 @@ function makeEvaluation(
   return {
     attacker,
     instance: {
-      type: "indirect-special-reaction",
+      type: "special-reaction-proc",
       reaction,
       element,
     },

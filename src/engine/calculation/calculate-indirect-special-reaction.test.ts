@@ -54,7 +54,7 @@ function makeEvaluation(attacker: CharacterState): EvaluationContext {
   return {
     attacker,
     instance: {
-      type: "indirect-special-reaction",
+      type: "special-reaction-proc",
       reaction: "stellar-swirl",
       element: "anemo",
     },

@@ -19,7 +19,7 @@ export function buildIndirectSpecialReactionDamageInputs(
 ): IndirectSpecialReactionDamageInputs {
   const { attacker, enemy, instance } = evaluation;
 
-  if (instance.type !== "indirect-special-reaction") {
+  if (instance.type !== "special-reaction-proc") {
     throw new Error(`Expected indirect special reaction damage instance, got ${instance.type}`);
   }
 

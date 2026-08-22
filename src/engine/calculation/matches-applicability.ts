@@ -14,7 +14,7 @@ function getDamageReaction(damage: DamageInstance): Reaction | undefined {
       return damage.reaction;
 
     case "transformative-reaction":
-    case "indirect-special-reaction":
+    case "special-reaction-proc":
       return damage.reaction;
   }
 }

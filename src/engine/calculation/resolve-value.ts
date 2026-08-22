@@ -53,12 +53,9 @@ export function resolveValue(expression: ValueExpression, context: ValueResoluti
 
           case "stat": {
             const character = resolveSubject(factor.subject, context);
-            return result * readCharacterStat(character.calculation, factor.stat);
-          }
-
-          case "stat-above-baseline": {
-            const character = resolveSubject(factor.subject, context);
             const stat = readCharacterStat(character.calculation, factor.stat);
+
+            if (factor.baseline === undefined) return result * stat;
             return result * Math.max(0, stat - factor.baseline);
           }
 

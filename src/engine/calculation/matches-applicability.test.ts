@@ -171,7 +171,7 @@ describe("attack applicability", () => {
           },
         },
         makeContext({
-          type: "indirect-special-reaction",
+          type: "special-reaction-proc",
           reaction: "lunar-charged",
           element: "electro",
         }),
@@ -244,7 +244,7 @@ describe("attack applicability", () => {
           reactions: ["lunar-charged"],
         },
         makeContext({
-          type: "indirect-special-reaction",
+          type: "special-reaction-proc",
           reaction: "lunar-charged",
           element: "electro",
         }),

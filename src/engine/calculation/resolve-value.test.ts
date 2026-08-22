@@ -92,7 +92,7 @@ describe("resolveValue", () => {
         type: "product",
         factors: [
           {
-            type: "stat-above-baseline",
+            type: "stat",
             subject: "attack-owner",
             stat: "em",
             baseline: 100,
@@ -121,7 +121,7 @@ describe("resolveValue", () => {
         type: "product",
         factors: [
           {
-            type: "stat-above-baseline",
+            type: "stat",
             subject: "attack-owner",
             stat: "em",
             baseline: 100,

@@ -83,7 +83,11 @@ export type CritMode = "average" | "crit" | "non-crit";
 
 export type AmplifyingReaction = "vaporize" | "melt";
 export type CatalyzeReaction = "aggravate" | "spread";
-export type DirectHitReaction = AmplifyingReaction | CatalyzeReaction;
+export type HitReaction = AmplifyingReaction | CatalyzeReaction;
+export type SpecialReactionProc =
+  | "lunar-charged"
+  | "lunar-crystallize"
+  | "stellar-swirl";
 
 export type TransformativeReaction =
   | "overloaded"
@@ -99,7 +103,7 @@ export type TransformativeReaction =
 export type LunarReaction = "lunar-charged" | "lunar-bloom" | "lunar-crystallize";
 export type StellarReaction = "stellar-conduct" | "stellar-swirl";
 export type SpecialReaction = LunarReaction | StellarReaction;
-export type Reaction = DirectHitReaction | TransformativeReaction | SpecialReaction;
+export type Reaction = HitReaction | TransformativeReaction | SpecialReaction;
 
 export type SpecialReactionMode = "direct" | "indirect";
 
@@ -139,18 +143,12 @@ export type ConstantFactor = {
   value: number;
 };
 
-export type StatFactor =
-  | {
-      type: "stat";
-      subject: CharacterSubject;
-      stat: CharacterStatKey;
-    }
-  | {
-      type: "stat-above-baseline";
-      subject: CharacterSubject;
-      stat: CharacterStatKey;
-      baseline: number;
-    };
+export type StatFactor = {
+  type: "stat";
+  subject: CharacterSubject;
+  stat: CharacterStatKey;
+  baseline?: number;
+};
 
 export type InputFactor = {
   type: "input";
@@ -504,7 +502,7 @@ export type ValueResolutionContext = {
 export type AttackDamageInstance = {
   type: "attack";
   definition: AttackDefinition;
-  reaction?: DirectHitReaction;
+  reaction?: HitReaction;
   /**
    * Final element of this particular damage instance,
    * after infusion/conversion has been resolved.
@@ -519,16 +517,16 @@ export type TransformativeReactionDamageInstance = {
   element: DamageElement;
 };
 
-export type IndirectSpecialReactionDamageInstance = {
-  type: "indirect-special-reaction";
-  reaction: SpecialReaction;
+export type SpecialReactionProcDamageInstance = {
+  type: "special-reaction-proc";
+  reaction: SpecialReactionProc;
   element: DamageElement; // stellar-swirl
 };
 
 export type DamageInstance =
   | AttackDamageInstance
   | TransformativeReactionDamageInstance
-  | IndirectSpecialReactionDamageInstance;
+  | SpecialReactionProcDamageInstance;
 
 export type EvaluationContext = {
   attacker: CharacterState;
