@@ -4,11 +4,11 @@ import type {
   CharacterState,
   EvaluationContext,
   ResolvedContribution,
-  SpecialReaction,
+  SpecialReactionProc
 } from "@/engine/types/core";
 
-import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 import { buildIndirectSpecialReactionDamageInputs } from "./build-indirect-special-reaction-damage-inputs";
+import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 
 function makeCharacter(
   overrides: Partial<CharacterState["calculation"]["properties"]> = {},
@@ -58,7 +58,7 @@ function makeCharacter(
 function makeEvaluation(
   options: {
     attacker?: CharacterState;
-    reaction?: SpecialReaction;
+    reaction?: SpecialReactionProc;
     element?: "anemo" | "cryo" | "electro" | "geo";
     enemyLevel?: number;
     resistance?: number;
@@ -224,28 +224,6 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
     );
 
     expect(result.resistanceMultiplier).toBeCloseTo(1.15);
-  });
-
-  it("rejects indirect lunar-bloom", () => {
-    expect(() =>
-      buildIndirectSpecialReactionDamageInputs(
-        makeEvaluation({
-          reaction: "lunar-bloom",
-        }),
-        [],
-      ),
-    ).toThrow("lunar-bloom does not support indirect special reaction damage");
-  });
-
-  it("rejects indirect stellar-conduct", () => {
-    expect(() =>
-      buildIndirectSpecialReactionDamageInputs(
-        makeEvaluation({
-          reaction: "stellar-conduct",
-        }),
-        [],
-      ),
-    ).toThrow("stellar-conduct does not support indirect special reaction damage");
   });
 
   it("rejects a non-indirect-special damage instance", () => {
