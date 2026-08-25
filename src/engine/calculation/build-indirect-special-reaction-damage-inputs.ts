@@ -17,15 +17,15 @@ import { resolveSpecialReactionCoefficient } from "./util/special-reaction-helpe
 
 export function buildIndirectSpecialReactionDamageInputs(
   instance: SpecialReactionProcDamageInstance,
-  member: CharacterState,
+  contributor: CharacterState,
   enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): IndirectSpecialReactionDamageInputs {
-  const em = stats.read(member, "em");
+  const em = stats.read(contributor, "em");
 
   return {
-    levelMultiplier: getReactionLevelMultiplier(member.level),
+    levelMultiplier: getReactionLevelMultiplier(contributor.level),
     reactionCoefficient: resolveSpecialReactionCoefficient(
       instance.reaction,
       "indirect",
@@ -36,8 +36,9 @@ export function buildIndirectSpecialReactionDamageInputs(
     reactionBaseDamageBonus: sumContributions(contributions, "specialReactionBaseDamageBonus"),
     reactionAdditiveBaseDamage: sumContributions(contributions, "reactionAdditiveBaseDamage"),
     elevation: 1 + sumContributions(contributions, "elevation"),
-    critRate: stats.read(member, "critRate") + sumContributions(contributions, "critRate"),
-    critDamage: stats.read(member, "critDamage") + sumContributions(contributions, "critDamage"),
+    critRate: stats.read(contributor, "critRate") + sumContributions(contributions, "critRate"),
+    critDamage:
+      stats.read(contributor, "critDamage") + sumContributions(contributions, "critDamage"),
     defenseMultiplier: resolveSpecialDefenseMultiplier(enemy, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(enemy, instance.element, contributions),
   };

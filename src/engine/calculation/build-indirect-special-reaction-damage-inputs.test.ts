@@ -15,15 +15,15 @@ function buildIndirectSpecialReactionDamageInputs(
   evaluation: EvaluationContext,
   contributions: readonly ResolvedContribution[],
 ) {
-  const [member] = evaluation.party;
-  if (member === undefined) throw new Error("Expected a contributor");
+  const [contributor] = evaluation.party;
+  if (contributor === undefined) throw new Error("Expected a contributor");
   if (evaluation.instance.type !== "special-reaction-proc") {
     throw new Error("Expected indirect special reaction damage instance");
   }
-  const stats = createStatResolver(evaluation, member);
+  const stats = createStatResolver(evaluation, contributor);
   return buildIndirectSpecialReactionDamageInputsExplicit(
     evaluation.instance,
-    member,
+    contributor,
     evaluation.enemy,
     contributions,
     stats,

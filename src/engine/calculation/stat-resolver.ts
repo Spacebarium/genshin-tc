@@ -63,26 +63,26 @@ export function createStatResolver(
   }
 
   function resolveTarget(
-    member: CharacterState,
+    character: CharacterState,
     target: CharacterStatComponent,
     mode: ReadMode,
   ): number {
-    let total = member.properties[target];
+    let total = character.properties[target];
 
     for (const owner of evaluation.party) {
       for (const effect of owner.activeEffects) {
-        total += resolveEffectTarget(effect, owner, member, target, mode);
+        total += resolveEffectTarget(effect, owner, character, target, mode);
       }
     }
 
     for (const effect of evaluation.teamEffects) {
-      total += resolveEffectTarget(effect, undefined, member, target, mode);
+      total += resolveEffectTarget(effect, undefined, character, target, mode);
     }
 
     return total;
   }
 
-  function resolveStat(member: CharacterState, stat: CharacterStatKey, mode: ReadMode): number {
+  function resolveStat(character: CharacterState, stat: CharacterStatKey, mode: ReadMode): number {
     switch (stat) {
       case "baseHp":
       case "baseAtk":
@@ -92,36 +92,39 @@ export function createStatResolver(
       case "critDamage":
       case "energyRecharge":
       case "healingBonus":
-        return resolveTarget(member, stat, mode);
+        return resolveTarget(character, stat, mode);
 
       case "hp":
         return (
-          resolveTarget(member, "baseHp", mode) * (1 + resolveTarget(member, "hpPercent", mode)) +
-          resolveTarget(member, "flatHp", mode)
+          resolveTarget(character, "baseHp", mode) *
+            (1 + resolveTarget(character, "hpPercent", mode)) +
+          resolveTarget(character, "flatHp", mode)
         );
 
       case "atk":
         return (
-          resolveTarget(member, "baseAtk", mode) * (1 + resolveTarget(member, "atkPercent", mode)) +
-          resolveTarget(member, "flatAtk", mode)
+          resolveTarget(character, "baseAtk", mode) *
+            (1 + resolveTarget(character, "atkPercent", mode)) +
+          resolveTarget(character, "flatAtk", mode)
         );
 
       case "def":
         return (
-          resolveTarget(member, "baseDef", mode) * (1 + resolveTarget(member, "defPercent", mode)) +
-          resolveTarget(member, "flatDef", mode)
+          resolveTarget(character, "baseDef", mode) *
+            (1 + resolveTarget(character, "defPercent", mode)) +
+          resolveTarget(character, "flatDef", mode)
         );
     }
 
     return assertNever(stat);
   }
 
-  function read(member: CharacterState, stat: CharacterStatKey): number {
-    return resolveStat(member, stat, "total");
+  function read(character: CharacterState, stat: CharacterStatKey): number {
+    return resolveStat(character, stat, "total");
   }
 
-  function readNonExtra(member: CharacterState, stat: CharacterStatKey): number {
-    return resolveStat(member, stat, "non-extra");
+  function readNonExtra(character: CharacterState, stat: CharacterStatKey): number {
+    return resolveStat(character, stat, "non-extra");
   }
 
   const stats: StatResolver = { read, readNonExtra };

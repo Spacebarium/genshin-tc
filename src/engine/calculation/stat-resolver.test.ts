@@ -58,10 +58,10 @@ describe("StatResolver", () => {
     ];
     const evaluation = makeEvaluation([character], effects);
     const stats = createStatResolver(evaluation, evaluation.party[0]);
-    const member = evaluation.party[0];
+    const characterState = evaluation.party[0];
 
-    expect(stats.read(member, "atk")).toBe(160);
-    expect(stats.readNonExtra(member, "atk")).toBe(150);
+    expect(stats.read(characterState, "atk")).toBe(160);
+    expect(stats.readNonExtra(characterState, "atk")).toBe(150);
   });
 
   it("supports an extra write derived from a non-extra composite read", () => {
@@ -81,10 +81,10 @@ describe("StatResolver", () => {
     ]);
     const evaluation = makeEvaluation([character], [effect]);
     const stats = createStatResolver(evaluation, evaluation.party[0]);
-    const member = evaluation.party[0];
+    const characterState = evaluation.party[0];
 
-    expect(stats.readNonExtra(member, "atk")).toBe(100);
-    expect(stats.read(member, "atk")).toBe(110);
+    expect(stats.readNonExtra(characterState, "atk")).toBe(100);
+    expect(stats.read(characterState, "atk")).toBe(110);
   });
 
   it("uses the containing party member as the effect owner", () => {
@@ -109,10 +109,10 @@ describe("StatResolver", () => {
     const character = makeCharacter("attacker", { baseAtk: 100 });
     const evaluation = makeEvaluation([character], []);
     const stats = createStatResolver(evaluation, evaluation.party[0]);
-    const member = evaluation.party[0];
+    const characterState = evaluation.party[0];
 
-    expect(stats.read(member, "atk")).toBe(100);
+    expect(stats.read(characterState, "atk")).toBe(100);
     character.properties.flatAtk = 25;
-    expect(stats.read(member, "atk")).toBe(125);
+    expect(stats.read(characterState, "atk")).toBe(125);
   });
 });
