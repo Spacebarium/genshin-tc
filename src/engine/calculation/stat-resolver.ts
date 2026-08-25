@@ -24,9 +24,6 @@ export function createStatResolver(
   evaluation: EvaluationContext,
   damageOwner: CharacterState,
 ): StatResolver {
-  if (evaluation.party.length === 0 || evaluation.party.length > 4) {
-    throw new Error(`Expected a party containing 1 to 4 members`);
-  }
   function createValueContext(
     recipient: CharacterState,
     effect: ActiveEffect,

@@ -7,10 +7,7 @@ import type {
 } from "@/engine/types/core";
 import { DAMAGE_ELEMENTS } from "@/engine/constants/elements";
 import { makeCharacter } from "@/engine/testing/make-character";
-import {
-  readCharacterProperty,
-  readElementDamageBonus,
-} from "@/engine/calculation/read-character-stat";
+import { readElementDamageBonus } from "@/engine/calculation/character-properties";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 
 function makeState(
@@ -72,15 +69,6 @@ function readCharacterStat(character: ResolvedCharacter, stat: CharacterStatKey)
 
   return createStatResolver(evaluation, owner).read(owner, stat);
 }
-
-describe("readCharacterProperty", () => {
-  it("reads a materialized property directly", () => {
-    const state = makeState({ baseAtk: 1234 });
-
-    expect(readCharacterProperty(state, "baseAtk")).toBe(1234);
-    expect(readCharacterProperty(state, "pyroDamageBonus")).toBe(0);
-  });
-});
 
 describe("readCharacterStat", () => {
   it("reads base ATK without including ATK% or flat ATK", () => {

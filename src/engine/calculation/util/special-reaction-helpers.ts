@@ -9,7 +9,7 @@ type SpecialReactionCoefficientData = {
   readonly indirect?: number;
 };
 
-export const SPECIAL_REACTION_COEFFICIENTS = {
+const SPECIAL_REACTION_COEFFICIENTS = {
   "lunar-charged": { direct: 3, indirect: 3 },
   "lunar-bloom": { direct: 1 },
   "lunar-crystallize": { direct: 1.6, indirect: 1.6 },

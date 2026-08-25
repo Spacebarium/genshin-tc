@@ -1,16 +1,11 @@
 import type {
   Applicability,
-  AttackDamageInstance,
+  DamageInstance,
   EvaluationContext,
   Reaction,
-  SpecialReactionProcDamageInstance,
-  TransformativeReactionDamageInstance,
 } from "@/engine/types/core";
 
-type DamagePayload =
-  AttackDamageInstance | TransformativeReactionDamageInstance | SpecialReactionProcDamageInstance;
-
-function getDamageReaction(damage: DamagePayload): Reaction | undefined {
+function getDamageReaction(damage: DamageInstance): Reaction | undefined {
   switch (damage.type) {
     case "attack":
       if (damage.definition.damageFormula.type === "direct-special") {

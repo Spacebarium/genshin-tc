@@ -2,10 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { IndirectSpecialReactionContributionResult } from "@/engine/types/core";
 
-import {
-  aggregateIndirectSpecialReactionDamage,
-  INDIRECT_SPECIAL_CONTRIBUTION_WEIGHTS,
-} from "./aggregate-indirect-special-reaction-damage";
+import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-special-reaction-damage";
 
 function contribution(
   nonCrit: number,
@@ -20,10 +17,6 @@ function contribution(
 }
 
 describe("aggregateIndirectSpecialReactionDamage", () => {
-  it("uses the canonical indirect contribution weights", () => {
-    expect(INDIRECT_SPECIAL_CONTRIBUTION_WEIGHTS).toEqual([0.6, 0.3, 0.05, 0.05]);
-  });
-
   it("applies only the first weight for one contributor", () => {
     const result = aggregateIndirectSpecialReactionDamage([contribution(100, 200, 0.5)]);
 

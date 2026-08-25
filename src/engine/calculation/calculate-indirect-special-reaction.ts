@@ -18,17 +18,14 @@ export function calculateIndirectSpecialReaction(
     throw new Error(`Indirect special reactions require an ownerless reaction instance`);
   }
   const instance = evaluation.instance;
-  const contributionResults = contributors.map((member) => {
-    if (!evaluation.party.includes(member)) {
-      throw new Error(`Indirect special reaction contributor must belong to the evaluation party`);
-    }
-    const stats = createStatResolver(evaluation, member);
-    const contributions = resolveActiveContributions(evaluation, member, stats);
+  const contributionResults = contributors.map((contributor) => {
+    const stats = createStatResolver(evaluation, contributor);
+    const contributions = resolveActiveContributions(evaluation, contributor, stats);
 
     return calculateIndirectSpecialReactionContribution(
       buildIndirectSpecialReactionDamageInputs(
         instance,
-        member,
+        contributor,
         evaluation.enemy,
         contributions,
         stats,

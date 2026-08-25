@@ -1,6 +1,6 @@
 import type { DamageResult, IndirectSpecialReactionContributionResult } from "@/engine/types/core";
 
-export const INDIRECT_SPECIAL_CONTRIBUTION_WEIGHTS = [0.6, 0.3, 0.05, 0.05] as const;
+const INDIRECT_SPECIAL_CONTRIBUTION_WEIGHTS = [0.6, 0.3, 0.05, 0.05] as const;
 
 function aggregateRealizedContributions(damages: readonly number[]): number {
   const ranked = [...damages].sort((a, b) => b - a);

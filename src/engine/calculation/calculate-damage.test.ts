@@ -4,59 +4,10 @@ import type {
   AttackDefinition,
   CharacterState,
   EvaluationContext,
-  ResolvedContribution,
 } from "@/engine/types/core";
 
 import { calculateDamage } from "./calculate-damage";
-import { calculateStandardAttack as calculateStandardAttackExplicit } from "./calculate-standard-attack";
-import { calculateDirectSpecialReactionAttack as calculateDirectSpecialReactionAttackExplicit } from "./calculate-direct-special-reaction-attack";
-import { calculateTransformativeReaction as calculateTransformativeReactionExplicit } from "./calculate-transformative-reaction";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
-import { createStatResolver } from "./stat-resolver";
-
-function calculateStandardAttack(
-  evaluation: EvaluationContext,
-  contributions: readonly ResolvedContribution[],
-) {
-  if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
-  const stats = createStatResolver(evaluation, evaluation.instance.owner);
-  return calculateStandardAttackExplicit(
-    evaluation.instance,
-    evaluation.enemy,
-    contributions,
-    stats,
-  );
-}
-
-function calculateDirectSpecialReactionAttack(
-  evaluation: EvaluationContext,
-  contributions: readonly ResolvedContribution[],
-) {
-  if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
-  const stats = createStatResolver(evaluation, evaluation.instance.owner);
-  return calculateDirectSpecialReactionAttackExplicit(
-    evaluation.instance,
-    evaluation.enemy,
-    contributions,
-    stats,
-  );
-}
-
-function calculateTransformativeReaction(
-  evaluation: EvaluationContext,
-  contributions: readonly ResolvedContribution[],
-) {
-  if (evaluation.instance.type !== "transformative-reaction") {
-    throw new Error("Expected transformative reaction damage context");
-  }
-  const stats = createStatResolver(evaluation, evaluation.instance.owner);
-  return calculateTransformativeReactionExplicit(
-    evaluation.instance,
-    evaluation.enemy,
-    contributions,
-    stats,
-  );
-}
 
 function makeCharacter(): CharacterState {
   return {
@@ -197,15 +148,8 @@ function makeIndirectSpecialEvaluation(): EvaluationContext {
 }
 
 describe("calculateDamage routing", () => {
-  it("routes a standard attack to calculateStandardAttack and produces the expected result", () => {
+  it("calculates standard attack damage", () => {
     const evaluation = makeStandardEvaluation();
-    if (evaluation.instance.type !== "attack") throw new Error("Expected attack damage");
-    evaluation.party = [
-      { ...makeCharacter(), activeEffects: [] },
-      evaluation.instance.owner,
-    ];
-
-    expect(calculateDamage(evaluation)).toEqual(calculateStandardAttack(evaluation, []));
 
     const result = calculateDamage(evaluation);
 
@@ -216,12 +160,8 @@ describe("calculateDamage routing", () => {
     expect(result.average).toBeCloseTo(nonCrit * 1.5);
   });
 
-  it("routes a direct-special attack to calculateDirectSpecialReactionAttack", () => {
+  it("calculates direct-special attack damage", () => {
     const evaluation = makeDirectSpecialEvaluation();
-
-    expect(calculateDamage(evaluation)).toEqual(
-      calculateDirectSpecialReactionAttack(evaluation, []),
-    );
 
     const result = calculateDamage(evaluation);
 
@@ -232,10 +172,8 @@ describe("calculateDamage routing", () => {
     expect(result.average).toBeCloseTo(nonCrit * 1.5);
   });
 
-  it("routes a transformative reaction to calculateTransformativeReaction", () => {
+  it("calculates transformative reaction damage", () => {
     const evaluation = makeTransformativeEvaluation();
-
-    expect(calculateDamage(evaluation)).toEqual(calculateTransformativeReaction(evaluation, []));
 
     const result = calculateDamage(evaluation);
 

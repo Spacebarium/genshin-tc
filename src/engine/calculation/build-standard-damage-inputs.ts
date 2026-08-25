@@ -14,7 +14,7 @@ import {
   sumContributions,
 } from "@/engine/calculation/util/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
-import { readElementDamageBonus } from "./read-character-stat";
+import { readElementDamageBonus } from "./character-properties";
 import { resolveValue } from "./resolve-value";
 import type { StatResolver } from "./stat-resolver";
 
@@ -181,7 +181,7 @@ export function buildStandardDamageInputs(
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): StandardDamageInputs {
-  const attackerMember = instance.owner;
+  const attacker = instance.owner;
 
   if (instance.definition.damageFormula.type !== "standard") {
     throw new Error(
@@ -190,7 +190,7 @@ export function buildStandardDamageInputs(
   }
 
   const reactionModifiers = resolveReactionModifiers(
-    attackerMember,
+    attacker,
     instance,
     contributions,
     stats,
@@ -201,12 +201,12 @@ export function buildStandardDamageInputs(
     additiveBaseDamage:
       resolveAdditiveBaseDamage(instance, contributions, stats) +
       reactionModifiers.additiveBaseDamage,
-    damageBonus: resolveDamageBonus(attackerMember, instance.element, contributions),
-    critRate: stats.read(attackerMember, "critRate") + sumContributions(contributions, "critRate"),
+    damageBonus: resolveDamageBonus(attacker, instance.element, contributions),
+    critRate: stats.read(attacker, "critRate") + sumContributions(contributions, "critRate"),
     critDamage:
-      stats.read(attackerMember, "critDamage") + sumContributions(contributions, "critDamage"),
+      stats.read(attacker, "critDamage") + sumContributions(contributions, "critDamage"),
     defenseMultiplier: resolveDefenseMultiplier(
-      attackerMember.level,
+      attacker.level,
       enemy.level,
       contributions,
     ),

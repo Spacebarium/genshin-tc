@@ -4,6 +4,7 @@ import { makeCharacter } from "@/engine/testing/make-character";
 import type {
   ActiveEffect,
   AttackDefinition,
+  CharacterState,
   Contribution,
   InputState,
   EffectRecipientScope,
@@ -11,15 +12,16 @@ import type {
   ResolvedCharacter,
 } from "@/engine/types/core";
 
-import {
-  resolveEffectContributions as resolveEffectContributionsExplicit,
-  type EffectContributionResolutionContext,
-} from "./resolve-effect-contributions";
+import { resolveEffectContributions as resolveEffectContributionsExplicit } from "./resolve-effect-contributions";
 import { createStatResolver } from "./stat-resolver";
 
 function resolveEffectContributions(
   effect: ActiveEffect,
-  context: Omit<EffectContributionResolutionContext, "stats">,
+  context: {
+    evaluation: EvaluationContext;
+    effectOwner?: CharacterState;
+    recipient: CharacterState;
+  },
 ) {
   const stats = createStatResolver(context.evaluation, context.recipient);
   return resolveEffectContributionsExplicit(effect, { ...context, stats });

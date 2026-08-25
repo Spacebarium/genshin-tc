@@ -1,7 +1,6 @@
 import type {
   ActiveEffect,
   CharacterState,
-  Contribution,
   EvaluationContext,
   ResolvedContribution,
   ValueResolutionContext,
@@ -17,30 +16,12 @@ import {
   matchesRecipientScope,
 } from "./util/effect-resolution-helpers";
 
-export type EffectContributionResolutionContext = {
+type EffectContributionResolutionContext = {
   evaluation: EvaluationContext;
   stats: StatResolver;
   effectOwner?: CharacterState;
   recipient: CharacterState;
 };
-
-function resolveContribution(
-  contribution: Contribution,
-  effect: ActiveEffect,
-  context: EffectContributionResolutionContext,
-  valueContext: ValueResolutionContext,
-): ResolvedContribution | null {
-  if (getContributionResolutionKind(contribution) !== "contextual") return null;
-  if (!matchesCondition(contribution.condition, effect.inputs)) return null;
-  if (!matchesApplicability(contribution.appliesTo, context.evaluation)) return null;
-
-  return {
-    target: contribution.target,
-    value: resolveValue(contribution.value, valueContext),
-    source: createContributionSource(effect, context.effectOwner),
-    label: contribution.label,
-  };
-}
 
 export function resolveEffectContributions(
   effect: ActiveEffect,
@@ -60,8 +41,16 @@ export function resolveEffectContributions(
 
   const resolved: ResolvedContribution[] = [];
   for (const contribution of effect.definition.contributions ?? []) {
-    const result = resolveContribution(contribution, effect, context, valueContext);
-    if (result) resolved.push(result);
+    if (getContributionResolutionKind(contribution) !== "contextual") continue;
+    if (!matchesCondition(contribution.condition, effect.inputs)) continue;
+    if (!matchesApplicability(contribution.appliesTo, context.evaluation)) continue;
+
+    resolved.push({
+      target: contribution.target,
+      value: resolveValue(contribution.value, valueContext),
+      source: createContributionSource(effect, effectOwner),
+      label: contribution.label,
+    });
   }
   return resolved;
 }

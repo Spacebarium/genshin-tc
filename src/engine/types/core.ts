@@ -79,7 +79,6 @@ export type BaseStatKey = "hp" | "atk" | "def";
 export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
 export type TalentKey = "normal" | "skill" | "burst";
 export type AttackCategory = "normal" | "charged" | "plunge" | "skill" | "burst";
-export type CritMode = "average" | "crit" | "non-crit";
 
 export type AmplifyingReaction = "vaporize" | "melt";
 export type CatalyzeReaction = "aggravate" | "spread";
@@ -446,7 +445,6 @@ export type InputValue = boolean | number;
 export type InputState = Readonly<Record<string, InputValue>>;
 export type EffectInputState = InputState;
 export type AttackInputState = InputState;
-export type CharacterEffectState = Record<string, EffectInputState>;
 
 /**
  * Runtime state of one character participating in a calculation.
