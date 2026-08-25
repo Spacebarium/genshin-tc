@@ -9,7 +9,24 @@ import type {
 } from "@/engine/types/core";
 
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
-import { buildTransformativeReactionDamageInputs } from "./build-transformative-reaction-damage-inputs";
+import { buildTransformativeReactionDamageInputs as buildTransformativeReactionDamageInputsExplicit } from "./build-transformative-reaction-damage-inputs";
+import { createStatResolver } from "./stat-resolver";
+
+function buildTransformativeReactionDamageInputs(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "transformative-reaction") {
+    throw new Error("Expected transformative reaction damage context");
+  }
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return buildTransformativeReactionDamageInputsExplicit(
+    evaluation,
+    evaluation.instance,
+    contributions,
+    stats,
+  );
+}
 
 function makeCharacter(
   id: string,

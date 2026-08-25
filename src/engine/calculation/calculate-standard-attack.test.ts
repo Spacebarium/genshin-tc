@@ -9,7 +9,17 @@ import type {
 } from "@/engine/types/core";
 
 import { makeCharacter } from "@/engine/testing/make-character";
-import { calculateStandardAttack } from "./calculate-standard-attack";
+import { calculateStandardAttack as calculateStandardAttackExplicit } from "./calculate-standard-attack";
+import { createStatResolver } from "./stat-resolver";
+
+function calculateStandardAttack(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return calculateStandardAttackExplicit(evaluation, evaluation.instance, contributions, stats);
+}
 
 function talentMultiplier(talent: TalentKey, values: readonly number[]): ValueExpression {
   return {

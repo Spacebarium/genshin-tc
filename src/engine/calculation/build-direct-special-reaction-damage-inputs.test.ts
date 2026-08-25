@@ -8,7 +8,22 @@ import type {
   SpecialReaction,
 } from "@/engine/types/core";
 
-import { buildDirectSpecialReactionDamageInputs } from "./build-direct-special-reaction-damage-inputs";
+import { buildDirectSpecialReactionDamageInputs as buildDirectSpecialReactionDamageInputsExplicit } from "./build-direct-special-reaction-damage-inputs";
+import { createStatResolver } from "./stat-resolver";
+
+function buildDirectSpecialReactionDamageInputs(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return buildDirectSpecialReactionDamageInputsExplicit(
+    evaluation,
+    evaluation.instance,
+    contributions,
+    stats,
+  );
+}
 
 function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): CharacterState {
   return {

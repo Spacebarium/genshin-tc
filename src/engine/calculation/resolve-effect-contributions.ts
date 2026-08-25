@@ -7,7 +7,7 @@ import type {
   ValueResolutionContext,
 } from "@/engine/types/core";
 
-import { createStatResolver, type StatResolver } from "./stat-resolver";
+import type { StatResolver } from "./stat-resolver";
 import { matchesApplicability } from "./matches-applicability";
 import { matchesCondition } from "./matches-condition";
 import { resolveValue } from "./resolve-value";
@@ -19,7 +19,7 @@ import {
 
 export type EffectContributionResolutionContext = {
   evaluation: EvaluationContext;
-  stats?: StatResolver;
+  stats: StatResolver;
   effectOwner?: PartyMemberState;
   recipient: PartyMemberState;
 };
@@ -46,8 +46,7 @@ export function resolveEffectContributions(
   effect: ActiveEffect,
   context: EffectContributionResolutionContext,
 ): ResolvedContribution[] {
-  const { evaluation, effectOwner, recipient } = context;
-  const stats = context.stats ?? createStatResolver(evaluation, recipient);
+  const { effectOwner, recipient, stats } = context;
 
   if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner, recipient)) return [];
 

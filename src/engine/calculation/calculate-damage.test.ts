@@ -1,12 +1,57 @@
 import { describe, expect, it } from "vitest";
 
-import type { AttackDefinition, CharacterState, EvaluationContext } from "@/engine/types/core";
+import type {
+  AttackDefinition,
+  CharacterState,
+  EvaluationContext,
+  ResolvedContribution,
+} from "@/engine/types/core";
 
 import { calculateDamage } from "./calculate-damage";
-import { calculateStandardAttack } from "./calculate-standard-attack";
-import { calculateDirectSpecialReactionAttack } from "./calculate-direct-special-reaction-attack";
-import { calculateTransformativeReaction } from "./calculate-transformative-reaction";
+import { calculateStandardAttack as calculateStandardAttackExplicit } from "./calculate-standard-attack";
+import { calculateDirectSpecialReactionAttack as calculateDirectSpecialReactionAttackExplicit } from "./calculate-direct-special-reaction-attack";
+import { calculateTransformativeReaction as calculateTransformativeReactionExplicit } from "./calculate-transformative-reaction";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
+import { createStatResolver } from "./stat-resolver";
+
+function calculateStandardAttack(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return calculateStandardAttackExplicit(evaluation, evaluation.instance, contributions, stats);
+}
+
+function calculateDirectSpecialReactionAttack(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return calculateDirectSpecialReactionAttackExplicit(
+    evaluation,
+    evaluation.instance,
+    contributions,
+    stats,
+  );
+}
+
+function calculateTransformativeReaction(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "transformative-reaction") {
+    throw new Error("Expected transformative reaction damage context");
+  }
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return calculateTransformativeReactionExplicit(
+    evaluation,
+    evaluation.instance,
+    contributions,
+    stats,
+  );
+}
 
 function makeCharacter(): CharacterState {
   return {

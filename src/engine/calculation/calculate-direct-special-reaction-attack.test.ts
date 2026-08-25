@@ -1,8 +1,28 @@
 import { describe, expect, it } from "vitest";
 
-import type { AttackDefinition, CharacterState, EvaluationContext } from "@/engine/types/core";
+import type {
+  AttackDefinition,
+  CharacterState,
+  EvaluationContext,
+  ResolvedContribution,
+} from "@/engine/types/core";
 
-import { calculateDirectSpecialReactionAttack } from "./calculate-direct-special-reaction-attack";
+import { calculateDirectSpecialReactionAttack as calculateDirectSpecialReactionAttackExplicit } from "./calculate-direct-special-reaction-attack";
+import { createStatResolver } from "./stat-resolver";
+
+function calculateDirectSpecialReactionAttack(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return calculateDirectSpecialReactionAttackExplicit(
+    evaluation,
+    evaluation.instance,
+    contributions,
+    stats,
+  );
+}
 
 function makeCharacter(): CharacterState {
   return {

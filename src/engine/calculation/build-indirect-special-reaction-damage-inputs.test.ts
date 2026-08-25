@@ -7,8 +7,24 @@ import type {
   SpecialReactionProc,
 } from "@/engine/types/core";
 
-import { buildIndirectSpecialReactionDamageInputs } from "./build-indirect-special-reaction-damage-inputs";
+import { buildIndirectSpecialReactionDamageInputs as buildIndirectSpecialReactionDamageInputsExplicit } from "./build-indirect-special-reaction-damage-inputs";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
+import { createStatResolver } from "./stat-resolver";
+
+function buildIndirectSpecialReactionDamageInputs(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  const [member] = evaluation.party;
+  if (member === undefined) throw new Error("Expected a contributor");
+  const stats = createStatResolver(evaluation, member);
+  return buildIndirectSpecialReactionDamageInputsExplicit(
+    evaluation,
+    member,
+    contributions,
+    stats,
+  );
+}
 
 function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): CharacterState {
   return {

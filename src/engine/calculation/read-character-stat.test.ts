@@ -64,7 +64,7 @@ function readCharacterStat(character: CharacterState, stat: CharacterStatKey): n
     enemy: { level: 90, resistances: {} },
   };
 
-  return createStatResolver(evaluation).read(evaluation.party[0], stat);
+  return createStatResolver(evaluation, owner).read(owner, stat);
 }
 
 describe("readCharacterProperty", () => {

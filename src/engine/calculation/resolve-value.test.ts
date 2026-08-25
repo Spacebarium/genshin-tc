@@ -39,7 +39,7 @@ function makeValueContext(input: TestValueContext): ValueResolutionContext {
     },
     enemy: { level: 90, resistances: {} },
   };
-  const stats = createStatResolver(evaluation);
+  const stats = createStatResolver(evaluation, owner);
   const memberOf = (character: CharacterState) => party[indexOf(character)];
 
   return {

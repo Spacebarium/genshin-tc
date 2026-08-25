@@ -16,7 +16,7 @@ import {
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 import { readElementDamageBonus } from "./read-character-stat";
 import { resolveValue } from "./resolve-value";
-import { createStatResolver, type StatResolver } from "./stat-resolver";
+import type { StatResolver } from "./stat-resolver";
 
 function resolveAdditiveBaseDamage(
   instance: AttackDamageInstance,
@@ -175,26 +175,11 @@ function resolveReactionModifiers(
 
 export function buildStandardDamageInputs(
   evaluation: EvaluationContext,
-  instanceOrContributions: AttackDamageInstance | readonly ResolvedContribution[],
-  contributionsOrStats?: readonly ResolvedContribution[] | StatResolver,
-  maybeStats?: StatResolver,
+  instance: AttackDamageInstance,
+  contributions: readonly ResolvedContribution[],
+  stats: StatResolver,
 ): StandardDamageInputs {
   const { enemy } = evaluation;
-  const instance = (
-    Array.isArray(instanceOrContributions) ? evaluation.instance : instanceOrContributions
-  ) as AttackDamageInstance;
-  const contributions = Array.isArray(instanceOrContributions)
-    ? instanceOrContributions
-    : (contributionsOrStats as readonly ResolvedContribution[]);
-  if (instance.type !== "attack") {
-    throw new Error(`Expected attack instance, got ${instance.type}`);
-  }
-  const stats =
-    maybeStats ??
-    (!Array.isArray(instanceOrContributions) && !Array.isArray(contributionsOrStats)
-      ? (contributionsOrStats as StatResolver)
-      : undefined) ??
-    createStatResolver(evaluation, instance.owner);
   const attackerMember = instance.owner;
   const attacker = attackerMember.character;
 

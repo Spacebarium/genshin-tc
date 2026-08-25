@@ -3,7 +3,24 @@ import { describe, expect, it } from "vitest";
 import type { CharacterState, EvaluationContext, ResolvedContribution } from "@/engine/types/core";
 
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
-import { calculateTransformativeReaction } from "./calculate-transformative-reaction";
+import { calculateTransformativeReaction as calculateTransformativeReactionExplicit } from "./calculate-transformative-reaction";
+import { createStatResolver } from "./stat-resolver";
+
+function calculateTransformativeReaction(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "transformative-reaction") {
+    throw new Error("Expected transformative reaction damage context");
+  }
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return calculateTransformativeReactionExplicit(
+    evaluation,
+    evaluation.instance,
+    contributions,
+    stats,
+  );
+}
 
 function makeCharacter(): CharacterState {
   return {

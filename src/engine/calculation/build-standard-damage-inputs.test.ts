@@ -10,7 +10,22 @@ import type {
 } from "@/engine/types/core";
 
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
-import { buildStandardDamageInputs } from "./build-standard-damage-inputs";
+import { buildStandardDamageInputs as buildStandardDamageInputsExplicit } from "./build-standard-damage-inputs";
+import { createStatResolver } from "./stat-resolver";
+
+function buildStandardDamageInputs(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return buildStandardDamageInputsExplicit(
+    evaluation,
+    evaluation.instance,
+    contributions,
+    stats,
+  );
+}
 
 function makeCharacter(
   id: string,

@@ -11,7 +11,19 @@ import type {
   EvaluationContext,
 } from "@/engine/types/core";
 
-import { resolveEffectContributions } from "./resolve-effect-contributions";
+import {
+  resolveEffectContributions as resolveEffectContributionsExplicit,
+  type EffectContributionResolutionContext,
+} from "./resolve-effect-contributions";
+import { createStatResolver } from "./stat-resolver";
+
+function resolveEffectContributions(
+  effect: ActiveEffect,
+  context: Omit<EffectContributionResolutionContext, "stats">,
+) {
+  const stats = createStatResolver(context.evaluation, context.recipient);
+  return resolveEffectContributionsExplicit(effect, { ...context, stats });
+}
 
 const pyroBurst: AttackDefinition = {
   id: "test-burst",

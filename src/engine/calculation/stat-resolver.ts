@@ -22,19 +22,11 @@ type ReadMode = "total" | "non-extra";
 
 export function createStatResolver(
   evaluation: EvaluationContext,
-  owner?: PartyMemberState,
+  damageOwner: PartyMemberState,
 ): StatResolver {
   if (evaluation.party.length === 0 || evaluation.party.length > 4) {
     throw new Error(`Expected a party containing 1 to 4 members`);
   }
-  const damageOwner =
-    owner ??
-    (evaluation.instance.type === "special-reaction-proc" ? undefined : evaluation.instance.owner);
-  if (damageOwner === undefined) {
-    throw new Error(`A damage owner is required to resolve character stats`);
-  }
-  const resolvedDamageOwner = damageOwner;
-
   function createValueContext(
     recipient: PartyMemberState,
     effect: ActiveEffect,
@@ -42,7 +34,7 @@ export function createStatResolver(
   ): ValueResolutionContext {
     return {
       effectOwner,
-      damageOwner: resolvedDamageOwner,
+      damageOwner,
       recipient,
       inputs: effect.inputs,
       stats,

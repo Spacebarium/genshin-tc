@@ -9,9 +9,49 @@ import type {
 } from "@/engine/types/core";
 import { makeCharacter } from "@/engine/testing/make-character";
 
-import { buildStandardDamageInputs } from "./build-standard-damage-inputs";
-import { buildDirectSpecialReactionDamageInputs } from "./build-direct-special-reaction-damage-inputs";
-import { buildTransformativeReactionDamageInputs } from "./build-transformative-reaction-damage-inputs";
+import { buildStandardDamageInputs as buildStandardDamageInputsExplicit } from "./build-standard-damage-inputs";
+import { buildDirectSpecialReactionDamageInputs as buildDirectSpecialReactionDamageInputsExplicit } from "./build-direct-special-reaction-damage-inputs";
+import { buildTransformativeReactionDamageInputs as buildTransformativeReactionDamageInputsExplicit } from "./build-transformative-reaction-damage-inputs";
+import { createStatResolver } from "./stat-resolver";
+
+function buildStandardDamageInputs(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return buildStandardDamageInputsExplicit(evaluation, evaluation.instance, contributions, stats);
+}
+
+function buildDirectSpecialReactionDamageInputs(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return buildDirectSpecialReactionDamageInputsExplicit(
+    evaluation,
+    evaluation.instance,
+    contributions,
+    stats,
+  );
+}
+
+function buildTransformativeReactionDamageInputs(
+  evaluation: EvaluationContext,
+  contributions: readonly ResolvedContribution[],
+) {
+  if (evaluation.instance.type !== "transformative-reaction") {
+    throw new Error("Expected transformative reaction damage context");
+  }
+  const stats = createStatResolver(evaluation, evaluation.instance.owner);
+  return buildTransformativeReactionDamageInputsExplicit(
+    evaluation,
+    evaluation.instance,
+    contributions,
+    stats,
+  );
+}
 
 function makeStandardEvaluation(
   element: DamageElement,

@@ -12,32 +12,15 @@ import {
   resolveSpecialDefenseMultiplier,
   sumContributions,
 } from "@/engine/calculation/util/calculation-helpers";
-import { createStatResolver, type StatResolver } from "./stat-resolver";
+import type { StatResolver } from "./stat-resolver";
 
 export function buildDirectSpecialReactionDamageInputs(
   evaluation: EvaluationContext,
-  instanceOrContributions: AttackDamageInstance | readonly ResolvedContribution[],
-  contributionsOrStats?: readonly ResolvedContribution[] | StatResolver,
-  maybeStats?: StatResolver,
+  instance: AttackDamageInstance,
+  contributions: readonly ResolvedContribution[],
+  stats: StatResolver,
 ): DirectSpecialReactionDamageInputs {
   const { enemy } = evaluation;
-  const instance = (
-    Array.isArray(instanceOrContributions) ? evaluation.instance : instanceOrContributions
-  ) as AttackDamageInstance;
-
-  if (instance.type !== "attack") {
-    throw new Error(`Expected attack damage instance, got ${instance.type}`);
-  }
-
-  const contributions = Array.isArray(instanceOrContributions)
-    ? instanceOrContributions
-    : (contributionsOrStats as readonly ResolvedContribution[]);
-  const stats =
-    maybeStats ??
-    (!Array.isArray(instanceOrContributions) && !Array.isArray(contributionsOrStats)
-      ? (contributionsOrStats as StatResolver)
-      : undefined) ??
-    createStatResolver(evaluation, instance.owner);
 
   const formula = instance.definition.damageFormula;
 
