@@ -1,7 +1,7 @@
 import type {
   AttackDamageInstance,
   DirectSpecialReactionDamageInputs,
-  EvaluationContext,
+  EnemyState,
   ResolvedContribution,
 } from "@/engine/types/core";
 
@@ -15,12 +15,11 @@ import {
 import type { StatResolver } from "./stat-resolver";
 
 export function buildDirectSpecialReactionDamageInputs(
-  evaluation: EvaluationContext,
   instance: AttackDamageInstance,
+  enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): DirectSpecialReactionDamageInputs {
-  const { enemy } = evaluation;
 
   const formula = instance.definition.damageFormula;
 

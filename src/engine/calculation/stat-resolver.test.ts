@@ -23,7 +23,7 @@ function makeEvaluation(
   ownerIndex = 0,
 ): EvaluationContext {
   const party = characters.map((character, index) => ({
-    character,
+    ...character,
     activeEffects: index === 0 ? effects : [],
   }));
   return {

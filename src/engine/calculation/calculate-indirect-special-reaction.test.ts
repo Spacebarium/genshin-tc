@@ -10,15 +10,14 @@ function makeCharacter(
 ): CharacterState {
   return {
     id,
-    character: {
-      level: 90,
-      constellation: 0,
-      talentLevels: {
-        normal: 10,
-        skill: 10,
-        burst: 10,
-      },
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 10,
+      skill: 10,
+      burst: 10,
     },
+    activeEffects: [],
     properties: {
       baseHp: 0,
       flatHp: 0,
@@ -52,7 +51,7 @@ function makeCharacter(
 
 function makeEvaluation(characters: readonly CharacterState[]): EvaluationContext {
   return {
-    party: characters.map((character) => ({ character, activeEffects: [] })),
+    party: characters,
     teamEffects: [],
     instance: {
       type: "special-reaction-proc",

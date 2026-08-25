@@ -21,8 +21,8 @@ function buildTransformativeReactionDamageInputs(
   }
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildTransformativeReactionDamageInputsExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -34,15 +34,14 @@ function makeCharacter(
 ): CharacterState {
   return {
     id,
-    character: {
-      level: 90,
-      constellation: 0,
-      talentLevels: {
-        normal: 1,
-        skill: 1,
-        burst: 1,
-      },
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 1,
+      skill: 1,
+      burst: 1,
     },
+    activeEffects: [],
     properties: {
       baseHp: 0,
       flatHp: 0,
@@ -87,17 +86,17 @@ function makeEvaluation(
   const attacker = makeCharacter("attacker", {
     em: options.em ?? 0,
   });
-  attacker.character.level = options.level ?? 90;
+  attacker.level = options.level ?? 90;
   const element = options.element ?? "dendro";
 
   return {
-    party: [{ character: attacker, activeEffects: [] }],
+    party: [{ ...attacker, activeEffects: [] }],
     teamEffects: [],
     instance: {
       type: "transformative-reaction",
         reaction,
         element,
-      owner: { character: attacker, activeEffects: [] }
+      owner: { ...attacker, activeEffects: [] }
     },
     enemy: {
       level: options.enemyLevel ?? 90,
@@ -198,8 +197,8 @@ describe("buildTransformativeReactionDamageInputs", () => {
   it("uses transformative reaction crit only", () => {
     const evaluation = makeEvaluation("hyperbloom");
 
-    evaluation.party[0].character.properties.critRate = 0.8;
-    evaluation.party[0].character.properties.critDamage = 2;
+    evaluation.party[0].properties.critRate = 0.8;
+    evaluation.party[0].properties.critDamage = 2;
 
     const result = buildTransformativeReactionDamageInputs(evaluation, [
       contribution("critRate", 0.25),
@@ -265,8 +264,8 @@ describe("buildTransformativeReactionDamageInputs", () => {
   it("ignores ordinary damage bonus and attacker crit", () => {
     const evaluation = makeEvaluation("hyperbloom");
 
-    evaluation.party[0].character.properties.critRate = 0.8;
-    evaluation.party[0].character.properties.critDamage = 2;
+    evaluation.party[0].properties.critRate = 0.8;
+    evaluation.party[0].properties.critDamage = 2;
 
     const result = buildTransformativeReactionDamageInputs(evaluation, [
       contribution("damageBonus", 5),
@@ -290,7 +289,7 @@ describe("buildTransformativeReactionDamageInputs", () => {
 
   it("rejects non-transformative damage context", () => {
     const evaluation: EvaluationContext = {
-      party: [{ character: makeCharacter("attacker"), activeEffects: [] }],
+      party: [{ ...makeCharacter("attacker"), activeEffects: [] }],
       teamEffects: [],
       instance: {
       type: "attack",
@@ -306,7 +305,7 @@ describe("buildTransformativeReactionDamageInputs", () => {
           },
           element: "pyro",
           inputs: {},
-      owner: { character: makeCharacter("attacker"), activeEffects: [] }
+      owner: { ...makeCharacter("attacker"), activeEffects: [] }
     },
     enemy: {
         level: 90,

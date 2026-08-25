@@ -1,7 +1,7 @@
 import type {
+  CharacterState,
   DamageResult,
   EvaluationContext,
-  PartyMemberState,
 } from "@/engine/types/core";
 
 import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-special-reaction-damage";
@@ -12,11 +12,12 @@ import { createStatResolver } from "./stat-resolver";
 
 export function calculateIndirectSpecialReaction(
   evaluation: EvaluationContext,
-  contributors: readonly PartyMemberState[],
+  contributors: readonly CharacterState[],
 ): DamageResult {
   if (evaluation.instance.type !== "special-reaction-proc") {
     throw new Error(`Indirect special reactions require an ownerless reaction instance`);
   }
+  const instance = evaluation.instance;
   const contributionResults = contributors.map((member) => {
     if (!evaluation.party.includes(member)) {
       throw new Error(`Indirect special reaction contributor must belong to the evaluation party`);
@@ -25,7 +26,13 @@ export function calculateIndirectSpecialReaction(
     const contributions = resolveActiveContributions(evaluation, member, stats);
 
     return calculateIndirectSpecialReactionContribution(
-      buildIndirectSpecialReactionDamageInputs(evaluation, member, contributions, stats),
+      buildIndirectSpecialReactionDamageInputs(
+        instance,
+        member,
+        evaluation.enemy,
+        contributions,
+        stats,
+      ),
     );
   });
 

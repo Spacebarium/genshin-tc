@@ -2,7 +2,7 @@ import type { DamageElement } from "@/engine/constants/elements";
 import type {
   AttackDamageInstance,
   CharacterState,
-  EvaluationContext,
+  EnemyState,
   ResolvedContribution,
   StandardDamageInputs,
 } from "@/engine/types/core";
@@ -40,7 +40,10 @@ function resolveDamageBonus(
   element: DamageElement,
   contributions: readonly ResolvedContribution[],
 ): number {
-  return readElementDamageBonus(attacker, element) + sumContributions(contributions, "damageBonus");
+  return (
+    readElementDamageBonus(attacker, element) +
+    sumContributions(contributions, "damageBonus")
+  );
 }
 
 function resolveDefenseMultiplier(
@@ -125,7 +128,6 @@ function resolveCatalyzeAdditiveBaseDamage(
 
 function resolveReactionModifiers(
   attacker: CharacterState,
-  attackerMember: EvaluationContext["party"][number],
   instance: AttackDamageInstance,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
@@ -142,7 +144,7 @@ function resolveReactionModifiers(
     };
   }
 
-  const em = stats.read(attackerMember, "em");
+  const em = stats.read(attacker, "em");
   const reactionBonus = sumContributions(contributions, "reactionBonus");
 
   switch (reaction) {
@@ -164,7 +166,7 @@ function resolveReactionModifiers(
         additiveBaseDamage: resolveCatalyzeAdditiveBaseDamage(
           reaction,
           instance.element,
-          attacker.character.level,
+          attacker.level,
           em,
           reactionBonus,
         ),
@@ -174,14 +176,12 @@ function resolveReactionModifiers(
 }
 
 export function buildStandardDamageInputs(
-  evaluation: EvaluationContext,
   instance: AttackDamageInstance,
+  enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): StandardDamageInputs {
-  const { enemy } = evaluation;
   const attackerMember = instance.owner;
-  const attacker = attackerMember.character;
 
   if (instance.definition.damageFormula.type !== "standard") {
     throw new Error(
@@ -190,7 +190,6 @@ export function buildStandardDamageInputs(
   }
 
   const reactionModifiers = resolveReactionModifiers(
-    attacker,
     attackerMember,
     instance,
     contributions,
@@ -202,12 +201,12 @@ export function buildStandardDamageInputs(
     additiveBaseDamage:
       resolveAdditiveBaseDamage(instance, contributions, stats) +
       reactionModifiers.additiveBaseDamage,
-    damageBonus: resolveDamageBonus(attacker, instance.element, contributions),
+    damageBonus: resolveDamageBonus(attackerMember, instance.element, contributions),
     critRate: stats.read(attackerMember, "critRate") + sumContributions(contributions, "critRate"),
     critDamage:
       stats.read(attackerMember, "critDamage") + sumContributions(contributions, "critDamage"),
     defenseMultiplier: resolveDefenseMultiplier(
-      attacker.character.level,
+      attackerMember.level,
       enemy.level,
       contributions,
     ),

@@ -1,19 +1,17 @@
-import type { CharacterPropertyKey, CharacterState } from "@/engine/types/core";
+import type { CharacterPropertyKey, ResolvedCharacter } from "@/engine/types/core";
 
 export function makeCharacter(
   id?: string,
   properties: Partial<Record<CharacterPropertyKey, number>> = {},
-): CharacterState {
+): ResolvedCharacter {
   return {
     id: id ?? "test",
-    character: {
-      level: 90,
-      constellation: 0,
-      talentLevels: {
-        normal: 1,
-        skill: 1,
-        burst: 1,
-      },
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 1,
+      skill: 1,
+      burst: 1,
     },
 
     weapon: {

@@ -24,7 +24,12 @@ function buildStandardDamageInputs(
 ) {
   if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
-  return buildStandardDamageInputsExplicit(evaluation, evaluation.instance, contributions, stats);
+  return buildStandardDamageInputsExplicit(
+    evaluation.instance,
+    evaluation.enemy,
+    contributions,
+    stats,
+  );
 }
 
 function buildDirectSpecialReactionDamageInputs(
@@ -34,8 +39,8 @@ function buildDirectSpecialReactionDamageInputs(
   if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildDirectSpecialReactionDamageInputsExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -50,8 +55,8 @@ function buildTransformativeReactionDamageInputs(
   }
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildTransformativeReactionDamageInputsExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -96,7 +101,7 @@ function makeStandardEvaluation(
   category: AttackCategory,
 ): EvaluationContext {
   const attacker = makeCharacter("attacker");
-  const owner = { character: attacker, activeEffects: [] };
+  const owner = { ...attacker, activeEffects: [] };
 
   return {
     party: [owner],
@@ -120,7 +125,7 @@ function makeDirectSpecialEvaluation(
   category: AttackCategory = "skill",
 ): EvaluationContext {
   const attacker = makeCharacter("attacker");
-  const owner = { character: attacker, activeEffects: [] };
+  const owner = { ...attacker, activeEffects: [] };
 
   return {
     party: [owner],
@@ -151,7 +156,7 @@ function makeTransformativeEvaluation(
   element: DamageElement,
 ): EvaluationContext {
   const attacker = makeCharacter("attacker");
-  const owner = { character: attacker, activeEffects: [] };
+  const owner = { ...attacker, activeEffects: [] };
 
   return {
     party: [owner],

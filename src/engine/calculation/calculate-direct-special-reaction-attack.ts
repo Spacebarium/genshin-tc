@@ -1,7 +1,7 @@
 import type {
   AttackDamageInstance,
   DamageResult,
-  EvaluationContext,
+  EnemyState,
   ResolvedContribution,
 } from "@/engine/types/core";
 
@@ -10,12 +10,12 @@ import { calculateDirectSpecialReactionDamage } from "./calculate-direct-special
 import type { StatResolver } from "./stat-resolver";
 
 export function calculateDirectSpecialReactionAttack(
-  evaluation: EvaluationContext,
   instance: AttackDamageInstance,
+  enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): DamageResult {
   return calculateDirectSpecialReactionDamage(
-    buildDirectSpecialReactionDamageInputs(evaluation, instance, contributions, stats),
+    buildDirectSpecialReactionDamageInputs(instance, enemy, contributions, stats),
   );
 }

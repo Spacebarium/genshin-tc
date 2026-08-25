@@ -451,22 +451,24 @@ export type CharacterEffectState = Record<string, EffectInputState>;
 /**
  * Runtime state of one character participating in a calculation.
  */
-export type CharacterState = {
+export type ResolvedCharacter = {
   id: string;
-  character: {
-    level: number;
-    constellation: number;
-    talentLevels: TalentLevels;
-  };
+  level: number;
+  constellation: number;
+  talentLevels: TalentLevels;
   weapon: {
     refinement: number;
   };
   properties: Record<CharacterPropertyKey, number>;
 };
 
+export type CharacterState = ResolvedCharacter & {
+  activeEffects: readonly ActiveEffect[];
+};
+
 export type StatResolver = {
-  read(member: PartyMemberState, stat: CharacterStatKey): number;
-  readNonExtra(member: PartyMemberState, stat: CharacterStatKey): number;
+  read(character: CharacterState, stat: CharacterStatKey): number;
+  readNonExtra(character: CharacterState, stat: CharacterStatKey): number;
 };
 
 /**
@@ -477,9 +479,9 @@ export type StatResolver = {
  * - the owner of the attack
  */
 export type ValueResolutionContext = {
-  effectOwner?: PartyMemberState;
-  damageOwner: PartyMemberState;
-  recipient: PartyMemberState;
+  effectOwner?: CharacterState;
+  damageOwner: CharacterState;
+  recipient: CharacterState;
   inputs: InputState;
   stats: StatResolver;
 };
@@ -490,7 +492,7 @@ export type ValueResolutionContext = {
 
 export type AttackDamageInstance = {
   type: "attack";
-  owner: PartyMemberState;
+  owner: CharacterState;
   definition: AttackDefinition;
   reaction?: HitReaction;
   /**
@@ -503,7 +505,7 @@ export type AttackDamageInstance = {
 
 export type TransformativeReactionDamageInstance = {
   type: "transformative-reaction";
-  owner: PartyMemberState;
+  owner: CharacterState;
   reaction: TransformativeReaction;
   element: DamageElement;
 };
@@ -520,7 +522,7 @@ export type DamageInstance =
   | SpecialReactionProcDamageInstance;
 
 export type EvaluationContext = {
-  party: readonly PartyMemberState[];
+  party: readonly CharacterState[];
   teamEffects: readonly ActiveEffect[];
   instance: DamageInstance;
   enemy: EnemyState;
@@ -666,11 +668,6 @@ export type DamageResult = {
 
 export type ArtifactStats = {
   properties: Partial<Record<CharacterPropertyKey, number>>;
-};
-
-export type PartyMemberState = {
-  character: CharacterState;
-  activeEffects: readonly ActiveEffect[];
 };
 
 export type IndirectSpecialReactionContributionResult = {

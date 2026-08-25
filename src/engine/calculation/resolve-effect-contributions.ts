@@ -1,8 +1,8 @@
 import type {
   ActiveEffect,
+  CharacterState,
   Contribution,
   EvaluationContext,
-  PartyMemberState,
   ResolvedContribution,
   ValueResolutionContext,
 } from "@/engine/types/core";
@@ -20,8 +20,8 @@ import {
 export type EffectContributionResolutionContext = {
   evaluation: EvaluationContext;
   stats: StatResolver;
-  effectOwner?: PartyMemberState;
-  recipient: PartyMemberState;
+  effectOwner?: CharacterState;
+  recipient: CharacterState;
 };
 
 function resolveContribution(

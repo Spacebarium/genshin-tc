@@ -18,7 +18,12 @@ function calculateStandardAttack(
 ) {
   if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
-  return calculateStandardAttackExplicit(evaluation, evaluation.instance, contributions, stats);
+  return calculateStandardAttackExplicit(
+    evaluation.instance,
+    evaluation.enemy,
+    contributions,
+    stats,
+  );
 }
 
 function talentMultiplier(talent: TalentKey, values: readonly number[]): ValueExpression {
@@ -65,7 +70,7 @@ function makeEvaluation(attack: AttackDefinition): EvaluationContext {
   });
 
   attacker.properties.hydroDamageBonus = 0.466;
-  const owner = { character: attacker, activeEffects: [] };
+  const owner = { ...attacker, activeEffects: [] };
 
   return {
     party: [owner],
@@ -163,8 +168,8 @@ describe("calculateStandardAttack", () => {
       inputs: {},
     };
 
-    evaluation.party[0].character.properties.hydroDamageBonus = 0;
-    evaluation.party[0].character.properties.pyroDamageBonus = 0.5;
+    evaluation.party[0].properties.hydroDamageBonus = 0;
+    evaluation.party[0].properties.pyroDamageBonus = 0.5;
     evaluation.enemy.resistances.pyro = 0.1;
 
     const contributions = [

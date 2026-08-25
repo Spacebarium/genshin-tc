@@ -20,7 +20,12 @@ function calculateStandardAttack(
 ) {
   if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
-  return calculateStandardAttackExplicit(evaluation, evaluation.instance, contributions, stats);
+  return calculateStandardAttackExplicit(
+    evaluation.instance,
+    evaluation.enemy,
+    contributions,
+    stats,
+  );
 }
 
 function calculateDirectSpecialReactionAttack(
@@ -30,8 +35,8 @@ function calculateDirectSpecialReactionAttack(
   if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return calculateDirectSpecialReactionAttackExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -46,8 +51,8 @@ function calculateTransformativeReaction(
   }
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return calculateTransformativeReactionExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -56,15 +61,14 @@ function calculateTransformativeReaction(
 function makeCharacter(): CharacterState {
   return {
     id: "attacker",
-    character: {
-      level: 90,
-      constellation: 0,
-      talentLevels: {
-        normal: 10,
-        skill: 10,
-        burst: 10,
-      },
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 10,
+      skill: 10,
+      burst: 10,
     },
+    activeEffects: [],
     properties: {
       baseHp: 0,
       flatHp: 0,
@@ -120,7 +124,7 @@ function makeDirectSpecialAttack(): AttackDefinition {
 function makeStandardEvaluation(): EvaluationContext {
   const attacker = makeCharacter();
   attacker.properties.hydroDamageBonus = 0.466;
-  const owner = { character: attacker, activeEffects: [] };
+  const owner = { ...attacker, activeEffects: [] };
 
   return {
     party: [owner],
@@ -140,7 +144,7 @@ function makeStandardEvaluation(): EvaluationContext {
 }
 
 function makeDirectSpecialEvaluation(): EvaluationContext {
-  const owner = { character: makeCharacter(), activeEffects: [] };
+  const owner = { ...makeCharacter(), activeEffects: [] };
   return {
     party: [owner],
     teamEffects: [],
@@ -159,7 +163,7 @@ function makeDirectSpecialEvaluation(): EvaluationContext {
 }
 
 function makeTransformativeEvaluation(): EvaluationContext {
-  const owner = { character: makeCharacter(), activeEffects: [] };
+  const owner = { ...makeCharacter(), activeEffects: [] };
   return {
     party: [owner],
     teamEffects: [],
@@ -178,7 +182,7 @@ function makeTransformativeEvaluation(): EvaluationContext {
 
 function makeIndirectSpecialEvaluation(): EvaluationContext {
   return {
-    party: [{ character: makeCharacter(), activeEffects: [] }],
+    party: [{ ...makeCharacter(), activeEffects: [] }],
     teamEffects: [],
     instance: {
       type: "special-reaction-proc",
@@ -197,7 +201,7 @@ describe("calculateDamage routing", () => {
     const evaluation = makeStandardEvaluation();
     if (evaluation.instance.type !== "attack") throw new Error("Expected attack damage");
     evaluation.party = [
-      { character: makeCharacter(), activeEffects: [] },
+      { ...makeCharacter(), activeEffects: [] },
       evaluation.instance.owner,
     ];
 

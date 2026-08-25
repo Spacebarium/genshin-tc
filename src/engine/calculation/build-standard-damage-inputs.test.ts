@@ -20,8 +20,8 @@ function buildStandardDamageInputs(
   if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildStandardDamageInputsExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -33,15 +33,14 @@ function makeCharacter(
 ): CharacterState {
   return {
     id,
-    character: {
-      level: 90,
-      constellation: 0,
-      talentLevels: {
-        normal: 10,
-        skill: 10,
-        burst: 10,
-      },
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 10,
+      skill: 10,
+      burst: 10,
     },
+    activeEffects: [],
     properties: {
       baseHp: 0,
       flatHp: 0,
@@ -123,7 +122,7 @@ function makeEvaluation(
   const element = options.element ?? "pyro";
 
   return {
-    party: [{ character: attacker, activeEffects: [] }],
+    party: [{ ...attacker, activeEffects: [] }],
     teamEffects: [],
     instance: {
       type: "attack",
@@ -131,7 +130,7 @@ function makeEvaluation(
         element,
         reaction: options.reaction,
         inputs: {},
-      owner: { character: attacker, activeEffects: [] }
+      owner: { ...attacker, activeEffects: [] }
     },
     enemy: {
       level: options.enemyLevel ?? 90,
@@ -199,7 +198,7 @@ describe("buildStandardDamageInputs", () => {
   it("uses the talent matching the attack category", () => {
     const attacker = makeCharacter("attacker");
 
-    attacker.character.talentLevels.skill = 2;
+    attacker.talentLevels.skill = 2;
 
     const attack = makeAttack({
       baseDamageScalings: [
@@ -459,13 +458,13 @@ describe("buildStandardDamageInputs", () => {
 
   it("rejects non-attack damage context", () => {
     const evaluation: EvaluationContext = {
-      party: [{ character: makeCharacter("attacker"), activeEffects: [] }],
+      party: [{ ...makeCharacter("attacker"), activeEffects: [] }],
       teamEffects: [],
       instance: {
       type: "transformative-reaction",
           reaction: "hyperbloom",
           element: "dendro",
-      owner: { character: makeCharacter("attacker"), activeEffects: [] }
+      owner: { ...makeCharacter("attacker"), activeEffects: [] }
     },
     enemy: {
         level: 90,

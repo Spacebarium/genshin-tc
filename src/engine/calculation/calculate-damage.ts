@@ -20,10 +20,15 @@ export function calculateDamage(evaluation: EvaluationContext): DamageResult {
 
       switch (damageFormula.type) {
         case "standard":
-          return calculateStandardAttack(evaluation, instance, contributions, stats);
+          return calculateStandardAttack(instance, evaluation.enemy, contributions, stats);
 
         case "direct-special":
-          return calculateDirectSpecialReactionAttack(evaluation, instance, contributions, stats);
+          return calculateDirectSpecialReactionAttack(
+            instance,
+            evaluation.enemy,
+            contributions,
+            stats,
+          );
 
         default:
           return assertNever(damageFormula);
@@ -36,7 +41,7 @@ export function calculateDamage(evaluation: EvaluationContext): DamageResult {
       }
       const stats = createStatResolver(evaluation, instance.owner);
       const contributions = resolveActiveContributions(evaluation, instance.owner, stats);
-      return calculateTransformativeReaction(evaluation, instance, contributions, stats);
+      return calculateTransformativeReaction(instance, evaluation.enemy, contributions, stats);
     }
 
     case "special-reaction-proc":

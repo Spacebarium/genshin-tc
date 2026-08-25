@@ -15,8 +15,8 @@ function calculateTransformativeReaction(
   }
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return calculateTransformativeReactionExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -25,15 +25,14 @@ function calculateTransformativeReaction(
 function makeCharacter(): CharacterState {
   return {
     id: "attacker",
-    character: {
-      level: 90,
-      constellation: 0,
-      talentLevels: {
-        normal: 1,
-        skill: 1,
-        burst: 1,
-      },
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 1,
+      skill: 1,
+      burst: 1,
     },
+    activeEffects: [],
     properties: {
       baseHp: 0,
       flatHp: 0,
@@ -78,13 +77,13 @@ function contribution(target: ResolvedContribution["target"], value: number): Re
 describe("calculateTransformativeReaction", () => {
   it("calculates transformative reaction damage end to end", () => {
     const evaluation: EvaluationContext = {
-      party: [{ character: makeCharacter(), activeEffects: [] }],
+      party: [{ ...makeCharacter(), activeEffects: [] }],
       teamEffects: [],
       instance: {
       type: "transformative-reaction",
           reaction: "hyperbloom",
           element: "dendro",
-      owner: { character: makeCharacter(), activeEffects: [] }
+      owner: { ...makeCharacter(), activeEffects: [] }
     },
     enemy: {
         level: 90,
@@ -109,13 +108,13 @@ describe("calculateTransformativeReaction", () => {
     attacker.properties.em = 1000;
 
     const evaluation: EvaluationContext = {
-      party: [{ character: attacker, activeEffects: [] }],
+      party: [{ ...attacker, activeEffects: [] }],
       teamEffects: [],
       instance: {
       type: "transformative-reaction",
           reaction: "hyperbloom",
           element: "dendro",
-      owner: { character: attacker, activeEffects: [] }
+      owner: { ...attacker, activeEffects: [] }
     },
     enemy: {
         level: 90,

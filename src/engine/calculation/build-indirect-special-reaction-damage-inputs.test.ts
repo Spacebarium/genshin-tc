@@ -17,10 +17,14 @@ function buildIndirectSpecialReactionDamageInputs(
 ) {
   const [member] = evaluation.party;
   if (member === undefined) throw new Error("Expected a contributor");
+  if (evaluation.instance.type !== "special-reaction-proc") {
+    throw new Error("Expected indirect special reaction damage instance");
+  }
   const stats = createStatResolver(evaluation, member);
   return buildIndirectSpecialReactionDamageInputsExplicit(
-    evaluation,
+    evaluation.instance,
     member,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -29,15 +33,14 @@ function buildIndirectSpecialReactionDamageInputs(
 function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): CharacterState {
   return {
     id: "attacker",
-    character: {
-      level: 90,
-      constellation: 0,
-      talentLevels: {
-        normal: 10,
-        skill: 10,
-        burst: 10,
-      },
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 10,
+      skill: 10,
+      burst: 10,
     },
+    activeEffects: [],
     properties: {
       baseHp: 0,
       flatHp: 0,
@@ -83,7 +86,7 @@ function makeEvaluation(
   const element = options.element ?? "anemo";
 
   return {
-    party: [{ character: attacker, activeEffects: [] }],
+    party: [{ ...attacker, activeEffects: [] }],
     teamEffects: [],
     instance: {
       type: "special-reaction-proc",
@@ -243,13 +246,13 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
 
   it("rejects a non-indirect-special damage instance", () => {
     const evaluation: EvaluationContext = {
-      party: [{ character: makeCharacter(), activeEffects: [] }],
+      party: [{ ...makeCharacter(), activeEffects: [] }],
       teamEffects: [],
       instance: {
       type: "transformative-reaction",
           reaction: "hyperbloom",
           element: "dendro",
-      owner: { character: makeCharacter(), activeEffects: [] }
+      owner: { ...makeCharacter(), activeEffects: [] }
     },
     enemy: {
         level: 90,

@@ -1,8 +1,9 @@
 import type {
-  EvaluationContext,
+  CharacterState,
+  EnemyState,
   IndirectSpecialReactionDamageInputs,
-  PartyMemberState,
   ResolvedContribution,
+  SpecialReactionProcDamageInstance,
 } from "@/engine/types/core";
 
 import {
@@ -15,21 +16,16 @@ import type { StatResolver } from "./stat-resolver";
 import { resolveSpecialReactionCoefficient } from "./util/special-reaction-helpers";
 
 export function buildIndirectSpecialReactionDamageInputs(
-  evaluation: EvaluationContext,
-  member: PartyMemberState,
+  instance: SpecialReactionProcDamageInstance,
+  member: CharacterState,
+  enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): IndirectSpecialReactionDamageInputs {
-  const { enemy, instance } = evaluation;
-
-  if (instance.type !== "special-reaction-proc") {
-    throw new Error(`Expected indirect special reaction damage instance`);
-  }
-
   const em = stats.read(member, "em");
 
   return {
-    levelMultiplier: getReactionLevelMultiplier(member.character.character.level),
+    levelMultiplier: getReactionLevelMultiplier(member.level),
     reactionCoefficient: resolveSpecialReactionCoefficient(
       instance.reaction,
       "indirect",

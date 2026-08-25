@@ -39,14 +39,14 @@ function makeContext(
     | TransformativeReactionDamageInstance
     | SpecialReactionProcDamageInstance = {
     type: "attack",
-    owner: { character: makeCharacter(), activeEffects: [] },
+    owner: { ...makeCharacter(), activeEffects: [] },
     definition: pyroBurst,
     element: "pyro",
     inputs: {},
   },
 ): EvaluationContext {
   const character = makeCharacter();
-  const owner = { character, activeEffects: [] };
+  const owner = { ...character, activeEffects: [] };
   const instance = damage.type === "special-reaction-proc" ? damage : { ...damage, owner };
 
   return {
@@ -168,7 +168,7 @@ describe("attack applicability", () => {
         },
         makeContext({
           type: "transformative-reaction",
-          owner: { character: makeCharacter(), activeEffects: [] },
+          owner: { ...makeCharacter(), activeEffects: [] },
           reaction: "overloaded",
           element: "pyro",
         }),
@@ -201,7 +201,7 @@ describe("attack applicability", () => {
         },
         makeContext({
           type: "attack",
-          owner: { character: makeCharacter(), activeEffects: [] },
+          owner: { ...makeCharacter(), activeEffects: [] },
           definition: pyroBurst,
           element: "pyro",
           reaction: "vaporize",
@@ -245,7 +245,7 @@ describe("attack applicability", () => {
         },
         makeContext({
           type: "transformative-reaction",
-          owner: { character: makeCharacter(), activeEffects: [] },
+          owner: { ...makeCharacter(), activeEffects: [] },
           reaction: "hyperbloom",
           element: "dendro",
         }),
@@ -276,7 +276,7 @@ describe("attack applicability", () => {
         },
         makeContext({
           type: "attack",
-          owner: { character: makeCharacter(), activeEffects: [] },
+          owner: { ...makeCharacter(), activeEffects: [] },
           definition: directLunarChargedAttack,
           element: "electro",
           inputs: {},
@@ -288,7 +288,7 @@ describe("attack applicability", () => {
   it("requires both attack and reaction applicability to match", () => {
     const context = makeContext({
       type: "attack",
-      owner: { character: makeCharacter(), activeEffects: [] },
+      owner: { ...makeCharacter(), activeEffects: [] },
       definition: pyroBurst,
       element: "pyro",
       reaction: "vaporize",

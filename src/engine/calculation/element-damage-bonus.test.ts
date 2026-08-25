@@ -20,7 +20,12 @@ function buildStandardDamageInputs(
 ) {
   if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
-  return buildStandardDamageInputsExplicit(evaluation, evaluation.instance, contributions, stats);
+  return buildStandardDamageInputsExplicit(
+    evaluation.instance,
+    evaluation.enemy,
+    contributions,
+    stats,
+  );
 }
 
 function buildDirectSpecialReactionDamageInputs(
@@ -30,8 +35,8 @@ function buildDirectSpecialReactionDamageInputs(
   if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildDirectSpecialReactionDamageInputsExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -46,8 +51,8 @@ function buildTransformativeReactionDamageInputs(
   }
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildTransformativeReactionDamageInputsExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -67,7 +72,7 @@ function makeStandardEvaluation(
     damageFormula: { type: "standard" },
     baseDamageScalings: [],
   };
-  const owner = { character: attacker, activeEffects: [] };
+  const owner = { ...attacker, activeEffects: [] };
 
   return {
     party: [owner],
@@ -94,7 +99,7 @@ function makeDirectSpecialEvaluation(element: DamageElement): EvaluationContext 
     damageFormula: { type: "direct-special", reaction: "lunar-charged" },
     baseDamageScalings: [],
   };
-  const owner = { character: attacker, activeEffects: [] };
+  const owner = { ...attacker, activeEffects: [] };
 
   return {
     party: [owner],
@@ -114,13 +119,13 @@ function makeTransformativeEvaluation(element: DamageElement): EvaluationContext
   const attacker = makeCharacter("attacker");
 
   return {
-    party: [{ character: attacker, activeEffects: [] }],
+    party: [{ ...attacker, activeEffects: [] }],
     teamEffects: [],
     instance: {
       type: "transformative-reaction",
       reaction: "hyperbloom",
       element,
-      owner: { character: attacker, activeEffects: [] },
+      owner: { ...attacker, activeEffects: [] },
     },
     enemy: { level: 90, resistances: { [element]: 0 } },
   };
@@ -140,11 +145,11 @@ describe("elemental damage bonus property", () => {
     attacker.properties.physicalDamageBonus = 0.3;
 
     const physical = makeStandardEvaluation("physical", "charged");
-    physical.party[0].character = attacker;
+    physical.party[0].properties = attacker.properties;
     expect(buildStandardDamageInputs(physical, []).damageBonus).toBeCloseTo(0.3);
 
     const pyro = makeStandardEvaluation("pyro", "charged");
-    pyro.party[0].character = attacker;
+    pyro.party[0].properties = attacker.properties;
     expect(buildStandardDamageInputs(pyro, []).damageBonus).toBeCloseTo(0);
   });
 
@@ -153,7 +158,7 @@ describe("elemental damage bonus property", () => {
     attacker.properties.pyroDamageBonus = 0.4;
 
     const pyro = makeStandardEvaluation("pyro", "normal");
-    pyro.party[0].character = attacker;
+    pyro.party[0].properties = attacker.properties;
 
     const result = buildStandardDamageInputs(pyro, [damageBonusContribution(0.2)]);
 
@@ -162,7 +167,7 @@ describe("elemental damage bonus property", () => {
 
   it("ignores elemental DMG bonus for direct-special damage", () => {
     const withBonus = makeDirectSpecialEvaluation("pyro");
-    withBonus.party[0].character.properties.pyroDamageBonus = 0.5;
+    withBonus.party[0].properties.pyroDamageBonus = 0.5;
 
     const without = makeDirectSpecialEvaluation("pyro");
 
@@ -173,7 +178,7 @@ describe("elemental damage bonus property", () => {
 
   it("ignores elemental DMG bonus for transformative damage", () => {
     const withBonus = makeTransformativeEvaluation("dendro");
-    withBonus.party[0].character.properties.dendroDamageBonus = 0.5;
+    withBonus.party[0].properties.dendroDamageBonus = 0.5;
 
     const without = makeTransformativeEvaluation("dendro");
 

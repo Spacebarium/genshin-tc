@@ -1,5 +1,5 @@
 import type {
-  EvaluationContext,
+  EnemyState,
   ResolvedContribution,
   TransformativeReaction,
   TransformativeReactionDamageInstance,
@@ -27,17 +27,16 @@ const REACTION_COEFFICIENTS: Readonly<Record<TransformativeReaction, number>> = 
 };
 
 export function buildTransformativeReactionDamageInputs(
-  evaluation: EvaluationContext,
   instance: TransformativeReactionDamageInstance,
+  enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): TransformativeReactionDamageInputs {
-  const { enemy } = evaluation;
   const attacker = instance.owner;
   const em = stats.read(attacker, "em");
 
   return {
-    levelMultiplier: getReactionLevelMultiplier(attacker.character.character.level),
+    levelMultiplier: getReactionLevelMultiplier(attacker.level),
     reactionCoefficient: REACTION_COEFFICIENTS[instance.reaction],
     emBonus: (16 * em) / (em + 2000),
     reactionBonus: sumContributions(contributions, "reactionBonus"),

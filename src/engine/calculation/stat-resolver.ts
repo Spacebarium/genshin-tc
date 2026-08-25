@@ -1,9 +1,9 @@
 import type {
   ActiveEffect,
+  CharacterState,
   CharacterStatComponent,
   CharacterStatKey,
   EvaluationContext,
-  PartyMemberState,
   StatResolver,
   ValueResolutionContext,
 } from "@/engine/types/core";
@@ -22,15 +22,15 @@ type ReadMode = "total" | "non-extra";
 
 export function createStatResolver(
   evaluation: EvaluationContext,
-  damageOwner: PartyMemberState,
+  damageOwner: CharacterState,
 ): StatResolver {
   if (evaluation.party.length === 0 || evaluation.party.length > 4) {
     throw new Error(`Expected a party containing 1 to 4 members`);
   }
   function createValueContext(
-    recipient: PartyMemberState,
+    recipient: CharacterState,
     effect: ActiveEffect,
-    effectOwner?: PartyMemberState,
+    effectOwner?: CharacterState,
   ): ValueResolutionContext {
     return {
       effectOwner,
@@ -43,8 +43,8 @@ export function createStatResolver(
 
   function resolveEffectTarget(
     effect: ActiveEffect,
-    effectOwner: PartyMemberState | undefined,
-    recipient: PartyMemberState,
+    effectOwner: CharacterState | undefined,
+    recipient: CharacterState,
     target: CharacterStatComponent,
     mode: ReadMode,
   ): number {
@@ -63,11 +63,11 @@ export function createStatResolver(
   }
 
   function resolveTarget(
-    member: PartyMemberState,
+    member: CharacterState,
     target: CharacterStatComponent,
     mode: ReadMode,
   ): number {
-    let total = member.character.properties[target];
+    let total = member.properties[target];
 
     for (const owner of evaluation.party) {
       for (const effect of owner.activeEffects) {
@@ -82,7 +82,7 @@ export function createStatResolver(
     return total;
   }
 
-  function resolveStat(member: PartyMemberState, stat: CharacterStatKey, mode: ReadMode): number {
+  function resolveStat(member: CharacterState, stat: CharacterStatKey, mode: ReadMode): number {
     switch (stat) {
       case "baseHp":
       case "baseAtk":
@@ -116,11 +116,11 @@ export function createStatResolver(
     return assertNever(stat);
   }
 
-  function read(member: PartyMemberState, stat: CharacterStatKey): number {
+  function read(member: CharacterState, stat: CharacterStatKey): number {
     return resolveStat(member, stat, "total");
   }
 
-  function readNonExtra(member: PartyMemberState, stat: CharacterStatKey): number {
+  function readNonExtra(member: CharacterState, stat: CharacterStatKey): number {
     return resolveStat(member, stat, "non-extra");
   }
 

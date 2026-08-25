@@ -17,8 +17,8 @@ function calculateDirectSpecialReactionAttack(
   if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return calculateDirectSpecialReactionAttackExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -27,15 +27,14 @@ function calculateDirectSpecialReactionAttack(
 function makeCharacter(): CharacterState {
   return {
     id: "attacker",
-    character: {
-      level: 90,
-      constellation: 0,
-      talentLevels: {
-        normal: 10,
-        skill: 10,
-        burst: 10,
-      },
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 10,
+      skill: 10,
+      burst: 10,
     },
+    activeEffects: [],
     properties: {
       baseHp: 0,
       flatHp: 0,
@@ -90,7 +89,7 @@ function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition
 }
 
 function makeEvaluation(): EvaluationContext {
-  const owner = { character: makeCharacter(), activeEffects: [] };
+  const owner = { ...makeCharacter(), activeEffects: [] };
   return {
     party: [owner],
     teamEffects: [],

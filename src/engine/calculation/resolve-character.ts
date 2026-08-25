@@ -1,10 +1,14 @@
 import type { GeneratedCharacterData } from "@/engine/types/character-data";
 import type { GeneratedWeaponData } from "@/engine/types/weapon-data";
-import type { ArtifactStats, CharacterPropertyKey, CharacterState } from "@/engine/types/core";
+import type {
+  ArtifactStats,
+  CharacterPropertyKey,
+  ResolvedCharacter,
+} from "@/engine/types/core";
 import { typedEntries } from "@/util/typed-entries";
 
 export function addCharacterProperty(
-  properties: CharacterState["properties"],
+  properties: ResolvedCharacter["properties"],
   property: CharacterPropertyKey,
   value: number,
 ): void {
@@ -15,7 +19,7 @@ export function resolveCharacterProgression(
   character: GeneratedCharacterData,
   level: number,
   ascension: number,
-): CharacterState["properties"] {
+): ResolvedCharacter["properties"] {
   const promotion = character.ascensions[ascension];
 
   if (!promotion) {
@@ -61,9 +65,9 @@ export function resolveCharacterProgression(
 }
 
 export function applyArtifactStats(
-  properties: CharacterState["properties"],
+  properties: ResolvedCharacter["properties"],
   artifacts: ArtifactStats,
-): CharacterState["properties"] {
+): ResolvedCharacter["properties"] {
   for (const [property, value] of typedEntries(artifacts.properties)) {
     addCharacterProperty(properties, property, value);
   }
@@ -72,11 +76,11 @@ export function applyArtifactStats(
 }
 
 export function applyWeaponStats(
-  properties: CharacterState["properties"],
+  properties: ResolvedCharacter["properties"],
   weapon: GeneratedWeaponData,
   level: number,
   ascension: number,
-): CharacterState["properties"] {
+): ResolvedCharacter["properties"] {
   const promotion = weapon.ascensions[ascension];
 
   if (!promotion) {

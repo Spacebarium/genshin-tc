@@ -1,7 +1,7 @@
 import type {
   AttackDamageInstance,
   DamageResult,
-  EvaluationContext,
+  EnemyState,
   ResolvedContribution,
 } from "@/engine/types/core";
 
@@ -10,12 +10,12 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
 import type { StatResolver } from "./stat-resolver";
 
 export function calculateStandardAttack(
-  evaluation: EvaluationContext,
   instance: AttackDamageInstance,
+  enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): DamageResult {
-  const inputs = buildStandardDamageInputs(evaluation, instance, contributions, stats);
+  const inputs = buildStandardDamageInputs(instance, enemy, contributions, stats);
 
   return calculateStandardDamage(inputs);
 }

@@ -1,10 +1,10 @@
 import type {
   ActiveEffect,
+  CharacterState,
   CharacterStatComponent,
   Contribution,
   ContributionSource,
   EffectRecipientScope,
-  PartyMemberState,
 } from "@/engine/types/core";
 
 import { assertNever } from "./resolver-helpers";
@@ -57,8 +57,8 @@ export function getContributionResolutionKind(contribution: Contribution): "stat
 
 export function matchesRecipientScope(
   scope: EffectRecipientScope,
-  owner: PartyMemberState | undefined,
-  recipient: PartyMemberState,
+  owner: CharacterState | undefined,
+  recipient: CharacterState,
 ): boolean {
   switch (scope) {
     case "source":
@@ -82,11 +82,11 @@ export function matchesRecipientScope(
 
 export function createContributionSource(
   effect: ActiveEffect,
-  owner: PartyMemberState | undefined,
+  owner: CharacterState | undefined,
 ): ContributionSource {
   return {
     type: "effect",
     effectId: effect.definition.id,
-    ownerId: owner?.character.id,
+    ownerId: owner?.id,
   };
 }

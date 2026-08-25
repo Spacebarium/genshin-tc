@@ -18,8 +18,8 @@ function buildDirectSpecialReactionDamageInputs(
   if (evaluation.instance.type !== "attack") throw new Error("Expected attack instance");
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildDirectSpecialReactionDamageInputsExplicit(
-    evaluation,
     evaluation.instance,
+    evaluation.enemy,
     contributions,
     stats,
   );
@@ -28,15 +28,14 @@ function buildDirectSpecialReactionDamageInputs(
 function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): CharacterState {
   return {
     id: "attacker",
-    character: {
-      level: 90,
-      constellation: 0,
-      talentLevels: {
-        normal: 10,
-        skill: 10,
-        burst: 10,
-      },
+    level: 90,
+    constellation: 0,
+    talentLevels: {
+      normal: 10,
+      skill: 10,
+      burst: 10,
     },
+    activeEffects: [],
     properties: {
       baseHp: 0,
       flatHp: 0,
@@ -108,14 +107,14 @@ function makeEvaluation(
   const element = options.element ?? "electro";
 
   return {
-    party: [{ character: attacker, activeEffects: [] }],
+    party: [{ ...attacker, activeEffects: [] }],
     teamEffects: [],
     instance: {
       type: "attack",
         definition: attack,
         element,
         inputs: {},
-      owner: { character: attacker, activeEffects: [] }
+      owner: { ...attacker, activeEffects: [] }
     },
     enemy: {
       level: options.enemyLevel ?? 90,
@@ -343,13 +342,13 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
 
   it("rejects a non-attack damage instance", () => {
     const evaluation: EvaluationContext = {
-      party: [{ character: makeCharacter(), activeEffects: [] }],
+      party: [{ ...makeCharacter(), activeEffects: [] }],
       teamEffects: [],
       instance: {
       type: "transformative-reaction",
           reaction: "hyperbloom",
           element: "dendro",
-      owner: { character: makeCharacter(), activeEffects: [] }
+      owner: { ...makeCharacter(), activeEffects: [] }
     },
     enemy: {
         level: 90,

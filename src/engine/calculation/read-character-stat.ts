@@ -1,8 +1,8 @@
 import type { DamageElement } from "@/engine/constants/elements";
-import type { CharacterPropertyKey, CharacterState } from "@/engine/types/core";
+import type { CharacterPropertyKey, ResolvedCharacter } from "@/engine/types/core";
 
 export function readCharacterProperty(
-  character: CharacterState,
+  character: ResolvedCharacter,
   property: CharacterPropertyKey,
 ): number {
   return character.properties[property];
@@ -19,6 +19,6 @@ export const DAMAGE_BONUS_PROPERTY_BY_ELEMENT = {
   pyro: "pyroDamageBonus",
 } satisfies Record<DamageElement, CharacterPropertyKey>;
 
-export function readElementDamageBonus(character: CharacterState, element: DamageElement): number {
+export function readElementDamageBonus(character: ResolvedCharacter, element: DamageElement): number {
   return readCharacterProperty(character, DAMAGE_BONUS_PROPERTY_BY_ELEMENT[element]);
 }

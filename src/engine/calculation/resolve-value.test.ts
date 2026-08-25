@@ -3,22 +3,22 @@ import { describe, expect, it } from "vitest";
 import { resolveValue } from "@/engine/calculation/resolve-value";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { CharacterState, ValueResolutionContext } from "@/engine/types/core";
+import type { ResolvedCharacter, ValueResolutionContext } from "@/engine/types/core";
 
 type TestValueContext = {
-  effectOwner?: CharacterState;
-  damageOwner: CharacterState;
-  recipient: CharacterState;
+  effectOwner?: ResolvedCharacter;
+  damageOwner: ResolvedCharacter;
+  recipient: ResolvedCharacter;
   inputs: ValueResolutionContext["inputs"];
 };
 
 function makeValueContext(input: TestValueContext): ValueResolutionContext {
   const characters = [input.effectOwner, input.damageOwner, input.recipient].filter(
-    (character, index, all): character is CharacterState =>
+    (character, index, all): character is ResolvedCharacter =>
       character !== undefined && all.indexOf(character) === index,
   );
-  const indexOf = (character: CharacterState): number => characters.indexOf(character);
-  const party = characters.map((character) => ({ character, activeEffects: [] }));
+  const indexOf = (character: ResolvedCharacter): number => characters.indexOf(character);
+  const party = characters.map((character) => ({ ...character, activeEffects: [] }));
   const owner = party[indexOf(input.damageOwner)];
   const evaluation = {
     party,
@@ -40,7 +40,7 @@ function makeValueContext(input: TestValueContext): ValueResolutionContext {
     enemy: { level: 90, resistances: {} },
   };
   const stats = createStatResolver(evaluation, owner);
-  const memberOf = (character: CharacterState) => party[indexOf(character)];
+  const memberOf = (character: ResolvedCharacter) => party[indexOf(character)];
 
   return {
     effectOwner: input.effectOwner === undefined ? undefined : memberOf(input.effectOwner),
@@ -184,7 +184,7 @@ describe("resolveValue", () => {
   it("reads a value using the character's talent level", () => {
     const character = makeCharacter("test");
 
-    character.character.talentLevels.skill = 3;
+    character.talentLevels.skill = 3;
 
     const context = makeValueContext({
       damageOwner: character,
@@ -245,7 +245,7 @@ describe("resolveValue", () => {
       atkPercent: 0,
     });
 
-    character.character.talentLevels.skill = 3;
+    character.talentLevels.skill = 3;
 
     const context = makeValueContext({
       effectOwner: character,

@@ -4,11 +4,11 @@ import { makeCharacter } from "@/engine/testing/make-character";
 import type {
   ActiveEffect,
   AttackDefinition,
-  CharacterState,
   Contribution,
   InputState,
   EffectRecipientScope,
   EvaluationContext,
+  ResolvedCharacter,
 } from "@/engine/types/core";
 
 import {
@@ -36,16 +36,18 @@ const pyroBurst: AttackDefinition = {
   baseDamageScalings: [],
 };
 
-function makeEvaluation(attacker: CharacterState = makeCharacter("attacker")): EvaluationContext {
+function makeEvaluation(
+  attacker: ResolvedCharacter = makeCharacter("attacker"),
+): EvaluationContext {
   return {
-    party: [{ character: attacker, activeEffects: [] }],
+    party: [{ ...attacker, activeEffects: [] }],
     teamEffects: [],
     instance: {
       type: "attack",
         definition: pyroBurst,
         element: "pyro",
         inputs: {},
-      owner: { character: attacker, activeEffects: [] }
+      owner: { ...attacker, activeEffects: [] }
     },
     enemy: {
       level: 90,
@@ -212,8 +214,8 @@ describe("resolveEffectContributions", () => {
 
     const evaluation = makeEvaluation(xiangling);
     evaluation.party = [
-      { character: bennett, activeEffects: [] },
-      { character: xiangling, activeEffects: [] },
+      { ...bennett, activeEffects: [] },
+      { ...xiangling, activeEffects: [] },
     ];
 
     const result = resolveEffectContributions(effect, {
@@ -253,8 +255,8 @@ describe("resolveEffectContributions", () => {
 
     const evaluation = makeEvaluation(recipient);
     evaluation.party = [
-      { character: owner, activeEffects: [] },
-      { character: recipient, activeEffects: [] },
+      { ...owner, activeEffects: [] },
+      { ...recipient, activeEffects: [] },
     ];
 
     const result = resolveEffectContributions(effect, {
@@ -287,8 +289,8 @@ describe("resolveEffectContributions", () => {
 
     const evaluation = makeEvaluation(recipient);
     evaluation.party = [
-      { character: owner, activeEffects: [] },
-      { character: recipient, activeEffects: [] },
+      { ...owner, activeEffects: [] },
+      { ...recipient, activeEffects: [] },
     ];
 
     const result = resolveEffectContributions(effect, {

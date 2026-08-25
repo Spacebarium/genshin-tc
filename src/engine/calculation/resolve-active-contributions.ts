@@ -1,6 +1,6 @@
 import type {
+  CharacterState,
   EvaluationContext,
-  PartyMemberState,
   ResolvedContribution,
 } from "@/engine/types/core";
 
@@ -9,7 +9,7 @@ import { resolveEffectContributions } from "./resolve-effect-contributions";
 
 export function resolveActiveContributions(
   evaluation: EvaluationContext,
-  recipient: PartyMemberState,
+  recipient: CharacterState,
   stats: StatResolver,
 ): ResolvedContribution[] {
   const resolved: ResolvedContribution[] = [];

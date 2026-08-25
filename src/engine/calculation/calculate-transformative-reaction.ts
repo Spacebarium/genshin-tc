@@ -1,6 +1,6 @@
 import type {
   DamageResult,
-  EvaluationContext,
+  EnemyState,
   ResolvedContribution,
   TransformativeReactionDamageInstance,
 } from "@/engine/types/core";
@@ -10,12 +10,12 @@ import { calculateTransformativeReactionDamage } from "./calculate-transformativ
 import type { StatResolver } from "./stat-resolver";
 
 export function calculateTransformativeReaction(
-  evaluation: EvaluationContext,
   instance: TransformativeReactionDamageInstance,
+  enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): DamageResult {
-  const inputs = buildTransformativeReactionDamageInputs(evaluation, instance, contributions, stats);
+  const inputs = buildTransformativeReactionDamageInputs(instance, enemy, contributions, stats);
 
   return calculateTransformativeReactionDamage(inputs);
 }
