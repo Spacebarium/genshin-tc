@@ -1,4 +1,5 @@
 import type {
+  AttackDamageInstance,
   DirectSpecialReactionDamageInputs,
   EvaluationContext,
   ResolvedContribution,
@@ -15,16 +16,28 @@ import { createStatResolver, type StatResolver } from "./stat-resolver";
 
 export function buildDirectSpecialReactionDamageInputs(
   evaluation: EvaluationContext,
-  contributions: readonly ResolvedContribution[],
-  stats: StatResolver = createStatResolver(evaluation),
+  instanceOrContributions: AttackDamageInstance | readonly ResolvedContribution[],
+  contributionsOrStats?: readonly ResolvedContribution[] | StatResolver,
+  maybeStats?: StatResolver,
 ): DirectSpecialReactionDamageInputs {
-  const { enemy, instance: occurrence } = evaluation;
-  if (!("damage" in occurrence)) throw new Error(`Expected character-owned damage instance`);
-  const instance = occurrence.damage;
+  const { enemy } = evaluation;
+  const instance = (
+    Array.isArray(instanceOrContributions) ? evaluation.instance : instanceOrContributions
+  ) as AttackDamageInstance;
 
   if (instance.type !== "attack") {
     throw new Error(`Expected attack damage instance, got ${instance.type}`);
   }
+
+  const contributions = Array.isArray(instanceOrContributions)
+    ? instanceOrContributions
+    : (contributionsOrStats as readonly ResolvedContribution[]);
+  const stats =
+    maybeStats ??
+    (!Array.isArray(instanceOrContributions) && !Array.isArray(contributionsOrStats)
+      ? (contributionsOrStats as StatResolver)
+      : undefined) ??
+    createStatResolver(evaluation, instance.owner);
 
   const formula = instance.definition.damageFormula;
 
@@ -33,11 +46,11 @@ export function buildDirectSpecialReactionDamageInputs(
   }
 
   const reaction = formula.reaction;
-  const attacker = occurrence.owner;
+  const attacker = instance.owner;
   const em = stats.read(attacker, "em");
 
   return {
-    baseDamage: resolveAttackBaseDamage(evaluation, instance, contributions, stats),
+    baseDamage: resolveAttackBaseDamage(instance, contributions, stats),
     reactionCoefficient: resolveSpecialReactionCoefficient(reaction, "direct", contributions),
     emBonus: (6 * em) / (em + 2000),
     reactionBonus: sumContributions(contributions, "reactionBonus"),

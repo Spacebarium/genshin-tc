@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { resolveValue } from "@/engine/calculation/resolve-value";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { CharacterState, PartySlot, ValueResolutionContext } from "@/engine/types/core";
+import type { CharacterState, ValueResolutionContext } from "@/engine/types/core";
 
 type TestValueContext = {
   effectOwner?: CharacterState;
@@ -17,33 +17,30 @@ function makeValueContext(input: TestValueContext): ValueResolutionContext {
     (character, index, all): character is CharacterState =>
       character !== undefined && all.indexOf(character) === index,
   );
-  const slotOf = (character: CharacterState): PartySlot =>
-    characters.indexOf(character) as PartySlot;
+  const indexOf = (character: CharacterState): number => characters.indexOf(character);
   const party = characters.map((character) => ({ character, activeEffects: [] }));
-  const owner = party[slotOf(input.damageOwner)];
+  const owner = party[indexOf(input.damageOwner)];
   const evaluation = {
     party,
     teamEffects: [],
     instance: {
+      type: "attack" as const,
       owner,
-      damage: {
-        type: "attack" as const,
-        definition: {
-          id: "test",
-          name: "Test",
-          element: "physical" as const,
-          category: "normal" as const,
-          damageFormula: { type: "standard" as const },
-          baseDamageScalings: [],
-        },
+      definition: {
+        id: "test",
+        name: "Test",
         element: "physical" as const,
-        inputs: input.inputs,
+        category: "normal" as const,
+        damageFormula: { type: "standard" as const },
+        baseDamageScalings: [],
       },
+      element: "physical" as const,
+      inputs: input.inputs,
     },
     enemy: { level: 90, resistances: {} },
   };
   const stats = createStatResolver(evaluation);
-  const memberOf = (character: CharacterState) => party[slotOf(character)];
+  const memberOf = (character: CharacterState) => party[indexOf(character)];
 
   return {
     effectOwner: input.effectOwner === undefined ? undefined : memberOf(input.effectOwner),

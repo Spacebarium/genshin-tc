@@ -70,17 +70,16 @@ function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition
 }
 
 function makeEvaluation(): EvaluationContext {
+  const owner = { character: makeCharacter(), activeEffects: [] };
   return {
-    party: [{ character: makeCharacter(), activeEffects: [] }],
+    party: [owner],
     teamEffects: [],
     instance: {
-      owner: { character: makeCharacter(), activeEffects: [] },
-      damage: {
-        type: "attack",
-        definition: makeAttack(),
-        element: "electro",
-        inputs: {},
-      },
+      type: "attack",
+      owner,
+      definition: makeAttack(),
+      element: "electro",
+      inputs: {},
     },
     enemy: {
       level: 90,
@@ -150,17 +149,15 @@ describe("calculateDirectSpecialReactionAttack", () => {
     const evaluation = makeEvaluation();
 
     evaluation.instance = {
+      type: "attack",
       owner: evaluation.party[0],
-      damage: {
-        type: "attack",
-        definition: makeAttack({
-          damageFormula: {
-            type: "standard",
-          },
-        }),
-        element: "electro",
-        inputs: {},
-      },
+      definition: makeAttack({
+        damageFormula: {
+          type: "standard",
+        },
+      }),
+      element: "electro",
+      inputs: {},
     };
 
     expect(() => calculateDirectSpecialReactionAttack(evaluation, [])).toThrow();

@@ -62,15 +62,12 @@ function makeEvaluation(attack: AttackDefinition): EvaluationContext {
     teamEffects: [],
 
     instance: {
+      type: "attack",
       owner,
-      damage: {
-        type: "attack",
-        definition: attack,
-        element: "hydro",
-        inputs: {},
-      },
+      definition: attack,
+      element: "hydro",
+      inputs: {},
     },
-
     enemy: {
       level: 90,
       resistances: {
@@ -148,14 +145,12 @@ describe("calculateStandardAttack", () => {
     const evaluation = makeEvaluation(attack);
 
     evaluation.instance = {
+      type: "attack",
       owner: evaluation.party[0],
-      damage: {
-        type: "attack",
-        definition: attack,
-        element: "pyro",
-        reaction: "vaporize",
-        inputs: {},
-      },
+      definition: attack,
+      element: "pyro",
+      reaction: "vaporize",
+      inputs: {},
     };
 
     evaluation.party[0].character.properties.hydroDamageBonus = 0;

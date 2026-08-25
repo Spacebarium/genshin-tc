@@ -81,13 +81,11 @@ function makeStandardEvaluation(): EvaluationContext {
     party: [owner],
     teamEffects: [],
     instance: {
+      type: "attack",
       owner,
-      damage: {
-        type: "attack",
-        definition: makeStandardAttack(),
-        element: "hydro",
-        inputs: {},
-      },
+      definition: makeStandardAttack(),
+      element: "hydro",
+      inputs: {},
     },
     enemy: {
       level: 90,
@@ -102,13 +100,11 @@ function makeDirectSpecialEvaluation(): EvaluationContext {
     party: [owner],
     teamEffects: [],
     instance: {
+      type: "attack",
       owner,
-      damage: {
-        type: "attack",
-        definition: makeDirectSpecialAttack(),
-        element: "electro",
-        inputs: {},
-      },
+      definition: makeDirectSpecialAttack(),
+      element: "electro",
+      inputs: {},
     },
     enemy: {
       level: 90,
@@ -123,12 +119,10 @@ function makeTransformativeEvaluation(): EvaluationContext {
     party: [owner],
     teamEffects: [],
     instance: {
+      type: "transformative-reaction",
       owner,
-      damage: {
-        type: "transformative-reaction",
-        reaction: "hyperbloom",
-        element: "dendro",
-      },
+      reaction: "hyperbloom",
+      element: "dendro",
     },
     enemy: {
       level: 90,
@@ -156,7 +150,7 @@ function makeIndirectSpecialEvaluation(): EvaluationContext {
 describe("calculateDamage routing", () => {
   it("routes a standard attack to calculateStandardAttack and produces the expected result", () => {
     const evaluation = makeStandardEvaluation();
-    if (!("damage" in evaluation.instance)) throw new Error("Expected owned damage");
+    if (evaluation.instance.type !== "attack") throw new Error("Expected attack damage");
     evaluation.party = [
       { character: makeCharacter(), activeEffects: [] },
       evaluation.instance.owner,

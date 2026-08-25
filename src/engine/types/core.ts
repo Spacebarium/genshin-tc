@@ -298,16 +298,14 @@ export type AttackDefinition = {
  * Applicability says:
  *   "when does that contribution participate?"
  */
-export type AttackApplicability = {
-  attackIds?: readonly string[];
-  elements?: readonly DamageElement[];
-  categories?: readonly AttackCategory[];
-
-  formulas?: readonly AttackDamageFormula["type"][];
-};
-
 export type Applicability = {
-  attack?: AttackApplicability;
+  elements?: readonly DamageElement[];
+
+  attack?: {
+    attackIds?: readonly string[];
+    categories?: readonly AttackCategory[];
+    formulas?: readonly AttackDamageFormula["type"][];
+  };
 
   /**
    * Useful when applicability is reaction-dependent but the reaction
@@ -466,8 +464,6 @@ export type CharacterState = {
   properties: Record<CharacterPropertyKey, number>;
 };
 
-export type PartySlot = 0 | 1 | 2 | 3;
-
 export type StatResolver = {
   read(member: PartyMemberState, stat: CharacterStatKey): number;
   readNonExtra(member: PartyMemberState, stat: CharacterStatKey): number;
@@ -494,6 +490,7 @@ export type ValueResolutionContext = {
 
 export type AttackDamageInstance = {
   type: "attack";
+  owner: PartyMemberState;
   definition: AttackDefinition;
   reaction?: HitReaction;
   /**
@@ -506,6 +503,7 @@ export type AttackDamageInstance = {
 
 export type TransformativeReactionDamageInstance = {
   type: "transformative-reaction";
+  owner: PartyMemberState;
   reaction: TransformativeReaction;
   element: DamageElement;
 };
@@ -516,12 +514,10 @@ export type SpecialReactionProcDamageInstance = {
   element: DamageElement; // stellar-swirl
 };
 
-export type CharacterDamageInstance = {
-  owner: PartyMemberState;
-  damage: AttackDamageInstance | TransformativeReactionDamageInstance;
-};
-
-export type DamageInstance = CharacterDamageInstance | SpecialReactionProcDamageInstance;
+export type DamageInstance =
+  | AttackDamageInstance
+  | TransformativeReactionDamageInstance
+  | SpecialReactionProcDamageInstance;
 
 export type EvaluationContext = {
   party: readonly PartyMemberState[];
@@ -677,7 +673,6 @@ export type PartyMemberState = {
   activeEffects: readonly ActiveEffect[];
 };
 
-// idk
 export type IndirectSpecialReactionContributionResult = {
   nonCrit: number;
   crit: number;

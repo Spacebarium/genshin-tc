@@ -33,8 +33,11 @@ function makeStandardEvaluation(
     party: [owner],
     teamEffects: [],
     instance: {
+      type: "attack",
       owner,
-      damage: { type: "attack", definition, element, inputs: {} },
+      definition,
+      element,
+      inputs: {},
     },
     enemy: { level: 90, resistances: { [element]: 0 } },
   };
@@ -57,8 +60,11 @@ function makeDirectSpecialEvaluation(element: DamageElement): EvaluationContext 
     party: [owner],
     teamEffects: [],
     instance: {
+      type: "attack",
       owner,
-      damage: { type: "attack", definition, element, inputs: {} },
+      definition,
+      element,
+      inputs: {},
     },
     enemy: { level: 90, resistances: { [element]: 0 } },
   };
@@ -71,12 +77,10 @@ function makeTransformativeEvaluation(element: DamageElement): EvaluationContext
     party: [{ character: attacker, activeEffects: [] }],
     teamEffects: [],
     instance: {
+      type: "transformative-reaction",
+      reaction: "hyperbloom",
+      element,
       owner: { character: attacker, activeEffects: [] },
-      damage: {
-        type: "transformative-reaction",
-        reaction: "hyperbloom",
-        element,
-      },
     },
     enemy: { level: 90, resistances: { [element]: 0 } },
   };

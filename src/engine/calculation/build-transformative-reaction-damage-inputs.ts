@@ -2,6 +2,7 @@ import type {
   EvaluationContext,
   ResolvedContribution,
   TransformativeReaction,
+  TransformativeReactionDamageInstance,
   TransformativeReactionDamageInputs,
 } from "@/engine/types/core";
 
@@ -27,18 +28,27 @@ const REACTION_COEFFICIENTS: Readonly<Record<TransformativeReaction, number>> = 
 
 export function buildTransformativeReactionDamageInputs(
   evaluation: EvaluationContext,
-  contributions: readonly ResolvedContribution[],
-  stats: StatResolver = createStatResolver(evaluation),
+  instanceOrContributions: TransformativeReactionDamageInstance | readonly ResolvedContribution[],
+  contributionsOrStats?: readonly ResolvedContribution[] | StatResolver,
+  maybeStats?: StatResolver,
 ): TransformativeReactionDamageInputs {
-  const { enemy, instance: occurrence } = evaluation;
-  if (!("damage" in occurrence)) throw new Error(`Expected character-owned damage instance`);
-  const instance = occurrence.damage;
-
+  const { enemy } = evaluation;
+  const instance = (
+    Array.isArray(instanceOrContributions) ? evaluation.instance : instanceOrContributions
+  ) as TransformativeReactionDamageInstance;
   if (instance.type !== "transformative-reaction") {
     throw new Error("Expected transformative reaction damage context");
   }
-
-  const attacker = occurrence.owner;
+  const contributions = Array.isArray(instanceOrContributions)
+    ? instanceOrContributions
+    : (contributionsOrStats as readonly ResolvedContribution[]);
+  const stats =
+    maybeStats ??
+    (!Array.isArray(instanceOrContributions) && !Array.isArray(contributionsOrStats)
+      ? (contributionsOrStats as StatResolver)
+      : undefined) ??
+    createStatResolver(evaluation, instance.owner);
+  const attacker = instance.owner;
   const em = stats.read(attacker, "em");
 
   return {

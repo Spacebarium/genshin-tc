@@ -30,9 +30,8 @@ function makeEvaluation(
     party,
     teamEffects: [],
     instance: {
+      type: "attack",
       owner: party[ownerIndex],
-      damage: {
-        type: "attack",
         definition: {
           id: "test",
           name: "Test",
@@ -43,7 +42,6 @@ function makeEvaluation(
         },
         element: "physical",
         inputs: {},
-      },
     },
     enemy: { level: 90, resistances: {} },
   };
@@ -59,7 +57,7 @@ describe("StatResolver", () => {
       ]),
     ];
     const evaluation = makeEvaluation([character], effects);
-    const stats = createStatResolver(evaluation);
+    const stats = createStatResolver(evaluation, evaluation.party[0]);
     const member = evaluation.party[0];
 
     expect(stats.read(member, "atk")).toBe(160);
@@ -82,7 +80,7 @@ describe("StatResolver", () => {
       },
     ]);
     const evaluation = makeEvaluation([character], [effect]);
-    const stats = createStatResolver(evaluation);
+    const stats = createStatResolver(evaluation, evaluation.party[0]);
     const member = evaluation.party[0];
 
     expect(stats.readNonExtra(member, "atk")).toBe(100);
@@ -102,7 +100,7 @@ describe("StatResolver", () => {
       },
     ]);
     const evaluation = makeEvaluation([owner, attacker], [effect], 1);
-    const stats = createStatResolver(evaluation);
+    const stats = createStatResolver(evaluation, evaluation.party[1]);
 
     expect(stats.read(evaluation.party[1], "atk")).toBe(300);
   });
@@ -110,7 +108,7 @@ describe("StatResolver", () => {
   it("recomputes stats instead of caching resolved values", () => {
     const character = makeCharacter("attacker", { baseAtk: 100 });
     const evaluation = makeEvaluation([character], []);
-    const stats = createStatResolver(evaluation);
+    const stats = createStatResolver(evaluation, evaluation.party[0]);
     const member = evaluation.party[0];
 
     expect(stats.read(member, "atk")).toBe(100);

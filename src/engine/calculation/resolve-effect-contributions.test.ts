@@ -29,13 +29,11 @@ function makeEvaluation(attacker: CharacterState = makeCharacter("attacker")): E
     party: [{ character: attacker, activeEffects: [] }],
     teamEffects: [],
     instance: {
-      owner: { character: attacker, activeEffects: [] },
-      damage: {
-        type: "attack",
+      type: "attack",
         definition: pyroBurst,
         element: "pyro",
         inputs: {},
-      },
+      owner: { character: attacker, activeEffects: [] }
     },
     enemy: {
       level: 90,

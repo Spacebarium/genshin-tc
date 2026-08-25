@@ -111,14 +111,12 @@ function makeEvaluation(
     party: [{ character: attacker, activeEffects: [] }],
     teamEffects: [],
     instance: {
-      owner: { character: attacker, activeEffects: [] },
-      damage: {
-        type: "attack",
+      type: "attack",
         definition: attack,
         element,
         reaction: options.reaction,
         inputs: {},
-      },
+      owner: { character: attacker, activeEffects: [] }
     },
     enemy: {
       level: options.enemyLevel ?? 90,
@@ -449,14 +447,12 @@ describe("buildStandardDamageInputs", () => {
       party: [{ character: makeCharacter("attacker"), activeEffects: [] }],
       teamEffects: [],
       instance: {
-        owner: { character: makeCharacter("attacker"), activeEffects: [] },
-        damage: {
-          type: "transformative-reaction",
+      type: "transformative-reaction",
           reaction: "hyperbloom",
           element: "dendro",
-        },
-      },
-      enemy: {
+      owner: { character: makeCharacter("attacker"), activeEffects: [] }
+    },
+    enemy: {
         level: 90,
         resistances: {},
       },

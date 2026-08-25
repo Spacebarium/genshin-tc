@@ -29,7 +29,11 @@ export function matchesApplicability(
   context: EvaluationContext,
 ): boolean {
   if (!applicability) return true;
-  const instance = "damage" in context.instance ? context.instance.damage : context.instance;
+  const instance = context.instance;
+
+  if (applicability.elements && !applicability.elements.includes(instance.element)) {
+    return false;
+  }
 
   if (applicability.attack) {
     if (instance.type !== "attack") {
@@ -40,10 +44,6 @@ export function matchesApplicability(
     const attack = instance.definition;
 
     if (restriction.attackIds && !restriction.attackIds.includes(attack.id)) {
-      return false;
-    }
-
-    if (restriction.elements && !restriction.elements.includes(instance.element)) {
       return false;
     }
 

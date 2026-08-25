@@ -77,12 +77,10 @@ function makeEvaluation(
     party: [{ character: attacker, activeEffects: [] }],
     teamEffects: [],
     instance: {
-      owner: { character: attacker, activeEffects: [] },
-      damage: {
-        type: "transformative-reaction",
+      type: "transformative-reaction",
         reaction,
         element,
-      },
+      owner: { character: attacker, activeEffects: [] }
     },
     enemy: {
       level: options.enemyLevel ?? 90,
@@ -278,9 +276,7 @@ describe("buildTransformativeReactionDamageInputs", () => {
       party: [{ character: makeCharacter("attacker"), activeEffects: [] }],
       teamEffects: [],
       instance: {
-        owner: { character: makeCharacter("attacker"), activeEffects: [] },
-        damage: {
-          type: "attack",
+      type: "attack",
           definition: {
             id: "test",
             name: "Test",
@@ -293,9 +289,9 @@ describe("buildTransformativeReactionDamageInputs", () => {
           },
           element: "pyro",
           inputs: {},
-        },
-      },
-      enemy: {
+      owner: { character: makeCharacter("attacker"), activeEffects: [] }
+    },
+    enemy: {
         level: 90,
         resistances: {},
       },

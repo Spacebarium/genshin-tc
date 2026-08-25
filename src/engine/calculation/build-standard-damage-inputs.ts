@@ -19,7 +19,6 @@ import { resolveValue } from "./resolve-value";
 import { createStatResolver, type StatResolver } from "./stat-resolver";
 
 function resolveAdditiveBaseDamage(
-  evaluation: EvaluationContext,
   instance: AttackDamageInstance,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
@@ -29,7 +28,7 @@ function resolveAdditiveBaseDamage(
   const intrinsic =
     expression === undefined
       ? 0
-      : resolveValue(expression, createAttackValueContext(evaluation, instance, stats));
+      : resolveValue(expression, createAttackValueContext(instance, stats));
 
   const contextual = sumContributions(contributions, "additiveBaseDamage");
 
@@ -176,18 +175,28 @@ function resolveReactionModifiers(
 
 export function buildStandardDamageInputs(
   evaluation: EvaluationContext,
-  contributions: readonly ResolvedContribution[],
-  stats: StatResolver = createStatResolver(evaluation),
+  instanceOrContributions: AttackDamageInstance | readonly ResolvedContribution[],
+  contributionsOrStats?: readonly ResolvedContribution[] | StatResolver,
+  maybeStats?: StatResolver,
 ): StandardDamageInputs {
-  const { enemy, instance: occurrence } = evaluation;
-  if (!("damage" in occurrence)) throw new Error(`Expected character-owned damage instance`);
-  const instance = occurrence.damage;
-  const attackerMember = occurrence.owner;
-  const attacker = attackerMember.character;
-
+  const { enemy } = evaluation;
+  const instance = (
+    Array.isArray(instanceOrContributions) ? evaluation.instance : instanceOrContributions
+  ) as AttackDamageInstance;
+  const contributions = Array.isArray(instanceOrContributions)
+    ? instanceOrContributions
+    : (contributionsOrStats as readonly ResolvedContribution[]);
   if (instance.type !== "attack") {
     throw new Error(`Expected attack instance, got ${instance.type}`);
   }
+  const stats =
+    maybeStats ??
+    (!Array.isArray(instanceOrContributions) && !Array.isArray(contributionsOrStats)
+      ? (contributionsOrStats as StatResolver)
+      : undefined) ??
+    createStatResolver(evaluation, instance.owner);
+  const attackerMember = instance.owner;
+  const attacker = attackerMember.character;
 
   if (instance.definition.damageFormula.type !== "standard") {
     throw new Error(
@@ -204,9 +213,9 @@ export function buildStandardDamageInputs(
   );
 
   return {
-    baseDamage: resolveAttackBaseDamage(evaluation, instance, contributions, stats),
+    baseDamage: resolveAttackBaseDamage(instance, contributions, stats),
     additiveBaseDamage:
-      resolveAdditiveBaseDamage(evaluation, instance, contributions, stats) +
+      resolveAdditiveBaseDamage(instance, contributions, stats) +
       reactionModifiers.additiveBaseDamage,
     damageBonus: resolveDamageBonus(attacker, instance.element, contributions),
     critRate: stats.read(attackerMember, "critRate") + sumContributions(contributions, "critRate"),

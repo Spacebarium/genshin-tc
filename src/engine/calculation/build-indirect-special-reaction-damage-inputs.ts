@@ -16,16 +16,28 @@ import { resolveSpecialReactionCoefficient } from "./util/special-reaction-helpe
 
 export function buildIndirectSpecialReactionDamageInputs(
   evaluation: EvaluationContext,
-  contributions: readonly ResolvedContribution[],
-  member: PartyMemberState = evaluation.party[0],
-  stats: StatResolver = createStatResolver(evaluation, member),
+  memberOrContributions: PartyMemberState | readonly ResolvedContribution[],
+  contributionsOrStats?: readonly ResolvedContribution[] | StatResolver,
+  maybeStats?: StatResolver,
 ): IndirectSpecialReactionDamageInputs {
   const { enemy, instance } = evaluation;
 
-  if ("damage" in instance || instance.type !== "special-reaction-proc") {
+  if (instance.type !== "special-reaction-proc") {
     throw new Error(`Expected indirect special reaction damage instance`);
   }
 
+  const member = (
+    Array.isArray(memberOrContributions) ? evaluation.party[0] : memberOrContributions
+  ) as PartyMemberState;
+  const contributions = Array.isArray(memberOrContributions)
+    ? memberOrContributions
+    : (contributionsOrStats as readonly ResolvedContribution[]);
+  const stats =
+    maybeStats ??
+    (!Array.isArray(memberOrContributions) && !Array.isArray(contributionsOrStats)
+      ? (contributionsOrStats as StatResolver)
+      : undefined) ??
+    createStatResolver(evaluation, member);
   const em = stats.read(member, "em");
 
   return {

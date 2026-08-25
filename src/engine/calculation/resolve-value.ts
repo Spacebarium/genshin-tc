@@ -51,10 +51,10 @@ export function resolveValue(expression: ValueExpression, context: ValueResoluti
             return result * factor.value;
 
           case "stat": {
-            const slot = resolveSubject(factor.subject, context);
+            const member = resolveSubject(factor.subject, context);
             const stat = factor.nonExtra
-              ? context.stats.readNonExtra(slot, factor.stat)
-              : context.stats.read(slot, factor.stat);
+              ? context.stats.readNonExtra(member, factor.stat)
+              : context.stats.read(member, factor.stat);
 
             if (factor.baseline === undefined) return result * stat;
             return result * Math.max(0, stat - factor.baseline);

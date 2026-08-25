@@ -48,20 +48,18 @@ function readCharacterStat(character: CharacterState, stat: CharacterStatKey): n
     party: [owner],
     teamEffects: [],
     instance: {
+      type: "attack" as const,
       owner,
-      damage: {
-        type: "attack" as const,
-        definition: {
-          id: "test",
-          name: "Test",
-          element: "physical" as const,
-          category: "normal" as const,
-          damageFormula: { type: "standard" as const },
-          baseDamageScalings: [],
-        },
+      definition: {
+        id: "test",
+        name: "Test",
         element: "physical" as const,
-        inputs: {},
+        category: "normal" as const,
+        damageFormula: { type: "standard" as const },
+        baseDamageScalings: [],
       },
+      element: "physical" as const,
+      inputs: {},
     },
     enemy: { level: 90, resistances: {} },
   };

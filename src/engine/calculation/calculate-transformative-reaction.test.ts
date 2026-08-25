@@ -64,14 +64,12 @@ describe("calculateTransformativeReaction", () => {
       party: [{ character: makeCharacter(), activeEffects: [] }],
       teamEffects: [],
       instance: {
-        owner: { character: makeCharacter(), activeEffects: [] },
-        damage: {
-          type: "transformative-reaction",
+      type: "transformative-reaction",
           reaction: "hyperbloom",
           element: "dendro",
-        },
-      },
-      enemy: {
+      owner: { character: makeCharacter(), activeEffects: [] }
+    },
+    enemy: {
         level: 90,
         resistances: {
           dendro: 0.1,
@@ -97,14 +95,12 @@ describe("calculateTransformativeReaction", () => {
       party: [{ character: attacker, activeEffects: [] }],
       teamEffects: [],
       instance: {
-        owner: { character: attacker, activeEffects: [] },
-        damage: {
-          type: "transformative-reaction",
+      type: "transformative-reaction",
           reaction: "hyperbloom",
           element: "dendro",
-        },
-      },
-      enemy: {
+      owner: { character: attacker, activeEffects: [] }
+    },
+    enemy: {
         level: 90,
         resistances: {
           dendro: 0.1,

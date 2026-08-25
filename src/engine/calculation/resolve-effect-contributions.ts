@@ -47,7 +47,7 @@ export function resolveEffectContributions(
   context: EffectContributionResolutionContext,
 ): ResolvedContribution[] {
   const { evaluation, effectOwner, recipient } = context;
-  const stats = context.stats ?? createStatResolver(evaluation);
+  const stats = context.stats ?? createStatResolver(evaluation, recipient);
 
   if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner, recipient)) return [];
 

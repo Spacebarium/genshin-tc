@@ -56,18 +56,17 @@ function makeStandardEvaluation(
   category: AttackCategory,
 ): EvaluationContext {
   const attacker = makeCharacter("attacker");
+  const owner = { character: attacker, activeEffects: [] };
 
   return {
-    party: [{ character: attacker, activeEffects: [] }],
+    party: [owner],
     teamEffects: [],
     instance: {
-      owner: { character: attacker, activeEffects: [] },
-      damage: {
-        type: "attack",
-        definition: makeStandardAttack(element, category),
-        element,
-        inputs: {},
-      },
+      type: "attack",
+      owner,
+      definition: makeStandardAttack(element, category),
+      element,
+      inputs: {},
     },
     enemy: {
       level: 90,
@@ -81,25 +80,24 @@ function makeDirectSpecialEvaluation(
   category: AttackCategory = "skill",
 ): EvaluationContext {
   const attacker = makeCharacter("attacker");
+  const owner = { character: attacker, activeEffects: [] };
 
   return {
-    party: [{ character: attacker, activeEffects: [] }],
+    party: [owner],
     teamEffects: [],
     instance: {
-      owner: { character: attacker, activeEffects: [] },
-      damage: {
-        type: "attack",
-        definition: {
-          id: "test-special",
-          name: "Test Special",
-          element,
-          category,
-          damageFormula: { type: "direct-special", reaction: "lunar-charged" },
-          baseDamageScalings: [],
-        },
+      type: "attack",
+      owner,
+      definition: {
+        id: "test-special",
+        name: "Test Special",
         element,
-        inputs: {},
+        category,
+        damageFormula: { type: "direct-special", reaction: "lunar-charged" },
+        baseDamageScalings: [],
       },
+      element,
+      inputs: {},
     },
     enemy: {
       level: 90,
@@ -113,17 +111,16 @@ function makeTransformativeEvaluation(
   element: DamageElement,
 ): EvaluationContext {
   const attacker = makeCharacter("attacker");
+  const owner = { character: attacker, activeEffects: [] };
 
   return {
-    party: [{ character: attacker, activeEffects: [] }],
+    party: [owner],
     teamEffects: [],
     instance: {
-      owner: { character: attacker, activeEffects: [] },
-      damage: {
-        type: "transformative-reaction",
-        reaction,
-        element,
-      },
+      type: "transformative-reaction",
+      owner,
+      reaction,
+      element,
     },
     enemy: {
       level: 90,
@@ -137,7 +134,7 @@ describe("unified contribution channels scoped by appliesTo", () => {
     const critDamage: ScopedContribution = {
       target: "critDamage",
       value: 0.6,
-      appliesTo: { attack: { elements: ["electro"] } },
+      appliesTo: { elements: ["electro"], attack: {} },
     };
 
     // Electro standard attack ✓

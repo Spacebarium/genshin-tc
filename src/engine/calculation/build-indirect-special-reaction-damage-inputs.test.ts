@@ -230,14 +230,12 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
       party: [{ character: makeCharacter(), activeEffects: [] }],
       teamEffects: [],
       instance: {
-        owner: { character: makeCharacter(), activeEffects: [] },
-        damage: {
-          type: "transformative-reaction",
+      type: "transformative-reaction",
           reaction: "hyperbloom",
           element: "dendro",
-        },
-      },
-      enemy: {
+      owner: { character: makeCharacter(), activeEffects: [] }
+    },
+    enemy: {
         level: 90,
         resistances: {},
       },

@@ -81,8 +81,8 @@ describe("calculateIndirectSpecialReaction", () => {
     const evaluation = makeEvaluation([first, second]);
 
     const result = calculateIndirectSpecialReaction(evaluation, [
-      { member: evaluation.party[0], contributions: [] },
-      { member: evaluation.party[1], contributions: [] },
+      evaluation.party[0],
+      evaluation.party[1],
     ]);
 
     /*
@@ -110,22 +110,30 @@ describe("calculateIndirectSpecialReaction", () => {
     const evaluation = makeEvaluation([first, second]);
 
     const withoutBonus = calculateIndirectSpecialReaction(evaluation, [
-      { member: evaluation.party[0], contributions: [] },
-      { member: evaluation.party[1], contributions: [] },
+      evaluation.party[0],
+      evaluation.party[1],
     ]);
+    evaluation.party[0].activeEffects = [
+      {
+        definition: {
+          id: "test-bonus",
+          name: "Test Bonus",
+          recipientScope: "source",
+          contributions: [
+            {
+              target: "reactionBonus",
+              value: { type: "constant", value: 1 },
+              appliesTo: { reactions: ["stellar-swirl"] },
+            },
+          ],
+        },
+        inputs: {},
+      },
+    ];
 
     const withBonus = calculateIndirectSpecialReaction(evaluation, [
-      {
-        member: evaluation.party[0],
-        contributions: [
-          {
-            target: "reactionBonus",
-            value: 1,
-            source: { type: "system", id: "test" },
-          },
-        ],
-      },
-      { member: evaluation.party[1], contributions: [] },
+      evaluation.party[0],
+      evaluation.party[1],
     ]);
 
     expect(withBonus.nonCrit).toBeGreaterThan(withoutBonus.nonCrit);
@@ -146,8 +154,8 @@ describe("calculateIndirectSpecialReaction", () => {
     const evaluation = makeEvaluation([first, second]);
 
     const result = calculateIndirectSpecialReaction(evaluation, [
-      { member: evaluation.party[0], contributions: [] },
-      { member: evaluation.party[1], contributions: [] },
+      evaluation.party[0],
+      evaluation.party[1],
     ]);
 
     expect(result.average).toBeGreaterThan(result.nonCrit);
