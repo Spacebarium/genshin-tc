@@ -10,44 +10,42 @@ import type {
 
 import { buildDirectSpecialReactionDamageInputs } from "./build-direct-special-reaction-damage-inputs";
 
-function makeCharacter(
-  overrides: Partial<CharacterState["calculation"]["properties"]> = {},
-): CharacterState {
+function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): CharacterState {
   return {
     id: "attacker",
-    level: 90,
-    constellation: 0,
-    talentLevels: {
-      normal: 10,
-      skill: 10,
-      burst: 10,
-    },
-    calculation: {
-      properties: {
-        baseHp: 0,
-        flatHp: 0,
-        hpPercent: 0,
-        baseAtk: 1000,
-        flatAtk: 0,
-        atkPercent: 0,
-        baseDef: 0,
-        flatDef: 0,
-        defPercent: 0,
-        em: 0,
-        critRate: 0.5,
-        critDamage: 1,
-        energyRecharge: 1,
-        healingBonus: 0,
-        physicalDamageBonus: 0,
-        anemoDamageBonus: 0,
-        cryoDamageBonus: 0,
-        dendroDamageBonus: 0,
-        electroDamageBonus: 0,
-        geoDamageBonus: 0,
-        hydroDamageBonus: 0,
-        pyroDamageBonus: 0,
-        ...overrides,
+    character: {
+      level: 90,
+      constellation: 0,
+      talentLevels: {
+        normal: 10,
+        skill: 10,
+        burst: 10,
       },
+    },
+    properties: {
+      baseHp: 0,
+      flatHp: 0,
+      hpPercent: 0,
+      baseAtk: 1000,
+      flatAtk: 0,
+      atkPercent: 0,
+      baseDef: 0,
+      flatDef: 0,
+      defPercent: 0,
+      em: 0,
+      critRate: 0.5,
+      critDamage: 1,
+      energyRecharge: 1,
+      healingBonus: 0,
+      physicalDamageBonus: 0,
+      anemoDamageBonus: 0,
+      cryoDamageBonus: 0,
+      dendroDamageBonus: 0,
+      electroDamageBonus: 0,
+      geoDamageBonus: 0,
+      hydroDamageBonus: 0,
+      pyroDamageBonus: 0,
+      ...overrides,
     },
     weapon: {
       refinement: 1,
@@ -95,12 +93,16 @@ function makeEvaluation(
   const element = options.element ?? "electro";
 
   return {
-    attacker,
+    party: [{ character: attacker, activeEffects: [] }],
+    teamEffects: [],
     instance: {
-      type: "attack",
-      definition: attack,
-      element,
-      inputs: {},
+      owner: { character: attacker, activeEffects: [] },
+      damage: {
+        type: "attack",
+        definition: attack,
+        element,
+        inputs: {},
+      },
     },
     enemy: {
       level: options.enemyLevel ?? 90,
@@ -297,7 +299,7 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
   it("does not use ordinary damage bonus", () => {
     const attacker = makeCharacter();
 
-    attacker.calculation.properties.electroDamageBonus = 5;
+    attacker.properties.electroDamageBonus = 5;
 
     const result = buildDirectSpecialReactionDamageInputs(
       makeEvaluation({
@@ -328,11 +330,15 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
 
   it("rejects a non-attack damage instance", () => {
     const evaluation: EvaluationContext = {
-      attacker: makeCharacter(),
+      party: [{ character: makeCharacter(), activeEffects: [] }],
+      teamEffects: [],
       instance: {
-        type: "transformative-reaction",
-        reaction: "hyperbloom",
-        element: "dendro",
+        owner: { character: makeCharacter(), activeEffects: [] },
+        damage: {
+          type: "transformative-reaction",
+          reaction: "hyperbloom",
+          element: "dendro",
+        },
       },
       enemy: {
         level: 90,

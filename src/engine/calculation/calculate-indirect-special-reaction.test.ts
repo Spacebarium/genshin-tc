@@ -6,43 +6,43 @@ import { calculateIndirectSpecialReaction } from "./calculate-indirect-special-r
 
 function makeCharacter(
   id: string,
-  overrides: Partial<CharacterState["calculation"]["properties"]> = {},
+  overrides: Partial<CharacterState["properties"]> = {},
 ): CharacterState {
   return {
     id,
-    level: 90,
-    constellation: 0,
-    talentLevels: {
-      normal: 10,
-      skill: 10,
-      burst: 10,
-    },
-    calculation: {
-      properties: {
-        baseHp: 0,
-        flatHp: 0,
-        hpPercent: 0,
-        baseAtk: 1000,
-        flatAtk: 0,
-        atkPercent: 0,
-        baseDef: 0,
-        flatDef: 0,
-        defPercent: 0,
-        em: 0,
-        critRate: 0,
-        critDamage: 1,
-        energyRecharge: 1,
-        healingBonus: 0,
-        physicalDamageBonus: 0,
-        anemoDamageBonus: 0,
-        cryoDamageBonus: 0,
-        dendroDamageBonus: 0,
-        electroDamageBonus: 0,
-        geoDamageBonus: 0,
-        hydroDamageBonus: 0,
-        pyroDamageBonus: 0,
-        ...overrides,
+    character: {
+      level: 90,
+      constellation: 0,
+      talentLevels: {
+        normal: 10,
+        skill: 10,
+        burst: 10,
       },
+    },
+    properties: {
+      baseHp: 0,
+      flatHp: 0,
+      hpPercent: 0,
+      baseAtk: 1000,
+      flatAtk: 0,
+      atkPercent: 0,
+      baseDef: 0,
+      flatDef: 0,
+      defPercent: 0,
+      em: 0,
+      critRate: 0,
+      critDamage: 1,
+      energyRecharge: 1,
+      healingBonus: 0,
+      physicalDamageBonus: 0,
+      anemoDamageBonus: 0,
+      cryoDamageBonus: 0,
+      dendroDamageBonus: 0,
+      electroDamageBonus: 0,
+      geoDamageBonus: 0,
+      hydroDamageBonus: 0,
+      pyroDamageBonus: 0,
+      ...overrides,
     },
     weapon: {
       refinement: 1,
@@ -50,9 +50,10 @@ function makeCharacter(
   };
 }
 
-function makeEvaluation(attacker: CharacterState): EvaluationContext {
+function makeEvaluation(characters: readonly CharacterState[]): EvaluationContext {
   return {
-    attacker,
+    party: characters.map((character) => ({ character, activeEffects: [] })),
+    teamEffects: [],
     instance: {
       type: "special-reaction-proc",
       reaction: "stellar-swirl",
@@ -77,16 +78,11 @@ describe("calculateIndirectSpecialReaction", () => {
       em: 1000,
       critRate: 0,
     });
+    const evaluation = makeEvaluation([first, second]);
 
-    const result = calculateIndirectSpecialReaction([
-      {
-        evaluation: makeEvaluation(first),
-        contributions: [],
-      },
-      {
-        evaluation: makeEvaluation(second),
-        contributions: [],
-      },
+    const result = calculateIndirectSpecialReaction(evaluation, [
+      { member: evaluation.party[0], contributions: [] },
+      { member: evaluation.party[1], contributions: [] },
     ]);
 
     /*
@@ -111,36 +107,25 @@ describe("calculateIndirectSpecialReaction", () => {
     const second = makeCharacter("second", {
       critRate: 0,
     });
+    const evaluation = makeEvaluation([first, second]);
 
-    const withoutBonus = calculateIndirectSpecialReaction([
-      {
-        evaluation: makeEvaluation(first),
-        contributions: [],
-      },
-      {
-        evaluation: makeEvaluation(second),
-        contributions: [],
-      },
+    const withoutBonus = calculateIndirectSpecialReaction(evaluation, [
+      { member: evaluation.party[0], contributions: [] },
+      { member: evaluation.party[1], contributions: [] },
     ]);
 
-    const withBonus = calculateIndirectSpecialReaction([
+    const withBonus = calculateIndirectSpecialReaction(evaluation, [
       {
-        evaluation: makeEvaluation(first),
+        member: evaluation.party[0],
         contributions: [
           {
             target: "reactionBonus",
             value: 1,
-            source: {
-              type: "system",
-              id: "test",
-            },
+            source: { type: "system", id: "test" },
           },
         ],
       },
-      {
-        evaluation: makeEvaluation(second),
-        contributions: [],
-      },
+      { member: evaluation.party[1], contributions: [] },
     ]);
 
     expect(withBonus.nonCrit).toBeGreaterThan(withoutBonus.nonCrit);
@@ -158,16 +143,11 @@ describe("calculateIndirectSpecialReaction", () => {
       critRate: 0,
       critDamage: 0,
     });
+    const evaluation = makeEvaluation([first, second]);
 
-    const result = calculateIndirectSpecialReaction([
-      {
-        evaluation: makeEvaluation(first),
-        contributions: [],
-      },
-      {
-        evaluation: makeEvaluation(second),
-        contributions: [],
-      },
+    const result = calculateIndirectSpecialReaction(evaluation, [
+      { member: evaluation.party[0], contributions: [] },
+      { member: evaluation.party[1], contributions: [] },
     ]);
 
     expect(result.average).toBeGreaterThan(result.nonCrit);
@@ -175,7 +155,7 @@ describe("calculateIndirectSpecialReaction", () => {
   });
 
   it("rejects an empty contributor list", () => {
-    expect(() => calculateIndirectSpecialReaction([])).toThrow(
+    expect(() => calculateIndirectSpecialReaction(makeEvaluation([]), [])).toThrow(
       "Expected at least 1 indirect special reaction contributor",
     );
   });

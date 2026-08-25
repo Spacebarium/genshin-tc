@@ -2,12 +2,14 @@ import type { DamageResult, EvaluationContext, ResolvedContribution } from "@/en
 
 import { buildTransformativeReactionDamageInputs } from "./build-transformative-reaction-damage-inputs";
 import { calculateTransformativeReactionDamage } from "./calculate-transformative-reaction-damage";
+import { createStatResolver, type StatResolver } from "./stat-resolver";
 
 export function calculateTransformativeReaction(
   evaluation: EvaluationContext,
   contributions: readonly ResolvedContribution[],
+  stats: StatResolver = createStatResolver(evaluation),
 ): DamageResult {
-  const inputs = buildTransformativeReactionDamageInputs(evaluation, contributions);
+  const inputs = buildTransformativeReactionDamageInputs(evaluation, contributions, stats);
 
   return calculateTransformativeReactionDamage(inputs);
 }

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { AttackDefinition, EvaluationContext } from "../types/core";
+import type {
+  AttackDamageInstance,
+  AttackDefinition,
+  EvaluationContext,
+  SpecialReactionProcDamageInstance,
+  TransformativeReactionDamageInstance,
+} from "../types/core";
 import { matchesApplicability } from "./matches-applicability";
 
 const pyroBurst: AttackDefinition = {
@@ -28,7 +34,10 @@ const directLunarChargedAttack: AttackDefinition = {
 };
 
 function makeContext(
-  instance: EvaluationContext["instance"] = {
+  damage:
+    | AttackDamageInstance
+    | TransformativeReactionDamageInstance
+    | SpecialReactionProcDamageInstance = {
     type: "attack",
     definition: pyroBurst,
     element: "pyro",
@@ -36,9 +45,12 @@ function makeContext(
   },
 ): EvaluationContext {
   const character = makeCharacter();
+  const owner = { character, activeEffects: [] };
+  const instance = damage.type === "special-reaction-proc" ? damage : { owner, damage };
 
   return {
-    attacker: character,
+    party: [owner],
+    teamEffects: [],
     instance,
     enemy: {
       level: 0,

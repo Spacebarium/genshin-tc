@@ -11,7 +11,7 @@ import {
   sumContributions,
 } from "@/engine/calculation/util/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
-import { readCharacterStat } from "./read-character-stat";
+import { createStatResolver, type StatResolver } from "./stat-resolver";
 
 const REACTION_COEFFICIENTS: Readonly<Record<TransformativeReaction, number>> = {
   burning: 0.25,
@@ -28,17 +28,21 @@ const REACTION_COEFFICIENTS: Readonly<Record<TransformativeReaction, number>> = 
 export function buildTransformativeReactionDamageInputs(
   evaluation: EvaluationContext,
   contributions: readonly ResolvedContribution[],
+  stats: StatResolver = createStatResolver(evaluation),
 ): TransformativeReactionDamageInputs {
-  const { attacker, enemy, instance } = evaluation;
+  const { enemy, instance: occurrence } = evaluation;
+  if (!("damage" in occurrence)) throw new Error(`Expected character-owned damage instance`);
+  const instance = occurrence.damage;
 
   if (instance.type !== "transformative-reaction") {
     throw new Error("Expected transformative reaction damage context");
   }
 
-  const em = readCharacterStat(attacker.calculation, "em");
+  const attacker = occurrence.owner;
+  const em = stats.read(attacker, "em");
 
   return {
-    levelMultiplier: getReactionLevelMultiplier(attacker.level),
+    levelMultiplier: getReactionLevelMultiplier(attacker.character.character.level),
     reactionCoefficient: REACTION_COEFFICIENTS[instance.reaction],
     emBonus: (16 * em) / (em + 2000),
     reactionBonus: sumContributions(contributions, "reactionBonus"),

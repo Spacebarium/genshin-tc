@@ -58,12 +58,16 @@ function makeStandardEvaluation(
   const attacker = makeCharacter("attacker");
 
   return {
-    attacker,
+    party: [{ character: attacker, activeEffects: [] }],
+    teamEffects: [],
     instance: {
-      type: "attack",
-      definition: makeStandardAttack(element, category),
-      element,
-      inputs: {},
+      owner: { character: attacker, activeEffects: [] },
+      damage: {
+        type: "attack",
+        definition: makeStandardAttack(element, category),
+        element,
+        inputs: {},
+      },
     },
     enemy: {
       level: 90,
@@ -79,19 +83,23 @@ function makeDirectSpecialEvaluation(
   const attacker = makeCharacter("attacker");
 
   return {
-    attacker,
+    party: [{ character: attacker, activeEffects: [] }],
+    teamEffects: [],
     instance: {
-      type: "attack",
-      definition: {
-        id: "test-special",
-        name: "Test Special",
+      owner: { character: attacker, activeEffects: [] },
+      damage: {
+        type: "attack",
+        definition: {
+          id: "test-special",
+          name: "Test Special",
+          element,
+          category,
+          damageFormula: { type: "direct-special", reaction: "lunar-charged" },
+          baseDamageScalings: [],
+        },
         element,
-        category,
-        damageFormula: { type: "direct-special", reaction: "lunar-charged" },
-        baseDamageScalings: [],
+        inputs: {},
       },
-      element,
-      inputs: {},
     },
     enemy: {
       level: 90,
@@ -107,11 +115,15 @@ function makeTransformativeEvaluation(
   const attacker = makeCharacter("attacker");
 
   return {
-    attacker,
+    party: [{ character: attacker, activeEffects: [] }],
+    teamEffects: [],
     instance: {
-      type: "transformative-reaction",
-      reaction,
-      element,
+      owner: { character: attacker, activeEffects: [] },
+      damage: {
+        type: "transformative-reaction",
+        reaction,
+        element,
+      },
     },
     enemy: {
       level: 90,

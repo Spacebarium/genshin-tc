@@ -8,38 +8,38 @@ import { calculateTransformativeReaction } from "./calculate-transformative-reac
 function makeCharacter(): CharacterState {
   return {
     id: "attacker",
-    level: 90,
-    constellation: 0,
-    talentLevels: {
-      normal: 1,
-      skill: 1,
-      burst: 1,
-    },
-    calculation: {
-      properties: {
-        baseHp: 0,
-        flatHp: 0,
-        hpPercent: 0,
-        baseAtk: 0,
-        flatAtk: 0,
-        atkPercent: 0,
-        baseDef: 0,
-        flatDef: 0,
-        defPercent: 0,
-        em: 0,
-        critRate: 0,
-        critDamage: 0,
-        energyRecharge: 1,
-        healingBonus: 0,
-        physicalDamageBonus: 0,
-        anemoDamageBonus: 0,
-        cryoDamageBonus: 0,
-        dendroDamageBonus: 0,
-        electroDamageBonus: 0,
-        geoDamageBonus: 0,
-        hydroDamageBonus: 0,
-        pyroDamageBonus: 0,
+    character: {
+      level: 90,
+      constellation: 0,
+      talentLevels: {
+        normal: 1,
+        skill: 1,
+        burst: 1,
       },
+    },
+    properties: {
+      baseHp: 0,
+      flatHp: 0,
+      hpPercent: 0,
+      baseAtk: 0,
+      flatAtk: 0,
+      atkPercent: 0,
+      baseDef: 0,
+      flatDef: 0,
+      defPercent: 0,
+      em: 0,
+      critRate: 0,
+      critDamage: 0,
+      energyRecharge: 1,
+      healingBonus: 0,
+      physicalDamageBonus: 0,
+      anemoDamageBonus: 0,
+      cryoDamageBonus: 0,
+      dendroDamageBonus: 0,
+      electroDamageBonus: 0,
+      geoDamageBonus: 0,
+      hydroDamageBonus: 0,
+      pyroDamageBonus: 0,
     },
     weapon: {
       refinement: 1,
@@ -61,11 +61,15 @@ function contribution(target: ResolvedContribution["target"], value: number): Re
 describe("calculateTransformativeReaction", () => {
   it("calculates transformative reaction damage end to end", () => {
     const evaluation: EvaluationContext = {
-      attacker: makeCharacter(),
+      party: [{ character: makeCharacter(), activeEffects: [] }],
+      teamEffects: [],
       instance: {
-        type: "transformative-reaction",
-        reaction: "hyperbloom",
-        element: "dendro",
+        owner: { character: makeCharacter(), activeEffects: [] },
+        damage: {
+          type: "transformative-reaction",
+          reaction: "hyperbloom",
+          element: "dendro",
+        },
       },
       enemy: {
         level: 90,
@@ -87,14 +91,18 @@ describe("calculateTransformativeReaction", () => {
 
   it("composes reaction bonuses, crit, defense, and resistance", () => {
     const attacker = makeCharacter();
-    attacker.calculation.properties.em = 1000;
+    attacker.properties.em = 1000;
 
     const evaluation: EvaluationContext = {
-      attacker,
+      party: [{ character: attacker, activeEffects: [] }],
+      teamEffects: [],
       instance: {
-        type: "transformative-reaction",
-        reaction: "hyperbloom",
-        element: "dendro",
+        owner: { character: attacker, activeEffects: [] },
+        damage: {
+          type: "transformative-reaction",
+          reaction: "hyperbloom",
+          element: "dendro",
+        },
       },
       enemy: {
         level: 90,

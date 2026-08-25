@@ -7,38 +7,38 @@ import { calculateDirectSpecialReactionAttack } from "./calculate-direct-special
 function makeCharacter(): CharacterState {
   return {
     id: "attacker",
-    level: 90,
-    constellation: 0,
-    talentLevels: {
-      normal: 10,
-      skill: 10,
-      burst: 10,
-    },
-    calculation: {
-      properties: {
-        baseHp: 0,
-        flatHp: 0,
-        hpPercent: 0,
-        baseAtk: 1000,
-        flatAtk: 0,
-        atkPercent: 0,
-        baseDef: 0,
-        flatDef: 0,
-        defPercent: 0,
-        em: 0,
-        critRate: 0.5,
-        critDamage: 1,
-        energyRecharge: 1,
-        healingBonus: 0,
-        physicalDamageBonus: 0,
-        anemoDamageBonus: 0,
-        cryoDamageBonus: 0,
-        dendroDamageBonus: 0,
-        electroDamageBonus: 0,
-        geoDamageBonus: 0,
-        hydroDamageBonus: 0,
-        pyroDamageBonus: 0,
+    character: {
+      level: 90,
+      constellation: 0,
+      talentLevels: {
+        normal: 10,
+        skill: 10,
+        burst: 10,
       },
+    },
+    properties: {
+      baseHp: 0,
+      flatHp: 0,
+      hpPercent: 0,
+      baseAtk: 1000,
+      flatAtk: 0,
+      atkPercent: 0,
+      baseDef: 0,
+      flatDef: 0,
+      defPercent: 0,
+      em: 0,
+      critRate: 0.5,
+      critDamage: 1,
+      energyRecharge: 1,
+      healingBonus: 0,
+      physicalDamageBonus: 0,
+      anemoDamageBonus: 0,
+      cryoDamageBonus: 0,
+      dendroDamageBonus: 0,
+      electroDamageBonus: 0,
+      geoDamageBonus: 0,
+      hydroDamageBonus: 0,
+      pyroDamageBonus: 0,
     },
     weapon: {
       refinement: 1,
@@ -71,12 +71,16 @@ function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition
 
 function makeEvaluation(): EvaluationContext {
   return {
-    attacker: makeCharacter(),
+    party: [{ character: makeCharacter(), activeEffects: [] }],
+    teamEffects: [],
     instance: {
-      type: "attack",
-      definition: makeAttack(),
-      element: "electro",
-      inputs: {},
+      owner: { character: makeCharacter(), activeEffects: [] },
+      damage: {
+        type: "attack",
+        definition: makeAttack(),
+        element: "electro",
+        inputs: {},
+      },
     },
     enemy: {
       level: 90,
@@ -146,14 +150,17 @@ describe("calculateDirectSpecialReactionAttack", () => {
     const evaluation = makeEvaluation();
 
     evaluation.instance = {
-      type: "attack",
-      definition: makeAttack({
-        damageFormula: {
-          type: "standard",
-        },
-      }),
-      element: "electro",
-      inputs: {},
+      owner: evaluation.party[0],
+      damage: {
+        type: "attack",
+        definition: makeAttack({
+          damageFormula: {
+            type: "standard",
+          },
+        }),
+        element: "electro",
+        inputs: {},
+      },
     };
 
     expect(() => calculateDirectSpecialReactionAttack(evaluation, [])).toThrow();

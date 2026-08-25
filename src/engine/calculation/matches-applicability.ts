@@ -1,11 +1,16 @@
 import type {
   Applicability,
-  DamageInstance,
+  AttackDamageInstance,
   EvaluationContext,
   Reaction,
+  SpecialReactionProcDamageInstance,
+  TransformativeReactionDamageInstance,
 } from "@/engine/types/core";
 
-function getDamageReaction(damage: DamageInstance): Reaction | undefined {
+type DamagePayload =
+  AttackDamageInstance | TransformativeReactionDamageInstance | SpecialReactionProcDamageInstance;
+
+function getDamageReaction(damage: DamagePayload): Reaction | undefined {
   switch (damage.type) {
     case "attack":
       if (damage.definition.damageFormula.type === "direct-special") {
@@ -24,20 +29,21 @@ export function matchesApplicability(
   context: EvaluationContext,
 ): boolean {
   if (!applicability) return true;
+  const instance = "damage" in context.instance ? context.instance.damage : context.instance;
 
   if (applicability.attack) {
-    if (context.instance.type !== "attack") {
+    if (instance.type !== "attack") {
       return false;
     }
 
     const restriction = applicability.attack;
-    const attack = context.instance.definition;
+    const attack = instance.definition;
 
     if (restriction.attackIds && !restriction.attackIds.includes(attack.id)) {
       return false;
     }
 
-    if (restriction.elements && !restriction.elements.includes(context.instance.element)) {
+    if (restriction.elements && !restriction.elements.includes(instance.element)) {
       return false;
     }
 
@@ -54,7 +60,7 @@ export function matchesApplicability(
   }
 
   if (applicability.reactions) {
-    const reaction = getDamageReaction(context.instance);
+    const reaction = getDamageReaction(instance);
 
     if (!reaction || !applicability.reactions.includes(reaction)) {
       return false;

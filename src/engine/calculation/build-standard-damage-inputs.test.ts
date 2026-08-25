@@ -14,43 +14,43 @@ import { buildStandardDamageInputs } from "./build-standard-damage-inputs";
 
 function makeCharacter(
   id: string,
-  overrides: Partial<CharacterState["calculation"]["properties"]> = {},
+  overrides: Partial<CharacterState["properties"]> = {},
 ): CharacterState {
   return {
     id,
-    level: 90,
-    constellation: 0,
-    talentLevels: {
-      normal: 10,
-      skill: 10,
-      burst: 10,
-    },
-    calculation: {
-      properties: {
-        baseHp: 0,
-        flatHp: 0,
-        hpPercent: 0,
-        baseAtk: 1000,
-        flatAtk: 0,
-        atkPercent: 0,
-        baseDef: 0,
-        flatDef: 0,
-        defPercent: 0,
-        em: 0,
-        critRate: 0.5,
-        critDamage: 1,
-        energyRecharge: 1,
-        healingBonus: 0,
-        physicalDamageBonus: 0,
-        anemoDamageBonus: 0,
-        cryoDamageBonus: 0,
-        dendroDamageBonus: 0,
-        electroDamageBonus: 0,
-        geoDamageBonus: 0,
-        hydroDamageBonus: 0,
-        pyroDamageBonus: 0,
-        ...overrides,
+    character: {
+      level: 90,
+      constellation: 0,
+      talentLevels: {
+        normal: 10,
+        skill: 10,
+        burst: 10,
       },
+    },
+    properties: {
+      baseHp: 0,
+      flatHp: 0,
+      hpPercent: 0,
+      baseAtk: 1000,
+      flatAtk: 0,
+      atkPercent: 0,
+      baseDef: 0,
+      flatDef: 0,
+      defPercent: 0,
+      em: 0,
+      critRate: 0.5,
+      critDamage: 1,
+      energyRecharge: 1,
+      healingBonus: 0,
+      physicalDamageBonus: 0,
+      anemoDamageBonus: 0,
+      cryoDamageBonus: 0,
+      dendroDamageBonus: 0,
+      electroDamageBonus: 0,
+      geoDamageBonus: 0,
+      hydroDamageBonus: 0,
+      pyroDamageBonus: 0,
+      ...overrides,
     },
     weapon: {
       refinement: 1,
@@ -64,7 +64,7 @@ function talentMultiplier(talent: TalentKey, values: readonly number[]): ValueEx
     factors: [
       {
         type: "talent",
-        subject: "attack-owner",
+        subject: "damage-owner",
         talent,
         values,
       },
@@ -108,13 +108,17 @@ function makeEvaluation(
   const element = options.element ?? "pyro";
 
   return {
-    attacker,
+    party: [{ character: attacker, activeEffects: [] }],
+    teamEffects: [],
     instance: {
-      type: "attack",
-      definition: attack,
-      element,
-      reaction: options.reaction,
-      inputs: {},
+      owner: { character: attacker, activeEffects: [] },
+      damage: {
+        type: "attack",
+        definition: attack,
+        element,
+        reaction: options.reaction,
+        inputs: {},
+      },
     },
     enemy: {
       level: options.enemyLevel ?? 90,
@@ -182,7 +186,7 @@ describe("buildStandardDamageInputs", () => {
   it("uses the talent matching the attack category", () => {
     const attacker = makeCharacter("attacker");
 
-    attacker.talentLevels.skill = 2;
+    attacker.character.talentLevels.skill = 2;
 
     const attack = makeAttack({
       baseDamageScalings: [
@@ -276,7 +280,7 @@ describe("buildStandardDamageInputs", () => {
   it("adds materialized and contextual damage bonus", () => {
     const attacker = makeCharacter("attacker");
 
-    attacker.calculation.properties.pyroDamageBonus = 0.3;
+    attacker.properties.pyroDamageBonus = 0.3;
 
     const result = buildStandardDamageInputs(
       makeEvaluation({
@@ -291,8 +295,8 @@ describe("buildStandardDamageInputs", () => {
   it("uses runtime element for damage bonus", () => {
     const attacker = makeCharacter("attacker");
 
-    attacker.calculation.properties.pyroDamageBonus = 0.2;
-    attacker.calculation.properties.hydroDamageBonus = 0.5;
+    attacker.properties.pyroDamageBonus = 0.2;
+    attacker.properties.hydroDamageBonus = 0.5;
 
     const result = buildStandardDamageInputs(
       makeEvaluation({
@@ -442,11 +446,15 @@ describe("buildStandardDamageInputs", () => {
 
   it("rejects non-attack damage context", () => {
     const evaluation: EvaluationContext = {
-      attacker: makeCharacter("attacker"),
+      party: [{ character: makeCharacter("attacker"), activeEffects: [] }],
+      teamEffects: [],
       instance: {
-        type: "transformative-reaction",
-        reaction: "hyperbloom",
-        element: "dendro",
+        owner: { character: makeCharacter("attacker"), activeEffects: [] },
+        damage: {
+          type: "transformative-reaction",
+          reaction: "hyperbloom",
+          element: "dendro",
+        },
       },
       enemy: {
         level: 90,

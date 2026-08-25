@@ -17,7 +17,7 @@ function talentMultiplier(talent: TalentKey, values: readonly number[]): ValueEx
     factors: [
       {
         type: "talent",
-        subject: "attack-owner",
+        subject: "damage-owner",
         talent,
         values,
       },
@@ -54,16 +54,21 @@ function makeEvaluation(attack: AttackDefinition): EvaluationContext {
     critDamage: 1,
   });
 
-  attacker.calculation.properties.hydroDamageBonus = 0.466;
+  attacker.properties.hydroDamageBonus = 0.466;
+  const owner = { character: attacker, activeEffects: [] };
 
   return {
-    attacker,
+    party: [owner],
+    teamEffects: [],
 
     instance: {
-      type: "attack",
-      definition: attack,
-      element: "hydro",
-      inputs: {},
+      owner,
+      damage: {
+        type: "attack",
+        definition: attack,
+        element: "hydro",
+        inputs: {},
+      },
     },
 
     enemy: {
@@ -143,15 +148,18 @@ describe("calculateStandardAttack", () => {
     const evaluation = makeEvaluation(attack);
 
     evaluation.instance = {
-      type: "attack",
-      definition: attack,
-      element: "pyro",
-      reaction: "vaporize",
-      inputs: {},
+      owner: evaluation.party[0],
+      damage: {
+        type: "attack",
+        definition: attack,
+        element: "pyro",
+        reaction: "vaporize",
+        inputs: {},
+      },
     };
 
-    evaluation.attacker.calculation.properties.hydroDamageBonus = 0;
-    evaluation.attacker.calculation.properties.pyroDamageBonus = 0.5;
+    evaluation.party[0].character.properties.hydroDamageBonus = 0;
+    evaluation.party[0].character.properties.pyroDamageBonus = 0.5;
     evaluation.enemy.resistances.pyro = 0.1;
 
     const contributions = [

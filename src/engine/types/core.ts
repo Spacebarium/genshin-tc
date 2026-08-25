@@ -84,10 +84,7 @@ export type CritMode = "average" | "crit" | "non-crit";
 export type AmplifyingReaction = "vaporize" | "melt";
 export type CatalyzeReaction = "aggravate" | "spread";
 export type HitReaction = AmplifyingReaction | CatalyzeReaction;
-export type SpecialReactionProc =
-  | "lunar-charged"
-  | "lunar-crystallize"
-  | "stellar-swirl";
+export type SpecialReactionProc = "lunar-charged" | "lunar-crystallize" | "stellar-swirl";
 
 export type TransformativeReaction =
   | "overloaded"
@@ -129,9 +126,9 @@ export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
  *   stat("effect-owner", "em")
  *
  * An intrinsic attack formula:
- *   stat("attack-owner", "hp")
+ *   stat("damage-owner", "hp")
  */
-export type CharacterSubject = "effect-owner" | "attack-owner" | "recipient";
+export type CharacterSubject = "effect-owner" | "damage-owner" | "recipient";
 
 export type ConstantValue = {
   type: "constant";
@@ -147,6 +144,7 @@ export type StatFactor = {
   type: "stat";
   subject: CharacterSubject;
   stat: CharacterStatKey;
+  nonExtra?: true;
   baseline?: number;
 };
 
@@ -358,13 +356,12 @@ export type ContributionTarget =
  * - other external flat-damage effects
  */
 export type Contribution = {
-  /**
-   * Optional local identifier useful for debugging / breakdown UI.
-   */
   id?: string;
   label?: string;
+
   target: ContributionTarget;
   value: ValueExpression;
+  extra?: true;
   condition?: Condition;
   appliesTo?: Applicability;
 };
@@ -429,24 +426,10 @@ export type EffectDefinition = {
 };
 
 // ============================================================================
-// 11. Character calculation state
+// 11. Character state
 // ============================================================================
 
 export type TalentLevels = Record<TalentKey, number>;
-
-/**
- * Materialized calculation state that can be read as a current property
- * of this character by other mechanics.
- *
- * Formula-only or context-dependent modifiers remain contributions until
- * the relevant damage calculation consumes them.
- *
- * `properties` is one full store over `CharacterPropertyKey` (stat
- * components plus elemental/physical DMG Bonus properties).
- */
-export type CharacterCalculationState = {
-  properties: Record<CharacterPropertyKey, number>;
-};
 
 // ============================================================================
 // 12. Enemy calculation state
@@ -472,13 +455,22 @@ export type CharacterEffectState = Record<string, EffectInputState>;
  */
 export type CharacterState = {
   id: string;
-  level: number;
-  constellation: number;
-  talentLevels: TalentLevels;
-  calculation: CharacterCalculationState;
+  character: {
+    level: number;
+    constellation: number;
+    talentLevels: TalentLevels;
+  };
   weapon: {
     refinement: number;
   };
+  properties: Record<CharacterPropertyKey, number>;
+};
+
+export type PartySlot = 0 | 1 | 2 | 3;
+
+export type StatResolver = {
+  read(member: PartyMemberState, stat: CharacterStatKey): number;
+  readNonExtra(member: PartyMemberState, stat: CharacterStatKey): number;
 };
 
 /**
@@ -489,10 +481,11 @@ export type CharacterState = {
  * - the owner of the attack
  */
 export type ValueResolutionContext = {
-  effectOwner?: CharacterState;
-  attackOwner: CharacterState;
-  recipient: CharacterState;
+  effectOwner?: PartyMemberState;
+  damageOwner: PartyMemberState;
+  recipient: PartyMemberState;
   inputs: InputState;
+  stats: StatResolver;
 };
 
 // ============================================================================
@@ -523,13 +516,16 @@ export type SpecialReactionProcDamageInstance = {
   element: DamageElement; // stellar-swirl
 };
 
-export type DamageInstance =
-  | AttackDamageInstance
-  | TransformativeReactionDamageInstance
-  | SpecialReactionProcDamageInstance;
+export type CharacterDamageInstance = {
+  owner: PartyMemberState;
+  damage: AttackDamageInstance | TransformativeReactionDamageInstance;
+};
+
+export type DamageInstance = CharacterDamageInstance | SpecialReactionProcDamageInstance;
 
 export type EvaluationContext = {
-  attacker: CharacterState;
+  party: readonly PartyMemberState[];
+  teamEffects: readonly ActiveEffect[];
   instance: DamageInstance;
   enemy: EnemyState;
 };
@@ -679,11 +675,6 @@ export type ArtifactStats = {
 export type PartyMemberState = {
   character: CharacterState;
   activeEffects: readonly ActiveEffect[];
-};
-
-export type ScenarioEffectState = {
-  party: readonly PartyMemberState[];
-  environmentEffects: readonly ActiveEffect[];
 };
 
 // idk

@@ -1,48 +1,72 @@
 import { describe, expect, it } from "vitest";
 
-import type { CharacterCalculationState } from "@/engine/types/core";
+import type { CharacterPropertyKey, CharacterState, CharacterStatKey } from "@/engine/types/core";
 import { DAMAGE_ELEMENTS } from "@/engine/constants/elements";
+import { makeCharacter } from "@/engine/testing/make-character";
 import {
   readCharacterProperty,
-  readCharacterStat,
   readElementDamageBonus,
 } from "@/engine/calculation/read-character-stat";
+import { createStatResolver } from "@/engine/calculation/stat-resolver";
 
-function makeState(
-  properties: Partial<CharacterCalculationState["properties"]> = {},
-): CharacterCalculationState {
-  return {
-    properties: {
-      baseHp: 10_000,
-      flatHp: 0,
-      hpPercent: 0,
+function makeState(properties: Partial<Record<CharacterPropertyKey, number>> = {}): CharacterState {
+  return makeCharacter("test", {
+    baseHp: 10_000,
+    flatHp: 0,
+    hpPercent: 0,
 
-      baseAtk: 900,
-      flatAtk: 300,
-      atkPercent: 0.5,
+    baseAtk: 900,
+    flatAtk: 300,
+    atkPercent: 0.5,
 
-      baseDef: 700,
-      flatDef: 0,
-      defPercent: 0,
+    baseDef: 700,
+    flatDef: 0,
+    defPercent: 0,
 
-      em: 0,
-      critRate: 0.05,
-      critDamage: 0.5,
-      energyRecharge: 1,
-      healingBonus: 0,
+    em: 0,
+    critRate: 0.05,
+    critDamage: 0.5,
+    energyRecharge: 1,
+    healingBonus: 0,
 
-      physicalDamageBonus: 0,
-      anemoDamageBonus: 0,
-      cryoDamageBonus: 0,
-      dendroDamageBonus: 0,
-      electroDamageBonus: 0,
-      geoDamageBonus: 0,
-      hydroDamageBonus: 0,
-      pyroDamageBonus: 0,
+    physicalDamageBonus: 0,
+    anemoDamageBonus: 0,
+    cryoDamageBonus: 0,
+    dendroDamageBonus: 0,
+    electroDamageBonus: 0,
+    geoDamageBonus: 0,
+    hydroDamageBonus: 0,
+    pyroDamageBonus: 0,
 
-      ...properties,
+    ...properties,
+  });
+}
+
+function readCharacterStat(character: CharacterState, stat: CharacterStatKey): number {
+  const owner = { character, activeEffects: [] };
+  const evaluation = {
+    party: [owner],
+    teamEffects: [],
+    instance: {
+      owner,
+      damage: {
+        type: "attack" as const,
+        definition: {
+          id: "test",
+          name: "Test",
+          element: "physical" as const,
+          category: "normal" as const,
+          damageFormula: { type: "standard" as const },
+          baseDamageScalings: [],
+        },
+        element: "physical" as const,
+        inputs: {},
+      },
     },
+    enemy: { level: 90, resistances: {} },
   };
+
+  return createStatResolver(evaluation).read(evaluation.party[0], stat);
 }
 
 describe("readCharacterProperty", () => {
@@ -113,7 +137,7 @@ describe("readCharacterStat", () => {
     ["baseHp", 9999],
     ["baseDef", 555],
   ] as const)("reads %s directly from properties", (stat, value) => {
-    const state = makeState({ [stat]: value } as Partial<CharacterCalculationState["properties"]>);
+    const state = makeState({ [stat]: value });
 
     expect(readCharacterStat(state, stat)).toBe(value);
   });

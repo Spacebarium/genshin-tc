@@ -1,6 +1,7 @@
 import type {
   EvaluationContext,
   IndirectSpecialReactionDamageInputs,
+  PartyMemberState,
   ResolvedContribution,
 } from "@/engine/types/core";
 
@@ -10,23 +11,25 @@ import {
   sumContributions,
 } from "@/engine/calculation/util/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
-import { readCharacterStat } from "./read-character-stat";
+import { createStatResolver, type StatResolver } from "./stat-resolver";
 import { resolveSpecialReactionCoefficient } from "./util/special-reaction-helpers";
 
 export function buildIndirectSpecialReactionDamageInputs(
   evaluation: EvaluationContext,
   contributions: readonly ResolvedContribution[],
+  member: PartyMemberState = evaluation.party[0],
+  stats: StatResolver = createStatResolver(evaluation, member),
 ): IndirectSpecialReactionDamageInputs {
-  const { attacker, enemy, instance } = evaluation;
+  const { enemy, instance } = evaluation;
 
-  if (instance.type !== "special-reaction-proc") {
-    throw new Error(`Expected indirect special reaction damage instance, got ${instance.type}`);
+  if ("damage" in instance || instance.type !== "special-reaction-proc") {
+    throw new Error(`Expected indirect special reaction damage instance`);
   }
 
-  const em = readCharacterStat(attacker.calculation, "em");
+  const em = stats.read(member, "em");
 
   return {
-    levelMultiplier: getReactionLevelMultiplier(attacker.level),
+    levelMultiplier: getReactionLevelMultiplier(member.character.character.level),
     reactionCoefficient: resolveSpecialReactionCoefficient(
       instance.reaction,
       "indirect",
@@ -37,12 +40,8 @@ export function buildIndirectSpecialReactionDamageInputs(
     reactionBaseDamageBonus: sumContributions(contributions, "specialReactionBaseDamageBonus"),
     reactionAdditiveBaseDamage: sumContributions(contributions, "reactionAdditiveBaseDamage"),
     elevation: 1 + sumContributions(contributions, "elevation"),
-    critRate:
-      readCharacterStat(attacker.calculation, "critRate") +
-      sumContributions(contributions, "critRate"),
-    critDamage:
-      readCharacterStat(attacker.calculation, "critDamage") +
-      sumContributions(contributions, "critDamage"),
+    critRate: stats.read(member, "critRate") + sumContributions(contributions, "critRate"),
+    critDamage: stats.read(member, "critDamage") + sumContributions(contributions, "critDamage"),
     defenseMultiplier: resolveSpecialDefenseMultiplier(enemy, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(enemy, instance.element, contributions),
   };

@@ -1,25 +1,21 @@
 import type { GeneratedCharacterData } from "@/engine/types/character-data";
 import type { GeneratedWeaponData } from "@/engine/types/weapon-data";
-import type {
-  ArtifactStats,
-  CharacterCalculationState,
-  CharacterPropertyKey,
-} from "@/engine/types/core";
+import type { ArtifactStats, CharacterPropertyKey, CharacterState } from "@/engine/types/core";
 import { typedEntries } from "@/util/typed-entries";
 
 export function addCharacterProperty(
-  state: CharacterCalculationState,
+  properties: CharacterState["properties"],
   property: CharacterPropertyKey,
   value: number,
 ): void {
-  state.properties[property] += value;
+  properties[property] += value;
 }
 
 export function resolveCharacterProgression(
   character: GeneratedCharacterData,
   level: number,
   ascension: number,
-): CharacterCalculationState {
+): CharacterState["properties"] {
   const promotion = character.ascensions[ascension];
 
   if (!promotion) {
@@ -57,31 +53,30 @@ export function resolveCharacterProgression(
     pyroDamageBonus: 0,
   };
 
-  const state: CharacterCalculationState = { properties };
   const bonus = promotion.bonusStat;
 
-  addCharacterProperty(state, bonus.property, bonus.value);
+  addCharacterProperty(properties, bonus.property, bonus.value);
 
-  return state;
+  return properties;
 }
 
 export function applyArtifactStats(
-  calculation: CharacterCalculationState,
+  properties: CharacterState["properties"],
   artifacts: ArtifactStats,
-): CharacterCalculationState {
+): CharacterState["properties"] {
   for (const [property, value] of typedEntries(artifacts.properties)) {
-    addCharacterProperty(calculation, property, value);
+    addCharacterProperty(properties, property, value);
   }
 
-  return calculation;
+  return properties;
 }
 
 export function applyWeaponStats(
-  calculation: CharacterCalculationState,
+  properties: CharacterState["properties"],
   weapon: GeneratedWeaponData,
   level: number,
   ascension: number,
-): CharacterCalculationState {
+): CharacterState["properties"] {
   const promotion = weapon.ascensions[ascension];
 
   if (!promotion) {
@@ -94,15 +89,15 @@ export function applyWeaponStats(
   }
 
   addCharacterProperty(
-    calculation,
+    properties,
     "baseAtk",
     weapon.baseAtk.base * weapon.baseAtk.curve[level] + promotion.baseAtk,
   );
 
   const secondary = weapon.secondaryStat;
-  if (secondary === null) return calculation;
+  if (secondary === null) return properties;
 
-  addCharacterProperty(calculation, secondary.property, secondary.base * secondary.curve[level]);
+  addCharacterProperty(properties, secondary.property, secondary.base * secondary.curve[level]);
 
-  return calculation;
+  return properties;
 }

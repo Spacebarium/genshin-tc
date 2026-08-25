@@ -6,51 +6,49 @@ export function makeCharacter(
 ): CharacterState {
   return {
     id: id ?? "test",
-
-    level: 90,
-    constellation: 0,
-
-    talentLevels: {
-      normal: 1,
-      skill: 1,
-      burst: 1,
+    character: {
+      level: 90,
+      constellation: 0,
+      talentLevels: {
+        normal: 1,
+        skill: 1,
+        burst: 1,
+      },
     },
 
     weapon: {
       refinement: 1,
     },
 
-    calculation: {
-      properties: {
-        baseHp: 0,
-        flatHp: 0,
-        hpPercent: 0,
+    properties: {
+      baseHp: 0,
+      flatHp: 0,
+      hpPercent: 0,
 
-        baseAtk: 0,
-        flatAtk: 0,
-        atkPercent: 0,
+      baseAtk: 0,
+      flatAtk: 0,
+      atkPercent: 0,
 
-        baseDef: 0,
-        flatDef: 0,
-        defPercent: 0,
+      baseDef: 0,
+      flatDef: 0,
+      defPercent: 0,
 
-        em: 0,
-        critRate: 0,
-        critDamage: 0,
-        energyRecharge: 1,
-        healingBonus: 0,
+      em: 0,
+      critRate: 0,
+      critDamage: 0,
+      energyRecharge: 1,
+      healingBonus: 0,
 
-        physicalDamageBonus: 0,
-        anemoDamageBonus: 0,
-        cryoDamageBonus: 0,
-        dendroDamageBonus: 0,
-        electroDamageBonus: 0,
-        geoDamageBonus: 0,
-        hydroDamageBonus: 0,
-        pyroDamageBonus: 0,
+      physicalDamageBonus: 0,
+      anemoDamageBonus: 0,
+      cryoDamageBonus: 0,
+      dendroDamageBonus: 0,
+      electroDamageBonus: 0,
+      geoDamageBonus: 0,
+      hydroDamageBonus: 0,
+      pyroDamageBonus: 0,
 
-        ...properties,
-      },
+      ...properties,
     },
   };
 }

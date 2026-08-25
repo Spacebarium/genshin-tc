@@ -1,46 +1,56 @@
 import type {
   AttackDamageInstance,
-  CharacterState,
+  EvaluationContext,
   ResolvedContribution,
   ValueResolutionContext,
 } from "@/engine/types/core";
 
 import { multiplyContributions } from "@/engine/calculation/util/calculation-helpers";
-import { readCharacterStat } from "../read-character-stat";
 import { resolveValue } from "../resolve-value";
+import type { StatResolver } from "../stat-resolver";
 
 export function createAttackValueContext(
-  attacker: CharacterState,
+  evaluation: EvaluationContext,
   instance: AttackDamageInstance,
+  stats: StatResolver,
 ): ValueResolutionContext {
+  if (!("damage" in evaluation.instance)) {
+    throw new Error(`Attack value resolution requires a character-owned damage instance`);
+  }
+  const owner = evaluation.instance.owner;
   return {
-    attackOwner: attacker,
-    recipient: attacker,
+    damageOwner: owner,
+    recipient: owner,
     inputs: instance.inputs,
+    stats,
   };
 }
 
 export function resolveAttackScalingBaseDamage(
-  attacker: CharacterState,
+  evaluation: EvaluationContext,
   instance: AttackDamageInstance,
+  stats: StatResolver,
 ): number {
-  const context = createAttackValueContext(attacker, instance);
+  const context = createAttackValueContext(evaluation, instance, stats);
+  if (!("damage" in evaluation.instance)) {
+    throw new Error(`Attack scaling requires a character-owned damage instance`);
+  }
+  const owner = evaluation.instance.owner;
 
   return instance.definition.baseDamageScalings.reduce(
     (sum, scaling) =>
-      sum +
-      readCharacterStat(attacker.calculation, scaling.stat) *
-        resolveValue(scaling.multiplier, context),
+      sum + stats.read(owner, scaling.stat) * resolveValue(scaling.multiplier, context),
     0,
   );
 }
 
 export function resolveAttackBaseDamageMultiplier(
-  attacker: CharacterState,
+  evaluation: EvaluationContext,
   instance: AttackDamageInstance,
   contributions: readonly ResolvedContribution[],
+  stats: StatResolver,
 ): number {
-  const context = createAttackValueContext(attacker, instance);
+  const context = createAttackValueContext(evaluation, instance, stats);
   const expression = instance.definition.formulaModifiers?.baseDamageMultiplier;
   const intrinsic = expression === undefined ? 1 : resolveValue(expression, context);
   const contextual = multiplyContributions(contributions, "baseDamageMultiplier");
@@ -49,12 +59,13 @@ export function resolveAttackBaseDamageMultiplier(
 }
 
 export function resolveAttackBaseDamage(
-  attacker: CharacterState,
+  evaluation: EvaluationContext,
   instance: AttackDamageInstance,
   contributions: readonly ResolvedContribution[],
+  stats: StatResolver,
 ): number {
   return (
-    resolveAttackScalingBaseDamage(attacker, instance) *
-    resolveAttackBaseDamageMultiplier(attacker, instance, contributions)
+    resolveAttackScalingBaseDamage(evaluation, instance, stats) *
+    resolveAttackBaseDamageMultiplier(evaluation, instance, contributions, stats)
   );
 }

@@ -1,10 +1,9 @@
 import type {
   CharacterSubject,
-  CharacterState,
+  PartyMemberState,
   ValueExpression,
   ValueResolutionContext,
 } from "@/engine/types/core";
-import { readCharacterStat } from "@/engine/calculation/read-character-stat";
 import { assertNever, compare } from "@/engine/calculation/util/resolver-helpers";
 
 function resolveNumericInput(key: string, context: ValueResolutionContext): number {
@@ -20,18 +19,18 @@ function resolveNumericInput(key: string, context: ValueResolutionContext): numb
 function resolveSubject(
   subject: CharacterSubject,
   context: ValueResolutionContext,
-): CharacterState {
+): PartyMemberState {
   switch (subject) {
     case "effect-owner":
-      if (!context.effectOwner) {
+      if (context.effectOwner === undefined) {
         throw new Error(
           `"effect-owner" cannot be resolved because this effect has no character owner`,
         );
       }
       return context.effectOwner;
 
-    case "attack-owner":
-      return context.attackOwner;
+    case "damage-owner":
+      return context.damageOwner;
 
     case "recipient":
       return context.recipient;
@@ -52,21 +51,23 @@ export function resolveValue(expression: ValueExpression, context: ValueResoluti
             return result * factor.value;
 
           case "stat": {
-            const character = resolveSubject(factor.subject, context);
-            const stat = readCharacterStat(character.calculation, factor.stat);
+            const slot = resolveSubject(factor.subject, context);
+            const stat = factor.nonExtra
+              ? context.stats.readNonExtra(slot, factor.stat)
+              : context.stats.read(slot, factor.stat);
 
             if (factor.baseline === undefined) return result * stat;
             return result * Math.max(0, stat - factor.baseline);
           }
 
           case "talent": {
-            const character = resolveSubject(factor.subject, context);
-            const level = character.talentLevels[factor.talent];
+            const character = resolveSubject(factor.subject, context).character;
+            const level = character.character.talentLevels[factor.talent];
             return result * factor.values[level];
           }
 
           case "refinement": {
-            const character = resolveSubject(factor.subject, context);
+            const character = resolveSubject(factor.subject, context).character;
             const refinement = character.weapon.refinement;
             return result * factor.values[refinement];
           }

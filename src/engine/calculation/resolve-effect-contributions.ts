@@ -1,103 +1,43 @@
 import type {
   ActiveEffect,
-  CharacterState,
   Contribution,
-  ContributionSource,
-  EffectDefinition,
   EvaluationContext,
+  PartyMemberState,
   ResolvedContribution,
   ValueResolutionContext,
 } from "@/engine/types/core";
 
-import { assertNever } from "@/engine/calculation/util/resolver-helpers";
+import { createStatResolver, type StatResolver } from "./stat-resolver";
 import { matchesApplicability } from "./matches-applicability";
 import { matchesCondition } from "./matches-condition";
 import { resolveValue } from "./resolve-value";
+import {
+  createContributionSource,
+  getContributionResolutionKind,
+  matchesRecipientScope,
+} from "./util/effect-resolution-helpers";
 
 export type EffectContributionResolutionContext = {
   evaluation: EvaluationContext;
-
-  /**
-   * Character that owns this effect, if the effect is character-owned.
-   *
-   * Examples:
-   * - Bennett Burst -> Bennett
-   * - Neuvillette A1 -> Neuvillette
-   *
-   * Environmental effects such as Polestar Field do not have one.
-   */
-  effectOwner?: CharacterState;
-
-  /**
-   * Character currently being considered as the recipient of the effect.
-   */
-  recipient: CharacterState;
-
-  /**
-   * Character lookup used by explicit CharacterSubject references.
-   */
-  characters?: Readonly<Record<string, CharacterState>>;
+  stats?: StatResolver;
+  effectOwner?: PartyMemberState;
+  recipient: PartyMemberState;
 };
-
-function matchesRecipientScope(
-  scope: EffectDefinition["recipientScope"],
-  ownerId: string | undefined,
-  recipientId: string,
-): boolean {
-  switch (scope) {
-    case "source": {
-      if (ownerId === undefined) {
-        throw new Error(`"source" recipient scope requires a character-owned effect`);
-      }
-      return ownerId === recipientId;
-    }
-
-    case "other-party-members": {
-      if (ownerId === undefined) {
-        throw new Error(`"other-party-members" recipient scope requires a character-owned effect`);
-      }
-      return ownerId !== recipientId;
-    }
-
-    case "all-party-members":
-      return true;
-  }
-
-  return assertNever(scope);
-}
-
-function createContributionSource(
-  effect: ActiveEffect,
-  effectOwner: CharacterState | undefined,
-): ContributionSource {
-  if (effectOwner) {
-    return {
-      type: "effect",
-      effectId: effect.definition.id,
-      ownerId: effectOwner.id,
-    };
-  }
-
-  return {
-    type: "effect",
-    effectId: effect.definition.id,
-  };
-}
 
 function resolveContribution(
   contribution: Contribution,
   effect: ActiveEffect,
-  source: ContributionSource,
-  evaluation: EvaluationContext,
+  context: EffectContributionResolutionContext,
   valueContext: ValueResolutionContext,
 ): ResolvedContribution | null {
+  if (getContributionResolutionKind(contribution) !== "contextual") return null;
   if (!matchesCondition(contribution.condition, effect.inputs)) return null;
-  if (!matchesApplicability(contribution.appliesTo, evaluation)) return null;
+  if (!matchesApplicability(contribution.appliesTo, context.evaluation)) return null;
 
   return {
     target: contribution.target,
     value: resolveValue(contribution.value, valueContext),
-    source,
+    source: createContributionSource(effect, context.effectOwner),
     label: contribution.label,
   };
 }
@@ -107,35 +47,22 @@ export function resolveEffectContributions(
   context: EffectContributionResolutionContext,
 ): ResolvedContribution[] {
   const { evaluation, effectOwner, recipient } = context;
+  const stats = context.stats ?? createStatResolver(evaluation);
 
-  if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner?.id, recipient.id)) {
-    return [];
-  }
-
-  const characters: Record<string, CharacterState> = {
-    ...context.characters,
-    [evaluation.attacker.id]: evaluation.attacker,
-    [recipient.id]: recipient,
-  };
-
-  if (effectOwner) {
-    characters[effectOwner.id] = effectOwner;
-  }
+  if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner, recipient)) return [];
 
   const valueContext: ValueResolutionContext = {
     effectOwner,
-    attackOwner: evaluation.attacker,
+    damageOwner: recipient,
     recipient,
     inputs: effect.inputs,
+    stats,
   };
 
-  const source = createContributionSource(effect, effectOwner);
   const resolved: ResolvedContribution[] = [];
-
   for (const contribution of effect.definition.contributions ?? []) {
-    const result = resolveContribution(contribution, effect, source, evaluation, valueContext);
+    const result = resolveContribution(contribution, effect, context, valueContext);
     if (result) resolved.push(result);
   }
-
   return resolved;
 }

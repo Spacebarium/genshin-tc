@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+
+import { makeCharacter } from "@/engine/testing/make-character";
+import type { ActiveEffect, EvaluationContext } from "@/engine/types/core";
+
+import { createStatResolver } from "./stat-resolver";
+
+function makeEffect(contributions: ActiveEffect["definition"]["contributions"]): ActiveEffect {
+  return {
+    definition: {
+      id: "test-effect",
+      name: "Test Effect",
+      recipientScope: "all-party-members",
+      contributions,
+    },
+    inputs: {},
+  };
+}
+
+function makeEvaluation(
+  characters: readonly ReturnType<typeof makeCharacter>[],
+  effects: readonly ActiveEffect[],
+  ownerIndex = 0,
+): EvaluationContext {
+  const party = characters.map((character, index) => ({
+    character,
+    activeEffects: index === 0 ? effects : [],
+  }));
+  return {
+    party,
+    teamEffects: [],
+    instance: {
+      owner: party[ownerIndex],
+      damage: {
+        type: "attack",
+        definition: {
+          id: "test",
+          name: "Test",
+          element: "physical",
+          category: "normal",
+          damageFormula: { type: "standard" },
+          baseDamageScalings: [],
+        },
+        element: "physical",
+        inputs: {},
+      },
+    },
+    enemy: { level: 90, resistances: {} },
+  };
+}
+
+describe("StatResolver", () => {
+  it("separates ordinary and extra contributions without creating separate stats", () => {
+    const character = makeCharacter("attacker", { baseAtk: 100, flatAtk: 20 });
+    const effects = [
+      makeEffect([
+        { target: "flatAtk", value: { type: "constant", value: 30 } },
+        { target: "flatAtk", extra: true, value: { type: "constant", value: 10 } },
+      ]),
+    ];
+    const evaluation = makeEvaluation([character], effects);
+    const stats = createStatResolver(evaluation);
+    const member = evaluation.party[0];
+
+    expect(stats.read(member, "atk")).toBe(160);
+    expect(stats.readNonExtra(member, "atk")).toBe(150);
+  });
+
+  it("supports an extra write derived from a non-extra composite read", () => {
+    const character = makeCharacter("attacker", { baseAtk: 100 });
+    const effect = makeEffect([
+      {
+        target: "flatAtk",
+        extra: true,
+        value: {
+          type: "product",
+          factors: [
+            { type: "stat", subject: "effect-owner", stat: "atk", nonExtra: true },
+            { type: "constant", value: 0.1 },
+          ],
+        },
+      },
+    ]);
+    const evaluation = makeEvaluation([character], [effect]);
+    const stats = createStatResolver(evaluation);
+    const member = evaluation.party[0];
+
+    expect(stats.readNonExtra(member, "atk")).toBe(100);
+    expect(stats.read(member, "atk")).toBe(110);
+  });
+
+  it("uses the containing party member as the effect owner", () => {
+    const owner = makeCharacter("owner", { baseAtk: 200 });
+    const attacker = makeCharacter("attacker", { baseAtk: 100 });
+    const effect = makeEffect([
+      {
+        target: "flatAtk",
+        value: {
+          type: "product",
+          factors: [{ type: "stat", subject: "effect-owner", stat: "baseAtk" }],
+        },
+      },
+    ]);
+    const evaluation = makeEvaluation([owner, attacker], [effect], 1);
+    const stats = createStatResolver(evaluation);
+
+    expect(stats.read(evaluation.party[1], "atk")).toBe(300);
+  });
+
+  it("recomputes stats instead of caching resolved values", () => {
+    const character = makeCharacter("attacker", { baseAtk: 100 });
+    const evaluation = makeEvaluation([character], []);
+    const stats = createStatResolver(evaluation);
+    const member = evaluation.party[0];
+
+    expect(stats.read(member, "atk")).toBe(100);
+    character.properties.flatAtk = 25;
+    expect(stats.read(member, "atk")).toBe(125);
+  });
+});

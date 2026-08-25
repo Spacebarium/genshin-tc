@@ -27,10 +27,15 @@ function makeStandardEvaluation(
     damageFormula: { type: "standard" },
     baseDamageScalings: [],
   };
+  const owner = { character: attacker, activeEffects: [] };
 
   return {
-    attacker,
-    instance: { type: "attack", definition, element, inputs: {} },
+    party: [owner],
+    teamEffects: [],
+    instance: {
+      owner,
+      damage: { type: "attack", definition, element, inputs: {} },
+    },
     enemy: { level: 90, resistances: { [element]: 0 } },
   };
 }
@@ -46,10 +51,15 @@ function makeDirectSpecialEvaluation(element: DamageElement): EvaluationContext 
     damageFormula: { type: "direct-special", reaction: "lunar-charged" },
     baseDamageScalings: [],
   };
+  const owner = { character: attacker, activeEffects: [] };
 
   return {
-    attacker,
-    instance: { type: "attack", definition, element, inputs: {} },
+    party: [owner],
+    teamEffects: [],
+    instance: {
+      owner,
+      damage: { type: "attack", definition, element, inputs: {} },
+    },
     enemy: { level: 90, resistances: { [element]: 0 } },
   };
 }
@@ -58,11 +68,15 @@ function makeTransformativeEvaluation(element: DamageElement): EvaluationContext
   const attacker = makeCharacter("attacker");
 
   return {
-    attacker,
+    party: [{ character: attacker, activeEffects: [] }],
+    teamEffects: [],
     instance: {
-      type: "transformative-reaction",
-      reaction: "hyperbloom",
-      element,
+      owner: { character: attacker, activeEffects: [] },
+      damage: {
+        type: "transformative-reaction",
+        reaction: "hyperbloom",
+        element,
+      },
     },
     enemy: { level: 90, resistances: { [element]: 0 } },
   };
@@ -79,23 +93,23 @@ function damageBonusContribution(value: number): ResolvedContribution {
 describe("elemental damage bonus property", () => {
   it("physical DMG bonus affects physical standard damage only", () => {
     const attacker = makeCharacter("attacker");
-    attacker.calculation.properties.physicalDamageBonus = 0.3;
+    attacker.properties.physicalDamageBonus = 0.3;
 
     const physical = makeStandardEvaluation("physical", "charged");
-    physical.attacker = attacker;
+    physical.party[0].character = attacker;
     expect(buildStandardDamageInputs(physical, []).damageBonus).toBeCloseTo(0.3);
 
     const pyro = makeStandardEvaluation("pyro", "charged");
-    pyro.attacker = attacker;
+    pyro.party[0].character = attacker;
     expect(buildStandardDamageInputs(pyro, []).damageBonus).toBeCloseTo(0);
   });
 
   it("sums inherent pyro DMG bonus with a damage bonus contribution", () => {
     const attacker = makeCharacter("attacker");
-    attacker.calculation.properties.pyroDamageBonus = 0.4;
+    attacker.properties.pyroDamageBonus = 0.4;
 
     const pyro = makeStandardEvaluation("pyro", "normal");
-    pyro.attacker = attacker;
+    pyro.party[0].character = attacker;
 
     const result = buildStandardDamageInputs(pyro, [damageBonusContribution(0.2)]);
 
@@ -104,7 +118,7 @@ describe("elemental damage bonus property", () => {
 
   it("ignores elemental DMG bonus for direct-special damage", () => {
     const withBonus = makeDirectSpecialEvaluation("pyro");
-    withBonus.attacker.calculation.properties.pyroDamageBonus = 0.5;
+    withBonus.party[0].character.properties.pyroDamageBonus = 0.5;
 
     const without = makeDirectSpecialEvaluation("pyro");
 
@@ -115,7 +129,7 @@ describe("elemental damage bonus property", () => {
 
   it("ignores elemental DMG bonus for transformative damage", () => {
     const withBonus = makeTransformativeEvaluation("dendro");
-    withBonus.attacker.calculation.properties.dendroDamageBonus = 0.5;
+    withBonus.party[0].character.properties.dendroDamageBonus = 0.5;
 
     const without = makeTransformativeEvaluation("dendro");
 

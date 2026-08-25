@@ -26,12 +26,16 @@ const pyroBurst: AttackDefinition = {
 
 function makeEvaluation(attacker: CharacterState = makeCharacter("attacker")): EvaluationContext {
   return {
-    attacker,
+    party: [{ character: attacker, activeEffects: [] }],
+    teamEffects: [],
     instance: {
-      type: "attack",
-      definition: pyroBurst,
-      element: "pyro",
-      inputs: {},
+      owner: { character: attacker, activeEffects: [] },
+      damage: {
+        type: "attack",
+        definition: pyroBurst,
+        element: "pyro",
+        inputs: {},
+      },
     },
     enemy: {
       level: 90,
@@ -83,10 +87,11 @@ describe("resolveEffectContributions", () => {
       },
     ]);
 
+    const evaluation = makeEvaluation(character);
     const result = resolveEffectContributions(effect, {
-      evaluation: makeEvaluation(character),
-      effectOwner: character,
-      recipient: character,
+      evaluation,
+      effectOwner: evaluation.party[0],
+      recipient: evaluation.party[0],
     });
 
     expect(result).toEqual([
@@ -99,17 +104,6 @@ describe("resolveEffectContributions", () => {
           ownerId: "character",
         },
         label: "DMG Bonus",
-      },
-
-      {
-        target: "flatAtk",
-        value: 100,
-        source: {
-          type: "effect",
-          effectId: "test-effect",
-          ownerId: "character",
-        },
-        label: "ATK Bonus",
       },
     ]);
   });
@@ -138,10 +132,11 @@ describe("resolveEffectContributions", () => {
       },
     );
 
+    const evaluation = makeEvaluation(character);
     const result = resolveEffectContributions(effect, {
-      evaluation: makeEvaluation(character),
-      effectOwner: character,
-      recipient: character,
+      evaluation,
+      effectOwner: evaluation.party[0],
+      recipient: evaluation.party[0],
     });
 
     expect(result).toEqual([]);
@@ -165,10 +160,11 @@ describe("resolveEffectContributions", () => {
       },
     ]);
 
+    const evaluation = makeEvaluation(character);
     const result = resolveEffectContributions(effect, {
-      evaluation: makeEvaluation(character),
-      effectOwner: character,
-      recipient: character,
+      evaluation,
+      effectOwner: evaluation.party[0],
+      recipient: evaluation.party[0],
     });
 
     expect(result).toEqual([]);
@@ -185,8 +181,7 @@ describe("resolveEffectContributions", () => {
 
     const effect = makeEffect([
       {
-        target: "flatAtk",
-
+        target: "damageBonus",
         value: {
           type: "product",
 
@@ -205,10 +200,16 @@ describe("resolveEffectContributions", () => {
       },
     ]);
 
+    const evaluation = makeEvaluation(xiangling);
+    evaluation.party = [
+      { character: bennett, activeEffects: [] },
+      { character: xiangling, activeEffects: [] },
+    ];
+
     const result = resolveEffectContributions(effect, {
-      evaluation: makeEvaluation(xiangling),
-      effectOwner: bennett,
-      recipient: xiangling,
+      evaluation,
+      effectOwner: evaluation.party[0],
+      recipient: evaluation.party[1],
     });
 
     expect(result[0]?.value).toBe(720);
@@ -228,7 +229,7 @@ describe("resolveEffectContributions", () => {
           },
         },
         {
-          target: "flatAtk",
+          target: "damageBonus",
           value: {
             type: "constant",
             value: 100,
@@ -240,10 +241,16 @@ describe("resolveEffectContributions", () => {
       },
     );
 
+    const evaluation = makeEvaluation(recipient);
+    evaluation.party = [
+      { character: owner, activeEffects: [] },
+      { character: recipient, activeEffects: [] },
+    ];
+
     const result = resolveEffectContributions(effect, {
-      evaluation: makeEvaluation(recipient),
-      effectOwner: owner,
-      recipient,
+      evaluation,
+      effectOwner: evaluation.party[0],
+      recipient: evaluation.party[1],
     });
 
     expect(result).toEqual([]);
@@ -268,10 +275,16 @@ describe("resolveEffectContributions", () => {
       },
     );
 
+    const evaluation = makeEvaluation(recipient);
+    evaluation.party = [
+      { character: owner, activeEffects: [] },
+      { character: recipient, activeEffects: [] },
+    ];
+
     const result = resolveEffectContributions(effect, {
-      evaluation: makeEvaluation(recipient),
-      effectOwner: owner,
-      recipient,
+      evaluation,
+      effectOwner: evaluation.party[0],
+      recipient: evaluation.party[1],
     });
 
     expect(result).toHaveLength(1);
