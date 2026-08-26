@@ -25,14 +25,13 @@ export function createStatResolver(
   damageOwner: CharacterState,
 ): StatResolver {
   function createValueContext(
-    recipient: CharacterState,
     effect: ActiveEffect,
     effectOwner?: CharacterState,
   ): ValueResolutionContext {
     return {
       effectOwner,
       damageOwner,
-      recipient,
+      party: evaluation.party,
       inputs: effect.inputs,
       stats,
     };
@@ -54,7 +53,7 @@ export function createStatResolver(
       if (mode === "non-extra" && contribution.extra) continue;
       if (!matchesCondition(contribution.condition, effect.inputs)) continue;
 
-      total += resolveValue(contribution.value, createValueContext(recipient, effect, effectOwner));
+      total += resolveValue(contribution.value, createValueContext(effect, effectOwner));
     }
     return total;
   }

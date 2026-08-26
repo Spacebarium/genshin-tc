@@ -21,13 +21,20 @@ export function calculateDamage(evaluation: EvaluationContext): DamageResult {
       switch (damageFormula.type) {
         case "standard":
           return calculateStandardDamage(
-            buildStandardDamageInputs(instance, evaluation.enemy, contributions, stats),
+            buildStandardDamageInputs(
+              instance,
+              evaluation.party,
+              evaluation.enemy,
+              contributions,
+              stats,
+            ),
           );
 
         case "direct-special":
           return calculateDirectSpecialReactionDamage(
             buildDirectSpecialReactionDamageInputs(
               instance,
+              evaluation.party,
               evaluation.enemy,
               contributions,
               stats,

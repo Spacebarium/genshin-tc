@@ -22,6 +22,7 @@ function buildStandardDamageInputs(
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildStandardDamageInputsExplicit(
     evaluation.instance,
+    evaluation.party,
     evaluation.enemy,
     contributions,
     stats,
@@ -36,6 +37,7 @@ function buildDirectSpecialReactionDamageInputs(
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildDirectSpecialReactionDamageInputsExplicit(
     evaluation.instance,
+    evaluation.party,
     evaluation.enemy,
     contributions,
     stats,

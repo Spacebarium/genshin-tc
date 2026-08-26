@@ -34,7 +34,7 @@ export function resolveEffectContributions(
   const valueContext: ValueResolutionContext = {
     effectOwner,
     damageOwner: recipient,
-    recipient,
+    party: context.evaluation.party,
     inputs: effect.inputs,
     stats,
   };

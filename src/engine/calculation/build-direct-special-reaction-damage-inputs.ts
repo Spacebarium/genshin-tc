@@ -1,5 +1,6 @@
 import type {
   AttackDamageInstance,
+  CharacterState,
   DirectSpecialReactionDamageInputs,
   EnemyState,
   ResolvedContribution,
@@ -16,6 +17,7 @@ import type { StatResolver } from "./stat-resolver";
 
 export function buildDirectSpecialReactionDamageInputs(
   instance: AttackDamageInstance,
+  party: readonly CharacterState[],
   enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
@@ -32,7 +34,7 @@ export function buildDirectSpecialReactionDamageInputs(
   const em = stats.read(attacker, "em");
 
   return {
-    baseDamage: resolveAttackBaseDamage(instance, contributions, stats),
+    baseDamage: resolveAttackBaseDamage(instance, party, contributions, stats),
     reactionCoefficient: resolveSpecialReactionCoefficient(reaction, "direct", contributions),
     emBonus: (6 * em) / (em + 2000),
     reactionBonus: sumContributions(contributions, "reactionBonus"),

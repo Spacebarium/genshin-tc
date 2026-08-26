@@ -31,9 +31,6 @@ function resolveSubject(
 
     case "damage-owner":
       return context.damageOwner;
-
-    case "recipient":
-      return context.recipient;
   }
 
   return assertNever(subject);

@@ -127,7 +127,7 @@ export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
  * An intrinsic attack formula:
  *   stat("damage-owner", "hp")
  */
-export type CharacterSubject = "effect-owner" | "damage-owner" | "recipient";
+export type CharacterSubject = "effect-owner" | "damage-owner";
 
 export type ConstantValue = {
   type: "constant";
@@ -479,7 +479,7 @@ export type StatResolver = {
 export type ValueResolutionContext = {
   effectOwner?: CharacterState;
   damageOwner: CharacterState;
-  recipient: CharacterState;
+  party: readonly CharacterState[];
   inputs: InputState;
   stats: StatResolver;
 };

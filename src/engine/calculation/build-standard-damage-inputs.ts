@@ -20,6 +20,7 @@ import type { StatResolver } from "./stat-resolver";
 
 function resolveAdditiveBaseDamage(
   instance: AttackDamageInstance,
+  party: readonly CharacterState[],
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): number {
@@ -28,7 +29,7 @@ function resolveAdditiveBaseDamage(
   const intrinsic =
     expression === undefined
       ? 0
-      : resolveValue(expression, createAttackValueContext(instance, stats));
+      : resolveValue(expression, createAttackValueContext(instance, party, stats));
 
   const contextual = sumContributions(contributions, "additiveBaseDamage");
 
@@ -177,6 +178,7 @@ function resolveReactionModifiers(
 
 export function buildStandardDamageInputs(
   instance: AttackDamageInstance,
+  party: readonly CharacterState[],
   enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
@@ -197,9 +199,9 @@ export function buildStandardDamageInputs(
   );
 
   return {
-    baseDamage: resolveAttackBaseDamage(instance, contributions, stats),
+    baseDamage: resolveAttackBaseDamage(instance, party, contributions, stats),
     additiveBaseDamage:
-      resolveAdditiveBaseDamage(instance, contributions, stats) +
+      resolveAdditiveBaseDamage(instance, party, contributions, stats) +
       reactionModifiers.additiveBaseDamage,
     damageBonus: resolveDamageBonus(attacker, instance.element, contributions),
     critRate: stats.read(attacker, "critRate") + sumContributions(contributions, "critRate"),

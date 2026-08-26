@@ -1,19 +1,29 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveValue } from "@/engine/calculation/resolve-value";
+import { createAttackValueContext } from "@/engine/calculation/util/attack-damage-helpers";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { ResolvedCharacter, ValueResolutionContext } from "@/engine/types/core";
+import type {
+  CharacterState,
+  CharacterSubject,
+  ResolvedCharacter,
+  ValueResolutionContext,
+} from "@/engine/types/core";
 
 type TestValueContext = {
   effectOwner?: ResolvedCharacter;
   damageOwner: ResolvedCharacter;
-  recipient: ResolvedCharacter;
+  party?: readonly ResolvedCharacter[];
   inputs: ValueResolutionContext["inputs"];
 };
 
 function makeValueContext(input: TestValueContext): ValueResolutionContext {
-  const characters = [input.effectOwner, input.damageOwner, input.recipient].filter(
+  const characters = [
+    ...(input.party ?? []),
+    input.effectOwner,
+    input.damageOwner,
+  ].filter(
     (character, index, all): character is ResolvedCharacter =>
       character !== undefined && all.indexOf(character) === index,
   );
@@ -45,20 +55,58 @@ function makeValueContext(input: TestValueContext): ValueResolutionContext {
   return {
     effectOwner: input.effectOwner === undefined ? undefined : memberOf(input.effectOwner),
     damageOwner: memberOf(input.damageOwner),
-    recipient: memberOf(input.recipient),
+    party,
     inputs: input.inputs,
     stats,
   };
 }
 
 describe("resolveValue", () => {
+  it("does not allow recipient as a character subject", () => {
+    // @ts-expect-error recipient is internal effect-application state only.
+    const subject: CharacterSubject = "recipient";
+
+    expect(subject).toBe("recipient");
+  });
+
+  it("creates attack value contexts with the evaluation party", () => {
+    const owner: CharacterState = { ...makeCharacter("owner"), activeEffects: [] };
+    const support: CharacterState = { ...makeCharacter("support"), activeEffects: [] };
+    const party = [owner, support] as const;
+    const stats = {
+      read: () => 0,
+      readNonExtra: () => 0,
+    };
+
+    const context = createAttackValueContext(
+      {
+        type: "attack",
+        owner,
+        definition: {
+          id: "test",
+          name: "Test",
+          element: "physical",
+          category: "normal",
+          damageFormula: { type: "standard" },
+          baseDamageScalings: [],
+        },
+        element: "physical",
+        inputs: {},
+      },
+      party,
+      stats,
+    );
+
+    expect(context.party).toBe(party);
+    expect(context.damageOwner).toBe(owner);
+  });
+
   it("reads Base ATK from the effect owner", () => {
     const bennett = makeCharacter("bennett", { baseAtk: 900 });
 
     const context = makeValueContext({
       effectOwner: bennett,
       damageOwner: bennett,
-      recipient: bennett,
       inputs: {},
     });
 
@@ -100,7 +148,6 @@ describe("resolveValue", () => {
     const context = makeValueContext({
       effectOwner: shenhe,
       damageOwner: ayaka,
-      recipient: ayaka,
       inputs: {},
     });
 
@@ -130,7 +177,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {},
     });
 
@@ -159,7 +205,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {},
     });
 
@@ -188,7 +233,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {},
     });
 
@@ -217,7 +261,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {},
     });
 
@@ -250,7 +293,6 @@ describe("resolveValue", () => {
     const context = makeValueContext({
       effectOwner: character,
       damageOwner: character,
-      recipient: character,
       inputs: {},
     });
 
@@ -282,7 +324,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {
         stacks: 3,
       },
@@ -313,7 +354,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {
         enabled: true,
       },
@@ -340,7 +380,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {
         level: 2,
       },
@@ -380,7 +419,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {
         mode: 2,
       },
@@ -423,7 +461,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {
         mode: 4,
       },
@@ -455,7 +492,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {
         stacks: 3,
       },
@@ -485,7 +521,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {
         stacks: 2,
       },
@@ -521,7 +556,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {
         stacks: 3,
       },
@@ -561,7 +595,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {
         mode: 2,
       },
@@ -601,7 +634,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {
         mode: 3,
       },
@@ -641,7 +673,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {},
     });
 
@@ -668,7 +699,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {},
     });
 
@@ -699,7 +729,6 @@ describe("resolveValue", () => {
 
     const context = makeValueContext({
       damageOwner: character,
-      recipient: character,
       inputs: {},
     });
 
@@ -731,42 +760,11 @@ describe("resolveValue", () => {
     expect(result).toBe(500);
   });
 
-  it("reads from the recipient", () => {
-    const attacker = makeCharacter("attacker");
-
-    const ayaka = makeCharacter("ayaka", {
-      baseAtk: 900,
-    });
-
-    const context = makeValueContext({
-      damageOwner: attacker,
-      recipient: ayaka,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "product",
-        factors: [
-          {
-            type: "stat",
-            subject: "recipient",
-            stat: "baseAtk",
-          },
-        ],
-      },
-      context,
-    );
-
-    expect(result).toBe(900);
-  });
-
   it("throws when 'effect-owner' is referenced but no owner is bound", () => {
     const attacker = makeCharacter("attacker");
 
     const context = makeValueContext({
       damageOwner: attacker,
-      recipient: attacker,
       inputs: {},
     });
 
@@ -787,3 +785,4 @@ describe("resolveValue", () => {
     ).toThrow('"effect-owner" cannot be resolved because this effect has no character owner');
   });
 });
+

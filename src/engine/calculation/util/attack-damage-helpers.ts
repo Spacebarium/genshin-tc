@@ -1,5 +1,6 @@
 import type {
   AttackDamageInstance,
+  CharacterState,
   ResolvedContribution,
   ValueResolutionContext,
 } from "@/engine/types/core";
@@ -10,12 +11,13 @@ import type { StatResolver } from "../stat-resolver";
 
 export function createAttackValueContext(
   instance: AttackDamageInstance,
+  party: readonly CharacterState[],
   stats: StatResolver,
 ): ValueResolutionContext {
   const owner = instance.owner;
   return {
     damageOwner: owner,
-    recipient: owner,
+    party,
     inputs: instance.inputs,
     stats,
   };
@@ -23,9 +25,10 @@ export function createAttackValueContext(
 
 export function resolveAttackScalingBaseDamage(
   instance: AttackDamageInstance,
+  party: readonly CharacterState[],
   stats: StatResolver,
 ): number {
-  const context = createAttackValueContext(instance, stats);
+  const context = createAttackValueContext(instance, party, stats);
   const owner = instance.owner;
 
   return instance.definition.baseDamageScalings.reduce(
@@ -37,10 +40,11 @@ export function resolveAttackScalingBaseDamage(
 
 export function resolveAttackBaseDamageMultiplier(
   instance: AttackDamageInstance,
+  party: readonly CharacterState[],
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): number {
-  const context = createAttackValueContext(instance, stats);
+  const context = createAttackValueContext(instance, party, stats);
   const expression = instance.definition.formulaModifiers?.baseDamageMultiplier;
   const intrinsic = expression === undefined ? 1 : resolveValue(expression, context);
   const contextual = multiplyContributions(contributions, "baseDamageMultiplier");
@@ -50,11 +54,12 @@ export function resolveAttackBaseDamageMultiplier(
 
 export function resolveAttackBaseDamage(
   instance: AttackDamageInstance,
+  party: readonly CharacterState[],
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): number {
   return (
-    resolveAttackScalingBaseDamage(instance, stats) *
-    resolveAttackBaseDamageMultiplier(instance, contributions, stats)
+    resolveAttackScalingBaseDamage(instance, party, stats) *
+    resolveAttackBaseDamageMultiplier(instance, party, contributions, stats)
   );
 }
