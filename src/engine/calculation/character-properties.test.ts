@@ -7,7 +7,7 @@ import type {
 } from "@/engine/types/core";
 import { DAMAGE_ELEMENTS } from "@/engine/constants/elements";
 import { makeCharacter } from "@/engine/testing/make-character";
-import { readElementDamageBonus } from "@/engine/calculation/character-properties";
+import { getElementDamageBonusProperty } from "@/engine/calculation/character-properties";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 
 function makeState(
@@ -32,6 +32,7 @@ function makeState(
     energyRecharge: 1,
     healingBonus: 0,
 
+    allDamageBonus: 0,
     physicalDamageBonus: 0,
     anemoDamageBonus: 0,
     cryoDamageBonus: 0,
@@ -135,23 +136,8 @@ describe("readCharacterStat", () => {
   });
 });
 
-describe("readElementDamageBonus", () => {
-  it.each(DAMAGE_ELEMENTS)("maps %s to a stored damage bonus property", (element) => {
-    const state = makeState();
-
-    expect(readElementDamageBonus(state, element)).toBe(0);
-  });
-
-  it("reads the correct stored property per element", () => {
-    const state = makeState({
-      physicalDamageBonus: 0.1,
-      pyroDamageBonus: 0.2,
-      hydroDamageBonus: 0.3,
-    });
-
-    expect(readElementDamageBonus(state, "physical")).toBe(0.1);
-    expect(readElementDamageBonus(state, "pyro")).toBe(0.2);
-    expect(readElementDamageBonus(state, "hydro")).toBe(0.3);
-    expect(readElementDamageBonus(state, "cryo")).toBe(0);
+describe("getElementDamageBonusProperty", () => {
+  it.each(DAMAGE_ELEMENTS)("maps %s to its damage bonus property", (element) => {
+    expect(getElementDamageBonusProperty(element)).toBe(`${element}DamageBonus`);
   });
 });

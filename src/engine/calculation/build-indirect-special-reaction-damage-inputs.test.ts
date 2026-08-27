@@ -56,6 +56,7 @@ function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): C
       critDamage: 1,
       energyRecharge: 1,
       healingBonus: 0,
+      allDamageBonus: 0,
       physicalDamageBonus: 0,
       anemoDamageBonus: 0,
       cryoDamageBonus: 0,
@@ -249,12 +250,12 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
       party: [{ ...makeCharacter(), activeEffects: [] }],
       teamEffects: [],
       instance: {
-      type: "transformative-reaction",
-          reaction: "hyperbloom",
-          element: "dendro",
-      owner: { ...makeCharacter(), activeEffects: [] }
-    },
-    enemy: {
+        type: "transformative-reaction",
+        reaction: "hyperbloom",
+        element: "dendro",
+        owner: { ...makeCharacter(), activeEffects: [] },
+      },
+      enemy: {
         level: 90,
         resistances: {},
       },

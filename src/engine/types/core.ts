@@ -45,8 +45,8 @@ export type CharacterStatComponent =
   | "energyRecharge"
   | "healingBonus";
 
-export type CharacterPropertyKey =
-  | CharacterStatComponent
+export type CharacterDamageBonusKey =
+  | "allDamageBonus"
   | "physicalDamageBonus"
   | "anemoDamageBonus"
   | "cryoDamageBonus"
@@ -55,6 +55,8 @@ export type CharacterPropertyKey =
   | "geoDamageBonus"
   | "hydroDamageBonus"
   | "pyroDamageBonus";
+
+export type CharacterPropertyKey = CharacterStatComponent | CharacterDamageBonusKey;
 
 /**
  * Values that formulas and expressions may read.
@@ -73,7 +75,8 @@ export type CharacterStatKey =
   | "critRate"
   | "critDamage"
   | "energyRecharge"
-  | "healingBonus";
+  | "healingBonus"
+  | CharacterDamageBonusKey;
 
 export type BaseStatKey = "hp" | "atk" | "def";
 export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
@@ -324,7 +327,7 @@ export type Applicability = {
  * everything to one generic stat map.
  */
 export type ContributionTarget =
-  | CharacterStatComponent
+  | CharacterPropertyKey
   | "damageBonus"
   | "baseDamageMultiplier"
   | "additiveBaseDamage"
@@ -515,9 +518,7 @@ export type SpecialReactionProcDamageInstance = {
 };
 
 export type DamageInstance =
-  | AttackDamageInstance
-  | TransformativeReactionDamageInstance
-  | SpecialReactionProcDamageInstance;
+  AttackDamageInstance | TransformativeReactionDamageInstance | SpecialReactionProcDamageInstance;
 
 export type EvaluationContext = {
   party: readonly CharacterState[];

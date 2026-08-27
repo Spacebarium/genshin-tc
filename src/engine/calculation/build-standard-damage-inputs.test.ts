@@ -57,6 +57,7 @@ function makeCharacter(
       critDamage: 1,
       energyRecharge: 1,
       healingBonus: 0,
+      allDamageBonus: 0,
       physicalDamageBonus: 0,
       anemoDamageBonus: 0,
       cryoDamageBonus: 0,
@@ -127,11 +128,11 @@ function makeEvaluation(
     teamEffects: [],
     instance: {
       type: "attack",
-        definition: attack,
-        element,
-        reaction: options.reaction,
-        inputs: {},
-      owner: { ...attacker, activeEffects: [] }
+      definition: attack,
+      element,
+      reaction: options.reaction,
+      inputs: {},
+      owner: { ...attacker, activeEffects: [] },
     },
     enemy: {
       level: options.enemyLevel ?? 90,
@@ -290,9 +291,10 @@ describe("buildStandardDamageInputs", () => {
     expect(result.additiveBaseDamage).toBe(300);
   });
 
-  it("adds materialized and contextual damage bonus", () => {
+  it("adds all, elemental, and contextual damage bonus", () => {
     const attacker = makeCharacter("attacker");
 
+    attacker.properties.allDamageBonus = 0.2;
     attacker.properties.pyroDamageBonus = 0.3;
 
     const result = buildStandardDamageInputs(
@@ -302,7 +304,7 @@ describe("buildStandardDamageInputs", () => {
       [contribution("damageBonus", 0.2)],
     );
 
-    expect(result.damageBonus).toBeCloseTo(0.5);
+    expect(result.damageBonus).toBeCloseTo(0.7);
   });
 
   it("uses runtime element for damage bonus", () => {
@@ -310,6 +312,7 @@ describe("buildStandardDamageInputs", () => {
 
     attacker.properties.pyroDamageBonus = 0.2;
     attacker.properties.hydroDamageBonus = 0.5;
+    attacker.properties.allDamageBonus = 0.1;
 
     const result = buildStandardDamageInputs(
       makeEvaluation({
@@ -319,7 +322,7 @@ describe("buildStandardDamageInputs", () => {
       [],
     );
 
-    expect(result.damageBonus).toBe(0.5);
+    expect(result.damageBonus).toBe(0.6);
   });
 
   it("applies defense reduction and defense ignore", () => {
@@ -462,12 +465,12 @@ describe("buildStandardDamageInputs", () => {
       party: [{ ...makeCharacter("attacker"), activeEffects: [] }],
       teamEffects: [],
       instance: {
-      type: "transformative-reaction",
-          reaction: "hyperbloom",
-          element: "dendro",
-      owner: { ...makeCharacter("attacker"), activeEffects: [] }
-    },
-    enemy: {
+        type: "transformative-reaction",
+        reaction: "hyperbloom",
+        element: "dendro",
+        owner: { ...makeCharacter("attacker"), activeEffects: [] },
+      },
+      enemy: {
         level: 90,
         resistances: {},
       },

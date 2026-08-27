@@ -52,6 +52,18 @@ export function resolveAttackBaseDamageMultiplier(
   return intrinsic * contextual;
 }
 
+export function resolveAttackIntrinsicAdditiveBaseDamage(
+  instance: AttackDamageInstance,
+  party: readonly CharacterState[],
+  stats: StatResolver,
+): number {
+  const expression = instance.definition.formulaModifiers?.additiveBaseDamage;
+
+  return expression === undefined
+    ? 0
+    : resolveValue(expression, createAttackValueContext(instance, party, stats));
+}
+
 export function resolveAttackBaseDamage(
   instance: AttackDamageInstance,
   party: readonly CharacterState[],

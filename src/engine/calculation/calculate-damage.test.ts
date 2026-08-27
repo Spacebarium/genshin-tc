@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type {
-  AttackDefinition,
-  CharacterState,
-  EvaluationContext,
-} from "@/engine/types/core";
+import type { AttackDefinition, CharacterState, EvaluationContext } from "@/engine/types/core";
 
 import { calculateDamage } from "./calculate-damage";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
@@ -35,6 +31,7 @@ function makeCharacter(): CharacterState {
       critDamage: 1,
       energyRecharge: 1,
       healingBonus: 0,
+      allDamageBonus: 0,
       physicalDamageBonus: 0,
       anemoDamageBonus: 0,
       cryoDamageBonus: 0,

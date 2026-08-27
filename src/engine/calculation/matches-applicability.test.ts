@@ -96,8 +96,7 @@ describe("attack applicability", () => {
       matchesApplicability(
         {
           elements: ["pyro"],
-          attack: {
-          },
+          attack: {},
         },
         makeContext(),
       ),
@@ -163,8 +162,7 @@ describe("attack applicability", () => {
       matchesApplicability(
         {
           elements: ["pyro"],
-          attack: {
-          },
+          attack: {},
         },
         makeContext({
           type: "transformative-reaction",

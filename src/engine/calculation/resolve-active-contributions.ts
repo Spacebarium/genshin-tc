@@ -1,8 +1,4 @@
-import type {
-  CharacterState,
-  EvaluationContext,
-  ResolvedContribution,
-} from "@/engine/types/core";
+import type { CharacterState, EvaluationContext, ResolvedContribution } from "@/engine/types/core";
 
 import type { StatResolver } from "./stat-resolver";
 import { resolveEffectContributions } from "./resolve-effect-contributions";

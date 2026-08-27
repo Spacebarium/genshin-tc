@@ -1,10 +1,6 @@
 import type { GeneratedCharacterData } from "@/engine/types/character-data";
 import type { GeneratedWeaponData } from "@/engine/types/weapon-data";
-import type {
-  ArtifactStats,
-  CharacterPropertyKey,
-  ResolvedCharacter,
-} from "@/engine/types/core";
+import type { ArtifactStats, CharacterPropertyKey, ResolvedCharacter } from "@/engine/types/core";
 import { typedEntries } from "@/util/typed-entries";
 
 export function addCharacterProperty(
@@ -47,6 +43,7 @@ export function resolveCharacterProgression(
     critDamage: character.inherent.critDamage,
     energyRecharge: character.inherent.energyRecharge,
     healingBonus: 0,
+    allDamageBonus: 0,
     physicalDamageBonus: 0,
     anemoDamageBonus: 0,
     cryoDamageBonus: 0,

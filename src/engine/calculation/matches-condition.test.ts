@@ -36,15 +36,14 @@ describe("matchesCondition", () => {
   });
 
   it("throws when a toggle input is missing", () => {
-    expect(
-      () =>
-        matchesCondition(
+    expect(() =>
+      matchesCondition(
         {
           type: "input-toggle",
           key: "enabled",
         },
         {},
-        ),
+      ),
     ).toThrow("Boolean input not found: enabled");
   });
 
@@ -97,9 +96,8 @@ describe("matchesCondition", () => {
   });
 
   it("throws for a missing numeric input", () => {
-    expect(
-      () =>
-        matchesCondition(
+    expect(() =>
+      matchesCondition(
         {
           type: "input-comparison",
           key: "stacks",
@@ -107,14 +105,13 @@ describe("matchesCondition", () => {
           value: 0,
         },
         {},
-        ),
+      ),
     ).toThrow("Numeric input not found: stacks");
   });
 
   it("throws for a boolean input used by a numeric comparison", () => {
-    expect(
-      () =>
-        matchesCondition(
+    expect(() =>
+      matchesCondition(
         {
           type: "input-comparison",
           key: "stacks",
@@ -124,16 +121,13 @@ describe("matchesCondition", () => {
         {
           stacks: true,
         },
-        ),
+      ),
     ).toThrow("Numeric input not found: stacks");
   });
 
   it("throws for a numeric input used by a toggle", () => {
     expect(() =>
-      matchesCondition(
-        { type: "input-toggle", key: "enabled" },
-        { enabled: 1 },
-      ),
+      matchesCondition({ type: "input-toggle", key: "enabled" }, { enabled: 1 }),
     ).toThrow("Boolean input not found: enabled");
   });
 });

@@ -52,6 +52,7 @@ function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): C
       critDamage: 1,
       energyRecharge: 1,
       healingBonus: 0,
+      allDamageBonus: 0,
       physicalDamageBonus: 0,
       anemoDamageBonus: 0,
       cryoDamageBonus: 0,
@@ -112,10 +113,10 @@ function makeEvaluation(
     teamEffects: [],
     instance: {
       type: "attack",
-        definition: attack,
-        element,
-        inputs: {},
-      owner: { ...attacker, activeEffects: [] }
+      definition: attack,
+      element,
+      inputs: {},
+      owner: { ...attacker, activeEffects: [] },
     },
     enemy: {
       level: options.enemyLevel ?? 90,
@@ -313,6 +314,7 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
     const attacker = makeCharacter();
 
     attacker.properties.electroDamageBonus = 5;
+    attacker.properties.allDamageBonus = 5;
 
     const result = buildDirectSpecialReactionDamageInputs(
       makeEvaluation({
@@ -322,6 +324,27 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
     );
 
     expect(result).not.toHaveProperty("damageBonus");
+  });
+
+  it("adds intrinsic additive damage to reaction additive contributions", () => {
+    const attack = makeAttack("lunar-charged", {
+      formulaModifiers: {
+        additiveBaseDamage: {
+          type: "product",
+          factors: [
+            { type: "stat", subject: "damage-owner", stat: "atk" },
+            { type: "constant", value: 0.1 },
+          ],
+        },
+      },
+    });
+
+    const result = buildDirectSpecialReactionDamageInputs(makeEvaluation({ attack }), [
+      contribution("reactionAdditiveBaseDamage", 25),
+      contribution("additiveBaseDamage", 1000),
+    ]);
+
+    expect(result.reactionAdditiveBaseDamage).toBe(125);
   });
 
   it("rejects a standard attack", () => {
@@ -346,12 +369,12 @@ describe("buildDirectSpecialReactionDamageInputs", () => {
       party: [{ ...makeCharacter(), activeEffects: [] }],
       teamEffects: [],
       instance: {
-      type: "transformative-reaction",
-          reaction: "hyperbloom",
-          element: "dendro",
-      owner: { ...makeCharacter(), activeEffects: [] }
-    },
-    enemy: {
+        type: "transformative-reaction",
+        reaction: "hyperbloom",
+        element: "dendro",
+        owner: { ...makeCharacter(), activeEffects: [] },
+      },
+      enemy: {
         level: 90,
         resistances: {},
       },

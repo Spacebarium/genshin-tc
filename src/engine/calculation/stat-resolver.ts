@@ -1,7 +1,7 @@
 import type {
   ActiveEffect,
   CharacterState,
-  CharacterStatComponent,
+  CharacterPropertyKey,
   CharacterStatKey,
   EvaluationContext,
   StatResolver,
@@ -14,7 +14,6 @@ import {
   getContributionResolutionKind,
   matchesRecipientScope,
 } from "./util/effect-resolution-helpers";
-import { assertNever } from "./util/resolver-helpers";
 
 export type { StatResolver } from "@/engine/types/core";
 
@@ -41,7 +40,7 @@ export function createStatResolver(
     effect: ActiveEffect,
     effectOwner: CharacterState | undefined,
     recipient: CharacterState,
-    target: CharacterStatComponent,
+    target: CharacterPropertyKey,
     mode: ReadMode,
   ): number {
     if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner, recipient)) return 0;
@@ -49,7 +48,7 @@ export function createStatResolver(
     let total = 0;
     for (const contribution of effect.definition.contributions ?? []) {
       const kind = getContributionResolutionKind(contribution);
-      if (kind !== "stat" || contribution.target !== target) continue;
+      if (kind !== "property" || contribution.target !== target) continue;
       if (mode === "non-extra" && contribution.extra) continue;
       if (!matchesCondition(contribution.condition, effect.inputs)) continue;
 
@@ -60,7 +59,7 @@ export function createStatResolver(
 
   function resolveTarget(
     character: CharacterState,
-    target: CharacterStatComponent,
+    target: CharacterPropertyKey,
     mode: ReadMode,
   ): number {
     let total = character.properties[target];
@@ -80,16 +79,6 @@ export function createStatResolver(
 
   function resolveStat(character: CharacterState, stat: CharacterStatKey, mode: ReadMode): number {
     switch (stat) {
-      case "baseHp":
-      case "baseAtk":
-      case "baseDef":
-      case "em":
-      case "critRate":
-      case "critDamage":
-      case "energyRecharge":
-      case "healingBonus":
-        return resolveTarget(character, stat, mode);
-
       case "hp":
         return (
           resolveTarget(character, "baseHp", mode) *
@@ -110,9 +99,10 @@ export function createStatResolver(
             (1 + resolveTarget(character, "defPercent", mode)) +
           resolveTarget(character, "flatDef", mode)
         );
-    }
 
-    return assertNever(stat);
+      default:
+        return resolveTarget(character, stat, mode);
+    }
   }
 
   function read(character: CharacterState, stat: CharacterStatKey): number {

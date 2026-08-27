@@ -57,6 +57,7 @@ function makeCharacter(
       critDamage: 0,
       energyRecharge: 1,
       healingBonus: 0,
+      allDamageBonus: 0,
       physicalDamageBonus: 0,
       anemoDamageBonus: 0,
       cryoDamageBonus: 0,
@@ -94,9 +95,9 @@ function makeEvaluation(
     teamEffects: [],
     instance: {
       type: "transformative-reaction",
-        reaction,
-        element,
-      owner: { ...attacker, activeEffects: [] }
+      reaction,
+      element,
+      owner: { ...attacker, activeEffects: [] },
     },
     enemy: {
       level: options.enemyLevel ?? 90,
@@ -292,22 +293,22 @@ describe("buildTransformativeReactionDamageInputs", () => {
       party: [{ ...makeCharacter("attacker"), activeEffects: [] }],
       teamEffects: [],
       instance: {
-      type: "attack",
-          definition: {
-            id: "test",
-            name: "Test",
-            element: "pyro",
-            category: "skill",
-            damageFormula: {
-              type: "standard",
-            },
-            baseDamageScalings: [],
-          },
+        type: "attack",
+        definition: {
+          id: "test",
+          name: "Test",
           element: "pyro",
-          inputs: {},
-      owner: { ...makeCharacter("attacker"), activeEffects: [] }
-    },
-    enemy: {
+          category: "skill",
+          damageFormula: {
+            type: "standard",
+          },
+          baseDamageScalings: [],
+        },
+        element: "pyro",
+        inputs: {},
+        owner: { ...makeCharacter("attacker"), activeEffects: [] },
+      },
+      enemy: {
         level: 90,
         resistances: {},
       },

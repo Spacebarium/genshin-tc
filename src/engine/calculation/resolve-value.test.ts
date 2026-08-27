@@ -19,11 +19,7 @@ type TestValueContext = {
 };
 
 function makeValueContext(input: TestValueContext): ValueResolutionContext {
-  const characters = [
-    ...(input.party ?? []),
-    input.effectOwner,
-    input.damageOwner,
-  ].filter(
+  const characters = [...(input.party ?? []), input.effectOwner, input.damageOwner].filter(
     (character, index, all): character is ResolvedCharacter =>
       character !== undefined && all.indexOf(character) === index,
   );
@@ -785,4 +781,3 @@ describe("resolveValue", () => {
     ).toThrow('"effect-owner" cannot be resolved because this effect has no character owner');
   });
 });
-

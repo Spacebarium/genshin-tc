@@ -50,12 +50,7 @@ export function calculateDamage(evaluation: EvaluationContext): DamageResult {
       const stats = createStatResolver(evaluation, instance.owner);
       const contributions = resolveActiveContributions(evaluation, instance.owner, stats);
       return calculateTransformativeReactionDamage(
-        buildTransformativeReactionDamageInputs(
-          instance,
-          evaluation.enemy,
-          contributions,
-          stats,
-        ),
+        buildTransformativeReactionDamageInputs(instance, evaluation.enemy, contributions, stats),
       );
     }
 

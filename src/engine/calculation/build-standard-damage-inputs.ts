@@ -7,15 +7,16 @@ import type {
   StandardDamageInputs,
 } from "@/engine/types/core";
 
-import { resolveAttackBaseDamage } from "@/engine/calculation/util/attack-damage-helpers";
-import { createAttackValueContext } from "@/engine/calculation/util/attack-damage-helpers";
+import {
+  resolveAttackBaseDamage,
+  resolveAttackIntrinsicAdditiveBaseDamage,
+} from "@/engine/calculation/util/attack-damage-helpers";
 import {
   resolveResistanceMultiplier,
   sumContributions,
 } from "@/engine/calculation/util/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
-import { readElementDamageBonus } from "./character-properties";
-import { resolveValue } from "./resolve-value";
+import { getElementDamageBonusProperty } from "./character-properties";
 import type { StatResolver } from "./stat-resolver";
 
 function resolveAdditiveBaseDamage(
@@ -24,13 +25,7 @@ function resolveAdditiveBaseDamage(
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): number {
-  const expression = instance.definition.formulaModifiers?.additiveBaseDamage;
-
-  const intrinsic =
-    expression === undefined
-      ? 0
-      : resolveValue(expression, createAttackValueContext(instance, party, stats));
-
+  const intrinsic = resolveAttackIntrinsicAdditiveBaseDamage(instance, party, stats);
   const contextual = sumContributions(contributions, "additiveBaseDamage");
 
   return intrinsic + contextual;
@@ -40,9 +35,11 @@ function resolveDamageBonus(
   attacker: CharacterState,
   element: DamageElement,
   contributions: readonly ResolvedContribution[],
+  stats: StatResolver,
 ): number {
   return (
-    readElementDamageBonus(attacker, element) +
+    stats.read(attacker, "allDamageBonus") +
+    stats.read(attacker, getElementDamageBonusProperty(element)) +
     sumContributions(contributions, "damageBonus")
   );
 }
@@ -191,27 +188,17 @@ export function buildStandardDamageInputs(
     );
   }
 
-  const reactionModifiers = resolveReactionModifiers(
-    attacker,
-    instance,
-    contributions,
-    stats,
-  );
+  const reactionModifiers = resolveReactionModifiers(attacker, instance, contributions, stats);
 
   return {
     baseDamage: resolveAttackBaseDamage(instance, party, contributions, stats),
     additiveBaseDamage:
       resolveAdditiveBaseDamage(instance, party, contributions, stats) +
       reactionModifiers.additiveBaseDamage,
-    damageBonus: resolveDamageBonus(attacker, instance.element, contributions),
+    damageBonus: resolveDamageBonus(attacker, instance.element, contributions, stats),
     critRate: stats.read(attacker, "critRate") + sumContributions(contributions, "critRate"),
-    critDamage:
-      stats.read(attacker, "critDamage") + sumContributions(contributions, "critDamage"),
-    defenseMultiplier: resolveDefenseMultiplier(
-      attacker.level,
-      enemy.level,
-      contributions,
-    ),
+    critDamage: stats.read(attacker, "critDamage") + sumContributions(contributions, "critDamage"),
+    defenseMultiplier: resolveDefenseMultiplier(attacker.level, enemy.level, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(enemy, instance.element, contributions),
     amplifyingMultiplier: reactionModifiers.amplifyingMultiplier,
   };

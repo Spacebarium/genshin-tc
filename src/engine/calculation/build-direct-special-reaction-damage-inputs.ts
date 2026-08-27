@@ -7,7 +7,10 @@ import type {
 } from "@/engine/types/core";
 
 import { resolveSpecialReactionCoefficient } from "@/engine/calculation/util/special-reaction-helpers";
-import { resolveAttackBaseDamage } from "@/engine/calculation/util/attack-damage-helpers";
+import {
+  resolveAttackBaseDamage,
+  resolveAttackIntrinsicAdditiveBaseDamage,
+} from "@/engine/calculation/util/attack-damage-helpers";
 import {
   resolveResistanceMultiplier,
   resolveSpecialDefenseMultiplier,
@@ -22,7 +25,6 @@ export function buildDirectSpecialReactionDamageInputs(
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): DirectSpecialReactionDamageInputs {
-
   const formula = instance.definition.damageFormula;
 
   if (formula.type !== "direct-special") {
@@ -39,7 +41,9 @@ export function buildDirectSpecialReactionDamageInputs(
     emBonus: (6 * em) / (em + 2000),
     reactionBonus: sumContributions(contributions, "reactionBonus"),
     reactionBaseDamageBonus: sumContributions(contributions, "specialReactionBaseDamageBonus"),
-    reactionAdditiveBaseDamage: sumContributions(contributions, "reactionAdditiveBaseDamage"),
+    reactionAdditiveBaseDamage:
+      resolveAttackIntrinsicAdditiveBaseDamage(instance, party, stats) +
+      sumContributions(contributions, "reactionAdditiveBaseDamage"),
     elevation: 1 + sumContributions(contributions, "elevation"),
     critRate: stats.read(attacker, "critRate") + sumContributions(contributions, "critRate"),
     critDamage: stats.read(attacker, "critDamage") + sumContributions(contributions, "critDamage"),

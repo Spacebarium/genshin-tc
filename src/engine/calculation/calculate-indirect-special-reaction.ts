@@ -1,8 +1,4 @@
-import type {
-  CharacterState,
-  DamageResult,
-  EvaluationContext,
-} from "@/engine/types/core";
+import type { CharacterState, DamageResult, EvaluationContext } from "@/engine/types/core";
 
 import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-special-reaction-damage";
 import { buildIndirectSpecialReactionDamageInputs } from "./build-indirect-special-reaction-damage-inputs";

@@ -46,10 +46,10 @@ function makeEvaluation(
     teamEffects: [],
     instance: {
       type: "attack",
-        definition: pyroBurst,
-        element: "pyro",
-        inputs: {},
-      owner: { ...attacker, activeEffects: [] }
+      definition: pyroBurst,
+      element: "pyro",
+      inputs: {},
+      owner: { ...attacker, activeEffects: [] },
     },
     enemy: {
       level: 90,

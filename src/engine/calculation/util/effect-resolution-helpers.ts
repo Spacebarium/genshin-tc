@@ -1,7 +1,7 @@
 import type {
   ActiveEffect,
   CharacterState,
-  CharacterStatComponent,
+  CharacterPropertyKey,
   Contribution,
   ContributionSource,
   EffectRecipientScope,
@@ -9,7 +9,7 @@ import type {
 
 import { assertNever } from "./resolver-helpers";
 
-const CHARACTER_STAT_TARGETS = new Set<CharacterStatComponent>([
+const CHARACTER_PROPERTY_TARGETS = new Set<CharacterPropertyKey>([
   "baseHp",
   "flatHp",
   "hpPercent",
@@ -24,32 +24,42 @@ const CHARACTER_STAT_TARGETS = new Set<CharacterStatComponent>([
   "critDamage",
   "energyRecharge",
   "healingBonus",
+  "allDamageBonus",
+  "physicalDamageBonus",
+  "anemoDamageBonus",
+  "cryoDamageBonus",
+  "dendroDamageBonus",
+  "electroDamageBonus",
+  "geoDamageBonus",
+  "hydroDamageBonus",
+  "pyroDamageBonus",
 ]);
 
-const SUPPORTED_CONTEXTUAL_STAT_TARGETS = new Set<CharacterStatComponent>([
-  "critRate",
-  "critDamage",
-]);
+const SUPPORTED_SCOPED_PROPERTY_TARGETS = new Set<CharacterPropertyKey>(["critRate", "critDamage"]);
 
-export function isCharacterStatTarget(target: string): target is CharacterStatComponent {
-  return CHARACTER_STAT_TARGETS.has(target as CharacterStatComponent);
+export function isCharacterPropertyTarget(target: string): target is CharacterPropertyKey {
+  return CHARACTER_PROPERTY_TARGETS.has(target as CharacterPropertyKey);
 }
 
-export function getContributionResolutionKind(contribution: Contribution): "stat" | "contextual" {
-  if (!isCharacterStatTarget(contribution.target)) {
+export function getContributionResolutionKind(
+  contribution: Contribution,
+): "property" | "contextual" {
+  if (!isCharacterPropertyTarget(contribution.target)) {
     if (contribution.extra) {
       throw new Error(`Contribution target "${contribution.target}" does not support extra writes`);
     }
     return "contextual";
   }
 
-  if (contribution.appliesTo === undefined) return "stat";
+  if (contribution.appliesTo === undefined) return "property";
 
   if (contribution.extra) {
-    throw new Error(`Scoped stat target "${contribution.target}" does not support extra writes`);
+    throw new Error(
+      `Scoped property target "${contribution.target}" does not support extra writes`,
+    );
   }
-  if (!SUPPORTED_CONTEXTUAL_STAT_TARGETS.has(contribution.target)) {
-    throw new Error(`Scoped stat target "${contribution.target}" is not supported`);
+  if (!SUPPORTED_SCOPED_PROPERTY_TARGETS.has(contribution.target)) {
+    throw new Error(`Scoped property target "${contribution.target}" is not supported`);
   }
 
   return "contextual";
