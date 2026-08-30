@@ -525,12 +525,21 @@ export type SpecialReactionProcDamageInstance = {
 export type DamageInstance =
   AttackDamageInstance | TransformativeReactionDamageInstance | SpecialReactionProcDamageInstance;
 
-export type EvaluationContext = {
+type EvaluationContextFields<TInstance extends DamageInstance> = {
   party: readonly CharacterState[];
   teamEffects: readonly ActiveEffect[];
-  instance: DamageInstance;
+  instance: TInstance;
   enemy: EnemyState;
 };
+
+export type EvaluationContext<TInstance extends DamageInstance = DamageInstance> =
+  TInstance extends DamageInstance ? EvaluationContextFields<TInstance> : never;
+
+export type AttackEvaluationContext = EvaluationContext<AttackDamageInstance>;
+export type TransformativeReactionEvaluationContext =
+  EvaluationContext<TransformativeReactionDamageInstance>;
+export type SpecialReactionProcEvaluationContext =
+  EvaluationContext<SpecialReactionProcDamageInstance>;
 
 // ============================================================================
 // 16. Active effects

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { AttackDamageInstance, CharacterState, EvaluationContext } from "@/engine/types/core";
+import type {
+  AttackDamageInstance,
+  AttackEvaluationContext,
+  CharacterState,
+} from "@/engine/types/core";
 
 import { buildStandardDamageInputs } from "./build-standard-damage-inputs";
 import { buildDirectSpecialReactionDamageInputs } from "./build-direct-special-reaction-damage-inputs";
@@ -26,7 +30,7 @@ function character(id: string, atk: number, em: number): CharacterState {
 function evaluation(
   owner: CharacterState,
   reaction?: AttackDamageInstance["reaction"],
-): EvaluationContext {
+): AttackEvaluationContext {
   const element = reaction === "aggravate" ? "electro" : reaction === "spread" ? "dendro" : "pyro";
   return {
     party: [owner],
@@ -130,10 +134,7 @@ describe("attack stat resolver selection", () => {
     const currentEvaluation = evaluation(current);
     const snapshotStatResolver = createStatResolver(evaluation(snapshot), snapshot);
 
-    const result = calculateAttackDamage(
-      currentEvaluation as EvaluationContext & { instance: AttackDamageInstance },
-      snapshotStatResolver,
-    );
+    const result = calculateAttackDamage(currentEvaluation, snapshotStatResolver);
 
     expect(result.nonCritHit).toBeCloseTo(825);
   });

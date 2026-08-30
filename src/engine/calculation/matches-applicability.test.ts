@@ -4,6 +4,7 @@ import { makeCharacter } from "@/engine/testing/make-character";
 import type {
   AttackDamageInstance,
   AttackDefinition,
+  DamageInstance,
   EvaluationContext,
   SpecialReactionProcDamageInstance,
   TransformativeReactionDamageInstance,
@@ -33,6 +34,10 @@ const directLunarChargedAttack: AttackDefinition = {
   baseDamageScalings: [],
 };
 
+function makeContext(): EvaluationContext<AttackDamageInstance>;
+function makeContext<TInstance extends DamageInstance>(
+  damage: TInstance,
+): EvaluationContext<TInstance>;
 function makeContext(
   damage:
     | AttackDamageInstance
@@ -44,15 +49,13 @@ function makeContext(
     element: "pyro",
     inputs: {},
   },
-): EvaluationContext {
+): unknown {
   const character = makeCharacter();
   const owner = { ...character, activeEffects: [] };
-  const instance = damage.type === "special-reaction-proc" ? damage : { ...damage, owner };
-
   return {
     party: [owner],
     teamEffects: [],
-    instance,
+    instance: damage,
     enemy: {
       level: 0,
       resistances: {},

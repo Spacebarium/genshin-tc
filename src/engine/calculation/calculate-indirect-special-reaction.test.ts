@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CharacterState, EvaluationContext } from "@/engine/types/core";
+import type { CharacterState, SpecialReactionProcEvaluationContext } from "@/engine/types/core";
 
 import { calculateDamage } from "./calculate-damage";
 import { calculateIndirectSpecialReaction } from "./calculate-indirect-special-reaction";
@@ -51,7 +51,9 @@ function makeCharacter(
   };
 }
 
-function makeEvaluation(characters: readonly CharacterState[]): EvaluationContext {
+function makeEvaluation(
+  characters: readonly CharacterState[],
+): SpecialReactionProcEvaluationContext {
   return {
     party: characters,
     teamEffects: [],

@@ -8,12 +8,15 @@ import { calculateTransformativeReactionDamage } from "@/engine/calculation/calc
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import { resolveActiveContributions } from "@/engine/calculation/resolve-active-contributions";
 import { assertNever } from "@/engine/calculation/util/resolver-helpers";
-import type { DamageResult, EvaluationContext, StatResolver } from "@/engine/types/core";
+import type {
+  AttackEvaluationContext,
+  DamageResult,
+  EvaluationContext,
+  StatResolver,
+} from "@/engine/types/core";
 
 export function calculateAttackDamage(
-  evaluation: EvaluationContext & {
-    instance: Extract<EvaluationContext["instance"], { type: "attack" }>;
-  },
+  evaluation: AttackEvaluationContext,
   attackStatResolver?: StatResolver,
 ): DamageResult {
   const { instance } = evaluation;
@@ -52,7 +55,7 @@ export function calculateDamage(evaluation: EvaluationContext): DamageResult {
 
   switch (instance.type) {
     case "attack": {
-      return calculateAttackDamage(evaluation as EvaluationContext & { instance: typeof instance });
+      return calculateAttackDamage({ ...evaluation, instance });
     }
 
     case "transformative-reaction": {
@@ -69,7 +72,7 @@ export function calculateDamage(evaluation: EvaluationContext): DamageResult {
     }
 
     case "special-reaction-proc":
-      return calculateIndirectSpecialReaction(evaluation);
+      return calculateIndirectSpecialReaction({ ...evaluation, instance });
 
     default:
       return assertNever(instance);
