@@ -85,12 +85,14 @@ function makeEvaluation(
   const attacker = options.attacker ?? makeCharacter();
   const reaction = options.reaction ?? "stellar-swirl";
   const element = options.element ?? "anemo";
+  const contributor = { ...attacker, activeEffects: [] };
 
   return {
-    party: [{ ...attacker, activeEffects: [] }],
+    party: [contributor],
     teamEffects: [],
     instance: {
       type: "special-reaction-proc",
+      contributors: [contributor],
       reaction,
       element,
     },

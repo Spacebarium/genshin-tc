@@ -20,11 +20,11 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
   it("applies only the first weight for one contributor", () => {
     const result = aggregateIndirectSpecialReactionDamage([contribution(100, 200, 0.5)]);
 
-    expect(result.nonCrit).toBe(60);
-    expect(result.crit).toBe(120);
+    expect(result.nonCritHit).toBe(60);
+    expect(result.critHit).toBe(120);
 
     // 50% × 60 + 50% × 120
-    expect(result.average).toBe(90);
+    expect(result.averageHit).toBe(90);
   });
 
   it("ranks contributors from highest damage to lowest", () => {
@@ -37,7 +37,7 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
     // 300 × 0.60
     // 200 × 0.30
     // 100 × 0.05
-    expect(result.nonCrit).toBe(245);
+    expect(result.nonCritHit).toBe(245);
   });
 
   it("does not renormalize weights when fewer than four contributors exist", () => {
@@ -51,7 +51,7 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
     //
     // The unused 0.05 + 0.05
     // is not redistributed.
-    expect(result.nonCrit).toBe(150);
+    expect(result.nonCritHit).toBe(150);
   });
 
   it("applies all four contribution weights", () => {
@@ -66,7 +66,7 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
     // 300 × 0.30 =  90
     // 200 × 0.05 =  10
     // 100 × 0.05 =   5
-    expect(result.nonCrit).toBe(345);
+    expect(result.nonCritHit).toBe(345);
   });
 
   it("calculates nonCrit with every contributor using their non-crit value", () => {
@@ -78,7 +78,7 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
     // rank:
     // 200 × 0.60
     // 100 × 0.30
-    expect(result.nonCrit).toBe(150);
+    expect(result.nonCritHit).toBe(150);
   });
 
   it("calculates crit with every contributor using their crit value", () => {
@@ -90,7 +90,7 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
     // rank changes:
     // 500 × 0.60
     // 300 × 0.30
-    expect(result.crit).toBe(390);
+    expect(result.critHit).toBe(390);
   });
 
   it("equals nonCrit when every contributor has zero crit rate", () => {
@@ -99,7 +99,7 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
       contribution(150, 250, 0),
     ]);
 
-    expect(result.average).toBe(result.nonCrit);
+    expect(result.averageHit).toBe(result.nonCritHit);
   });
 
   it("equals crit when every contributor has 100% crit rate", () => {
@@ -108,7 +108,7 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
       contribution(150, 250, 1),
     ]);
 
-    expect(result.average).toBe(result.crit);
+    expect(result.averageHit).toBe(result.critHit);
   });
 
   it("calculates exact average when crit outcomes change contributor ranking", () => {
@@ -141,9 +141,9 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
      *   = 183.75
      */
 
-    expect(result.nonCrit).toBe(120);
-    expect(result.crit).toBe(240);
-    expect(result.average).toBe(183.75);
+    expect(result.nonCritHit).toBe(120);
+    expect(result.critHit).toBe(240);
+    expect(result.averageHit).toBe(183.75);
   });
 
   it("uses each crit state's actual probability", () => {
@@ -172,7 +172,7 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
 
     const expected = 0.1875 * 120 + 0.0625 * 225 + 0.5625 * 150 + 0.1875 * 240;
 
-    expect(result.average).toBeCloseTo(expected);
+    expect(result.averageHit).toBeCloseTo(expected);
   });
 
   it("supports four contributors with independent crit outcomes", () => {
@@ -197,7 +197,7 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
      * 300 × .05 = 15
      * 100 × .05 = 5
      */
-    expect(result.average).toBe(620);
+    expect(result.averageHit).toBe(620);
   });
 
   it("returns an empty breakdown", () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { CharacterState, EvaluationContext } from "@/engine/types/core";
 
+import { calculateDamage } from "./calculate-damage";
 import { calculateIndirectSpecialReaction } from "./calculate-indirect-special-reaction";
 
 function makeCharacter(
@@ -56,6 +57,7 @@ function makeEvaluation(characters: readonly CharacterState[]): EvaluationContex
     teamEffects: [],
     instance: {
       type: "special-reaction-proc",
+      contributors: characters,
       reaction: "stellar-swirl",
       element: "anemo",
     },
@@ -80,10 +82,7 @@ describe("calculateIndirectSpecialReaction", () => {
     });
     const evaluation = makeEvaluation([first, second]);
 
-    const result = calculateIndirectSpecialReaction(evaluation, [
-      evaluation.party[0],
-      evaluation.party[1],
-    ]);
+    const result = calculateDamage(evaluation);
 
     /*
      * Both contributors use the same:
@@ -96,8 +95,8 @@ describe("calculateIndirectSpecialReaction", () => {
      * Second has higher EM, so it should rank first.
      */
 
-    expect(result.nonCrit).toBeGreaterThan(0);
-    expect(result.average).toBe(result.nonCrit);
+    expect(result.nonCritHit).toBeGreaterThan(0);
+    expect(result.averageHit).toBe(result.nonCritHit);
   });
 
   it("passes contributor-specific contributions through independently", () => {
@@ -109,10 +108,7 @@ describe("calculateIndirectSpecialReaction", () => {
     });
     const evaluation = makeEvaluation([first, second]);
 
-    const withoutBonus = calculateIndirectSpecialReaction(evaluation, [
-      evaluation.party[0],
-      evaluation.party[1],
-    ]);
+    const withoutBonus = calculateDamage(evaluation);
     evaluation.party[0].activeEffects = [
       {
         definition: {
@@ -131,12 +127,9 @@ describe("calculateIndirectSpecialReaction", () => {
       },
     ];
 
-    const withBonus = calculateIndirectSpecialReaction(evaluation, [
-      evaluation.party[0],
-      evaluation.party[1],
-    ]);
+    const withBonus = calculateDamage(evaluation);
 
-    expect(withBonus.nonCrit).toBeGreaterThan(withoutBonus.nonCrit);
+    expect(withBonus.nonCritHit).toBeGreaterThan(withoutBonus.nonCritHit);
   });
 
   it("allows contributor crit outcomes to affect the final average", () => {
@@ -153,17 +146,14 @@ describe("calculateIndirectSpecialReaction", () => {
     });
     const evaluation = makeEvaluation([first, second]);
 
-    const result = calculateIndirectSpecialReaction(evaluation, [
-      evaluation.party[0],
-      evaluation.party[1],
-    ]);
+    const result = calculateDamage(evaluation);
 
-    expect(result.average).toBeGreaterThan(result.nonCrit);
-    expect(result.average).toBeLessThan(result.crit);
+    expect(result.averageHit).toBeGreaterThan(result.nonCritHit);
+    expect(result.averageHit).toBeLessThan(result.critHit);
   });
 
   it("rejects an empty contributor list", () => {
-    expect(() => calculateIndirectSpecialReaction(makeEvaluation([]), [])).toThrow(
+    expect(() => calculateIndirectSpecialReaction(makeEvaluation([]))).toThrow(
       "Expected at least 1 indirect special reaction contributor",
     );
   });

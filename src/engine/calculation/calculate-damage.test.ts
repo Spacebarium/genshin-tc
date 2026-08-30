@@ -129,11 +129,13 @@ function makeTransformativeEvaluation(): EvaluationContext {
 }
 
 function makeIndirectSpecialEvaluation(): EvaluationContext {
+  const contributors = [{ ...makeCharacter(), activeEffects: [] }];
   return {
-    party: [{ ...makeCharacter(), activeEffects: [] }],
+    party: contributors,
     teamEffects: [],
     instance: {
       type: "special-reaction-proc",
+      contributors,
       reaction: "lunar-crystallize",
       element: "cryo",
     },
@@ -152,9 +154,9 @@ describe("calculateDamage routing", () => {
 
     // 2000 base ATK * 2 MV, +46.6% Hydro, 0.5 DEF, 0.9 RES
     const nonCrit = 2000 * 1.466 * 0.5 * 0.9;
-    expect(result.nonCrit).toBeCloseTo(nonCrit);
-    expect(result.crit).toBeCloseTo(nonCrit * 2);
-    expect(result.average).toBeCloseTo(nonCrit * 1.5);
+    expect(result.nonCritHit).toBeCloseTo(nonCrit);
+    expect(result.critHit).toBeCloseTo(nonCrit * 2);
+    expect(result.averageHit).toBeCloseTo(nonCrit * 1.5);
   });
 
   it("calculates direct-special attack damage", () => {
@@ -164,9 +166,9 @@ describe("calculateDamage routing", () => {
 
     // 3x lunar-charged coefficient on 2000 base, special DEF, 0.9 RES
     const nonCrit = 3 * 2000 * (99999999 / (99999999 + 950)) * 0.9;
-    expect(result.nonCrit).toBeCloseTo(nonCrit);
-    expect(result.crit).toBeCloseTo(nonCrit * 2);
-    expect(result.average).toBeCloseTo(nonCrit * 1.5);
+    expect(result.nonCritHit).toBeCloseTo(nonCrit);
+    expect(result.critHit).toBeCloseTo(nonCrit * 2);
+    expect(result.averageHit).toBeCloseTo(nonCrit * 1.5);
   });
 
   it("calculates transformative reaction damage", () => {
@@ -176,13 +178,16 @@ describe("calculateDamage routing", () => {
 
     // 3x hyperbloom coefficient on level multiplier, special DEF, 0.9 RES, no crit
     const nonCrit = 3 * getReactionLevelMultiplier(90) * (99999999 / (99999999 + 950)) * 0.9;
-    expect(result.nonCrit).toBeCloseTo(nonCrit);
-    expect(result.crit).toBeCloseTo(nonCrit);
-    expect(result.average).toBeCloseTo(nonCrit);
+    expect(result.nonCritHit).toBeCloseTo(nonCrit);
+    expect(result.critHit).toBeCloseTo(nonCrit);
+    expect(result.averageHit).toBeCloseTo(nonCrit);
   });
 
-  it("throws for indirect-special reactions that need contributor contexts", () => {
-    expect(() => calculateDamage(makeIndirectSpecialEvaluation())).toThrow(/contributor contexts/i);
+  it("calculates indirect-special reactions", () => {
+    const result = calculateDamage(makeIndirectSpecialEvaluation());
+
+    expect(result.nonCritHit).toBeGreaterThan(0);
+    expect(result.averageHit).toBeGreaterThan(result.nonCritHit);
   });
 
   it("resolves active effects before routing the calculation", () => {
@@ -207,6 +212,6 @@ describe("calculateDamage routing", () => {
     const viaDispatcher = calculateDamage(evaluation);
 
     // 2000 * (1 + 0.466 + 0.2) * 0.5 * 0.9
-    expect(viaDispatcher.nonCrit).toBeCloseTo(2000 * 1.666 * 0.45);
+    expect(viaDispatcher.nonCritHit).toBeCloseTo(2000 * 1.666 * 0.45);
   });
 });

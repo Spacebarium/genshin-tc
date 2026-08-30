@@ -47,16 +47,16 @@ export function aggregateIndirectSpecialReactionDamage(
     throw new Error("Expected at most 4 indirect special reaction contributors");
   }
 
-  const nonCrit = aggregateRealizedContributions(
+  const nonCritHit = aggregateRealizedContributions(
     contributors.map((contributor) => contributor.nonCrit),
   );
-  const crit = aggregateRealizedContributions(contributors.map((contributor) => contributor.crit));
-  const average = calculateAverageDamage(contributors);
+  const critHit = aggregateRealizedContributions(contributors.map((contributor) => contributor.crit));
+  const averageHit = calculateAverageDamage(contributors);
 
   return {
-    nonCrit,
-    crit,
-    average,
+    nonCritHit,
+    critHit,
+    averageHit,
     breakdown: [],
   };
 }

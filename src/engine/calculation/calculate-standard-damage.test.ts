@@ -22,9 +22,9 @@ describe("calculateStandardDamage", () => {
   it("calculates plain base damage", () => {
     const result = calculateStandardDamage(makeInputs());
 
-    expect(result.nonCrit).toBe(1000);
-    expect(result.crit).toBe(1000);
-    expect(result.average).toBe(1000);
+    expect(result.nonCritHit).toBe(1000);
+    expect(result.critHit).toBe(1000);
+    expect(result.averageHit).toBe(1000);
   });
 
   it("adds additive base damage to base damage", () => {
@@ -35,7 +35,7 @@ describe("calculateStandardDamage", () => {
       }),
     );
 
-    expect(result.nonCrit).toBe(2000);
+    expect(result.nonCritHit).toBe(2000);
   });
 
   it("applies damage bonus", () => {
@@ -45,7 +45,7 @@ describe("calculateStandardDamage", () => {
       }),
     );
 
-    expect(result.nonCrit).toBe(1500);
+    expect(result.nonCritHit).toBe(1500);
   });
 
   it("applies defense and resistance multipliers", () => {
@@ -56,7 +56,7 @@ describe("calculateStandardDamage", () => {
       }),
     );
 
-    expect(result.nonCrit).toBeCloseTo(450);
+    expect(result.nonCritHit).toBeCloseTo(450);
   });
 
   it("applies amplifying multiplier", () => {
@@ -66,7 +66,7 @@ describe("calculateStandardDamage", () => {
       }),
     );
 
-    expect(result.nonCrit).toBe(2000);
+    expect(result.nonCritHit).toBe(2000);
   });
 
   it("calculates crit damage", () => {
@@ -76,8 +76,8 @@ describe("calculateStandardDamage", () => {
       }),
     );
 
-    expect(result.nonCrit).toBe(1000);
-    expect(result.crit).toBe(2500);
+    expect(result.nonCritHit).toBe(1000);
+    expect(result.critHit).toBe(2500);
   });
 
   it("calculates average damage from crit rate", () => {
@@ -88,9 +88,9 @@ describe("calculateStandardDamage", () => {
       }),
     );
 
-    expect(result.nonCrit).toBe(1000);
-    expect(result.crit).toBe(2000);
-    expect(result.average).toBe(1500);
+    expect(result.nonCritHit).toBe(1000);
+    expect(result.critHit).toBe(2000);
+    expect(result.averageHit).toBe(1500);
   });
 
   it("caps effective crit rate at 100%", () => {
@@ -101,7 +101,7 @@ describe("calculateStandardDamage", () => {
       }),
     );
 
-    expect(result.average).toBe(2000);
+    expect(result.averageHit).toBe(2000);
   });
 
   it("floors effective crit rate at 0%", () => {
@@ -112,7 +112,7 @@ describe("calculateStandardDamage", () => {
       }),
     );
 
-    expect(result.average).toBe(1000);
+    expect(result.averageHit).toBe(1000);
   });
 
   it("combines all standard damage stages", () => {
@@ -141,8 +141,8 @@ describe("calculateStandardDamage", () => {
     // Average:
     // 2700 * (1 + 0.5 * 1) = 4050
 
-    expect(result.nonCrit).toBeCloseTo(2700);
-    expect(result.crit).toBeCloseTo(5400);
-    expect(result.average).toBeCloseTo(4050);
+    expect(result.nonCritHit).toBeCloseTo(2700);
+    expect(result.critHit).toBeCloseTo(5400);
+    expect(result.averageHit).toBeCloseTo(4050);
   });
 });

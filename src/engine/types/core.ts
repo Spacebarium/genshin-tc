@@ -513,6 +513,7 @@ export type TransformativeReactionDamageInstance = {
 
 export type SpecialReactionProcDamageInstance = {
   type: "special-reaction-proc";
+  contributors: readonly CharacterState[];
   reaction: SpecialReactionProc;
   element: DamageElement; // stellar-swirl
 };
@@ -655,9 +656,9 @@ export type DamageBreakdownEntry = {
 };
 
 export type DamageResult = {
-  nonCrit: number;
-  crit: number;
-  average: number;
+  nonCritHit: number;
+  critHit: number;
+  averageHit: number;
   breakdown: readonly DamageBreakdownEntry[];
 };
 

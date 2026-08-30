@@ -2,6 +2,7 @@ import { buildDirectSpecialReactionDamageInputs } from "@/engine/calculation/bui
 import { buildStandardDamageInputs } from "@/engine/calculation/build-standard-damage-inputs";
 import { buildTransformativeReactionDamageInputs } from "@/engine/calculation/build-transformative-reaction-damage-inputs";
 import { calculateDirectSpecialReactionDamage } from "@/engine/calculation/calculate-direct-special-reaction-damage";
+import { calculateIndirectSpecialReaction } from "@/engine/calculation/calculate-indirect-special-reaction";
 import { calculateStandardDamage } from "@/engine/calculation/calculate-standard-damage";
 import { calculateTransformativeReactionDamage } from "@/engine/calculation/calculate-transformative-reaction-damage";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
@@ -55,7 +56,7 @@ export function calculateDamage(evaluation: EvaluationContext): DamageResult {
     }
 
     case "special-reaction-proc":
-      throw new Error("Indirect special reactions require contributor contexts.");
+      return calculateIndirectSpecialReaction(evaluation);
 
     default:
       return assertNever(instance);

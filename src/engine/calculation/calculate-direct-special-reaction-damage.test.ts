@@ -27,9 +27,9 @@ describe("calculateDirectSpecialReactionDamage", () => {
   it("calculates plain direct special reaction damage", () => {
     const result = calculateDirectSpecialReactionDamage(makeInputs());
 
-    expect(result.nonCrit).toBe(3000);
-    expect(result.crit).toBe(6000);
-    expect(result.average).toBe(4500);
+    expect(result.nonCritHit).toBe(3000);
+    expect(result.critHit).toBe(6000);
+    expect(result.averageHit).toBe(4500);
     expect(result.breakdown).toEqual([]);
   });
 
@@ -53,9 +53,9 @@ describe("calculateDirectSpecialReactionDamage", () => {
     const baseDamage = 1.6 * 1000 * 1.25 * 1.5 + 100;
     const nonCrit = baseDamage * 1.2 * 0.9 * 0.8;
 
-    expect(result.nonCrit).toBeCloseTo(nonCrit);
-    expect(result.crit).toBeCloseTo(nonCrit * 2.5);
-    expect(result.average).toBeCloseTo(nonCrit * (1 + 0.4 * 1.5));
+    expect(result.nonCritHit).toBeCloseTo(nonCrit);
+    expect(result.critHit).toBeCloseTo(nonCrit * 2.5);
+    expect(result.averageHit).toBeCloseTo(nonCrit * (1 + 0.4 * 1.5));
   });
 
   it("applies reaction additive base damage after reaction bonus multipliers", () => {
@@ -75,7 +75,7 @@ describe("calculateDirectSpecialReactionDamage", () => {
 
     const expected = (2 * 100 * 2 * 2 + 50) * 2;
 
-    expect(result.nonCrit).toBe(expected);
+    expect(result.nonCritHit).toBe(expected);
   });
 
   it("clamps crit rate above one", () => {
@@ -86,7 +86,7 @@ describe("calculateDirectSpecialReactionDamage", () => {
       }),
     );
 
-    expect(result.average).toBe(result.crit);
+    expect(result.averageHit).toBe(result.critHit);
   });
 
   it("clamps crit rate below zero", () => {
@@ -97,6 +97,6 @@ describe("calculateDirectSpecialReactionDamage", () => {
       }),
     );
 
-    expect(result.average).toBe(result.nonCrit);
+    expect(result.averageHit).toBe(result.nonCritHit);
   });
 });
