@@ -1,6 +1,7 @@
 import type {
   AttackDamageInstance,
   CharacterState,
+  CharacterStats,
   DirectSpecialReactionDamageInputs,
   EnemyState,
   ResolvedContribution,
@@ -23,7 +24,8 @@ export function buildDirectSpecialReactionDamageInputs(
   party: readonly CharacterState[],
   enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
-  stats: StatResolver,
+  _liveStats: StatResolver,
+  attackStats: CharacterStats,
 ): DirectSpecialReactionDamageInputs {
   const formula = instance.definition.damageFormula;
 
@@ -32,21 +34,20 @@ export function buildDirectSpecialReactionDamageInputs(
   }
 
   const reaction = formula.reaction;
-  const attacker = instance.owner;
-  const em = stats.read(attacker, "em");
+  const em = attackStats.read("em");
 
   return {
-    baseDamage: resolveAttackBaseDamage(instance, party, contributions, stats),
+    baseDamage: resolveAttackBaseDamage(instance, party, contributions, attackStats),
     reactionCoefficient: resolveSpecialReactionCoefficient(reaction, "direct", contributions),
     emBonus: (6 * em) / (em + 2000),
     reactionBonus: sumContributions(contributions, "reactionBonus"),
     reactionBaseDamageBonus: sumContributions(contributions, "specialReactionBaseDamageBonus"),
     reactionAdditiveBaseDamage:
-      resolveAttackIntrinsicAdditiveBaseDamage(instance, party, stats) +
+      resolveAttackIntrinsicAdditiveBaseDamage(instance, party, attackStats) +
       sumContributions(contributions, "reactionAdditiveBaseDamage"),
     elevation: 1 + sumContributions(contributions, "elevation"),
-    critRate: stats.read(attacker, "critRate") + sumContributions(contributions, "critRate"),
-    critDamage: stats.read(attacker, "critDamage") + sumContributions(contributions, "critDamage"),
+    critRate: attackStats.read("critRate") + sumContributions(contributions, "critRate"),
+    critDamage: attackStats.read("critDamage") + sumContributions(contributions, "critDamage"),
     defenseMultiplier: resolveSpecialDefenseMultiplier(enemy, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(enemy, instance.element, contributions),
   };

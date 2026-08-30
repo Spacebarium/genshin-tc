@@ -3,7 +3,8 @@ import type {
   CharacterState,
   CharacterPropertyKey,
   CharacterStatKey,
-  EvaluationContext,
+  CharacterStats,
+  StatResolutionContext,
   StatResolver,
   ValueResolutionContext,
 } from "@/engine/types/core";
@@ -17,10 +18,20 @@ import {
 
 export type { StatResolver } from "@/engine/types/core";
 
+export function statsForCharacter(
+  resolver: StatResolver,
+  character: CharacterState,
+): CharacterStats {
+  return {
+    read: (stat) => resolver.read(character, stat),
+    readNonExtra: (stat) => resolver.readNonExtra(character, stat),
+  };
+}
+
 type ReadMode = "total" | "non-extra";
 
 export function createStatResolver(
-  evaluation: EvaluationContext,
+  context: StatResolutionContext,
   damageOwner: CharacterState,
 ): StatResolver {
   function createValueContext(
@@ -30,17 +41,17 @@ export function createStatResolver(
     return {
       effectOwner,
       damageOwner,
-      party: evaluation.party,
+      party: context.party,
       inputs: effect.inputs,
       stats,
     };
   }
 
-  function resolveEffectTarget(
+  function resolveEffectProperty(
     effect: ActiveEffect,
     effectOwner: CharacterState | undefined,
     recipient: CharacterState,
-    target: CharacterPropertyKey,
+    property: CharacterPropertyKey,
     mode: ReadMode,
   ): number {
     if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner, recipient)) return 0;
@@ -48,7 +59,7 @@ export function createStatResolver(
     let total = 0;
     for (const contribution of effect.definition.contributions ?? []) {
       const kind = getContributionResolutionKind(contribution);
-      if (kind !== "property" || contribution.target !== target) continue;
+      if (kind !== "property" || contribution.target !== property) continue;
       if (mode === "non-extra" && contribution.extra) continue;
       if (!matchesCondition(contribution.condition, effect.inputs)) continue;
 
@@ -57,21 +68,21 @@ export function createStatResolver(
     return total;
   }
 
-  function resolveTarget(
+  function resolveProperty(
     character: CharacterState,
-    target: CharacterPropertyKey,
+    property: CharacterPropertyKey,
     mode: ReadMode,
   ): number {
-    let total = character.properties[target];
+    let total = character.properties[property];
 
-    for (const owner of evaluation.party) {
+    for (const owner of context.party) {
       for (const effect of owner.activeEffects) {
-        total += resolveEffectTarget(effect, owner, character, target, mode);
+        total += resolveEffectProperty(effect, owner, character, property, mode);
       }
     }
 
-    for (const effect of evaluation.teamEffects) {
-      total += resolveEffectTarget(effect, undefined, character, target, mode);
+    for (const effect of context.teamEffects) {
+      total += resolveEffectProperty(effect, undefined, character, property, mode);
     }
 
     return total;
@@ -81,27 +92,27 @@ export function createStatResolver(
     switch (stat) {
       case "hp":
         return (
-          resolveTarget(character, "baseHp", mode) *
-            (1 + resolveTarget(character, "hpPercent", mode)) +
-          resolveTarget(character, "flatHp", mode)
+          resolveProperty(character, "baseHp", mode) *
+            (1 + resolveProperty(character, "hpPercent", mode)) +
+          resolveProperty(character, "flatHp", mode)
         );
 
       case "atk":
         return (
-          resolveTarget(character, "baseAtk", mode) *
-            (1 + resolveTarget(character, "atkPercent", mode)) +
-          resolveTarget(character, "flatAtk", mode)
+          resolveProperty(character, "baseAtk", mode) *
+            (1 + resolveProperty(character, "atkPercent", mode)) +
+          resolveProperty(character, "flatAtk", mode)
         );
 
       case "def":
         return (
-          resolveTarget(character, "baseDef", mode) *
-            (1 + resolveTarget(character, "defPercent", mode)) +
-          resolveTarget(character, "flatDef", mode)
+          resolveProperty(character, "baseDef", mode) *
+            (1 + resolveProperty(character, "defPercent", mode)) +
+          resolveProperty(character, "flatDef", mode)
         );
 
       default:
-        return resolveTarget(character, stat, mode);
+        return resolveProperty(character, stat, mode);
     }
   }
 

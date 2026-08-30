@@ -9,7 +9,7 @@ import type {
   InputState,
   EffectRecipientScope,
   EvaluationContext,
-  ResolvedCharacter,
+  CharacterBuild,
 } from "@/engine/types/core";
 
 import { resolveEffectContributions as resolveEffectContributionsExplicit } from "./resolve-effect-contributions";
@@ -38,9 +38,7 @@ const pyroBurst: AttackDefinition = {
   baseDamageScalings: [],
 };
 
-function makeEvaluation(
-  attacker: ResolvedCharacter = makeCharacter("attacker"),
-): EvaluationContext {
+function makeEvaluation(attacker: CharacterBuild = makeCharacter("attacker")): EvaluationContext {
   return {
     party: [{ ...attacker, activeEffects: [] }],
     teamEffects: [],

@@ -1,9 +1,9 @@
-import type { CharacterPropertyKey, ResolvedCharacter } from "@/engine/types/core";
+import type { CharacterBuild, CharacterPropertyKey } from "@/engine/types/core";
 
 export function makeCharacter(
   id?: string,
   properties: Partial<Record<CharacterPropertyKey, number>> = {},
-): ResolvedCharacter {
+): CharacterBuild {
   return {
     id: id ?? "test",
     level: 90,

@@ -1,18 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import type {
-  CharacterPropertyKey,
-  CharacterStatKey,
-  ResolvedCharacter,
-} from "@/engine/types/core";
+import type { CharacterPropertyKey, CharacterStatKey, CharacterBuild } from "@/engine/types/core";
 import { DAMAGE_ELEMENTS } from "@/engine/constants/elements";
 import { makeCharacter } from "@/engine/testing/make-character";
 import { getElementDamageBonusProperty } from "@/engine/calculation/character-properties";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 
-function makeState(
-  properties: Partial<Record<CharacterPropertyKey, number>> = {},
-): ResolvedCharacter {
+function makeState(properties: Partial<Record<CharacterPropertyKey, number>> = {}): CharacterBuild {
   return makeCharacter("test", {
     baseHp: 10_000,
     flatHp: 0,
@@ -46,7 +40,7 @@ function makeState(
   });
 }
 
-function readCharacterStat(character: ResolvedCharacter, stat: CharacterStatKey): number {
+function readCharacterStat(character: CharacterBuild, stat: CharacterStatKey): number {
   const owner = { ...character, activeEffects: [] };
   const evaluation = {
     party: [owner],

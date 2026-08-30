@@ -1,29 +1,29 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveValue } from "@/engine/calculation/resolve-value";
-import { createAttackValueContext } from "@/engine/calculation/util/attack-damage-helpers";
+import { createAttackFormulaContext } from "@/engine/calculation/util/attack-damage-helpers";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type {
   CharacterState,
   CharacterSubject,
-  ResolvedCharacter,
+  CharacterBuild,
   ValueResolutionContext,
 } from "@/engine/types/core";
 
 type TestValueContext = {
-  effectOwner?: ResolvedCharacter;
-  damageOwner: ResolvedCharacter;
-  party?: readonly ResolvedCharacter[];
+  effectOwner?: CharacterBuild;
+  damageOwner: CharacterBuild;
+  party?: readonly CharacterBuild[];
   inputs: ValueResolutionContext["inputs"];
 };
 
 function makeValueContext(input: TestValueContext): ValueResolutionContext {
   const characters = [...(input.party ?? []), input.effectOwner, input.damageOwner].filter(
-    (character, index, all): character is ResolvedCharacter =>
+    (character, index, all): character is CharacterBuild =>
       character !== undefined && all.indexOf(character) === index,
   );
-  const indexOf = (character: ResolvedCharacter): number => characters.indexOf(character);
+  const indexOf = (character: CharacterBuild): number => characters.indexOf(character);
   const party = characters.map((character) => ({ ...character, activeEffects: [] }));
   const owner = party[indexOf(input.damageOwner)];
   const evaluation = {
@@ -46,7 +46,7 @@ function makeValueContext(input: TestValueContext): ValueResolutionContext {
     enemy: { level: 90, resistances: {} },
   };
   const stats = createStatResolver(evaluation, owner);
-  const memberOf = (character: ResolvedCharacter) => party[indexOf(character)];
+  const memberOf = (character: CharacterBuild) => party[indexOf(character)];
 
   return {
     effectOwner: input.effectOwner === undefined ? undefined : memberOf(input.effectOwner),
@@ -74,7 +74,7 @@ describe("resolveValue", () => {
       readNonExtra: () => 0,
     };
 
-    const context = createAttackValueContext(
+    const context = createAttackFormulaContext(
       {
         type: "attack",
         owner,
@@ -94,7 +94,7 @@ describe("resolveValue", () => {
     );
 
     expect(context.party).toBe(party);
-    expect(context.damageOwner).toBe(owner);
+    expect(context.attacker).toBe(owner);
   });
 
   it("reads Base ATK from the effect owner", () => {

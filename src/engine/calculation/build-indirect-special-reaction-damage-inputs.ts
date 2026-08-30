@@ -12,7 +12,7 @@ import {
   sumContributions,
 } from "@/engine/calculation/util/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
-import type { StatResolver } from "./stat-resolver";
+import { statsForCharacter, type StatResolver } from "./stat-resolver";
 import { resolveSpecialReactionCoefficient } from "./util/special-reaction-helpers";
 
 export function buildIndirectSpecialReactionDamageInputs(
@@ -22,7 +22,8 @@ export function buildIndirectSpecialReactionDamageInputs(
   contributions: readonly ResolvedContribution[],
   stats: StatResolver,
 ): IndirectSpecialReactionDamageInputs {
-  const em = stats.read(contributor, "em");
+  const contributorStats = statsForCharacter(stats, contributor);
+  const em = contributorStats.read("em");
 
   return {
     levelMultiplier: getReactionLevelMultiplier(contributor.level),
@@ -36,9 +37,8 @@ export function buildIndirectSpecialReactionDamageInputs(
     reactionBaseDamageBonus: sumContributions(contributions, "specialReactionBaseDamageBonus"),
     reactionAdditiveBaseDamage: sumContributions(contributions, "reactionAdditiveBaseDamage"),
     elevation: 1 + sumContributions(contributions, "elevation"),
-    critRate: stats.read(contributor, "critRate") + sumContributions(contributions, "critRate"),
-    critDamage:
-      stats.read(contributor, "critDamage") + sumContributions(contributions, "critDamage"),
+    critRate: contributorStats.read("critRate") + sumContributions(contributions, "critRate"),
+    critDamage: contributorStats.read("critDamage") + sumContributions(contributions, "critDamage"),
     defenseMultiplier: resolveSpecialDefenseMultiplier(enemy, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(enemy, instance.element, contributions),
   };

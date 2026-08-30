@@ -452,7 +452,7 @@ export type AttackInputState = InputState;
 /**
  * Runtime state of one character participating in a calculation.
  */
-export type ResolvedCharacter = {
+export type CharacterBuild = {
   id: string;
   level: number;
   constellation: number;
@@ -463,13 +463,23 @@ export type ResolvedCharacter = {
   properties: Record<CharacterPropertyKey, number>;
 };
 
-export type CharacterState = ResolvedCharacter & {
+export type CharacterState = CharacterBuild & {
   activeEffects: readonly ActiveEffect[];
 };
 
 export type StatResolver = {
   read(character: CharacterState, stat: CharacterStatKey): number;
   readNonExtra(character: CharacterState, stat: CharacterStatKey): number;
+};
+
+export type CharacterStats = {
+  read(stat: CharacterStatKey): number;
+  readNonExtra(stat: CharacterStatKey): number;
+};
+
+export type StatResolutionContext = {
+  party: readonly CharacterState[];
+  teamEffects: readonly ActiveEffect[];
 };
 
 /**
@@ -485,6 +495,13 @@ export type ValueResolutionContext = {
   party: readonly CharacterState[];
   inputs: InputState;
   stats: StatResolver;
+};
+
+export type AttackFormulaContext = {
+  attacker: CharacterState;
+  stats: CharacterStats;
+  party: readonly CharacterState[];
+  inputs: AttackInputState;
 };
 
 // ============================================================================
