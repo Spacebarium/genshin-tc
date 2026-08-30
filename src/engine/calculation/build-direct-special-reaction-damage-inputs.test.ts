@@ -9,7 +9,7 @@ import type {
 } from "@/engine/types/core";
 
 import { buildDirectSpecialReactionDamageInputs as buildDirectSpecialReactionDamageInputsExplicit } from "./build-direct-special-reaction-damage-inputs";
-import { createStatResolver, statsForCharacter } from "./stat-resolver";
+import { createStatResolver } from "./stat-resolver";
 
 function buildDirectSpecialReactionDamageInputs(
   evaluation: EvaluationContext,
@@ -19,11 +19,9 @@ function buildDirectSpecialReactionDamageInputs(
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildDirectSpecialReactionDamageInputsExplicit(
     evaluation.instance,
-    evaluation.party,
     evaluation.enemy,
     contributions,
     stats,
-    statsForCharacter(stats, evaluation.instance.owner),
   );
 }
 

@@ -5,25 +5,21 @@ import { calculateDirectSpecialReactionDamage } from "@/engine/calculation/calcu
 import { calculateIndirectSpecialReaction } from "@/engine/calculation/calculate-indirect-special-reaction";
 import { calculateStandardDamage } from "@/engine/calculation/calculate-standard-damage";
 import { calculateTransformativeReactionDamage } from "@/engine/calculation/calculate-transformative-reaction-damage";
-import { createStatResolver, statsForCharacter } from "@/engine/calculation/stat-resolver";
+import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import { resolveActiveContributions } from "@/engine/calculation/resolve-active-contributions";
 import { assertNever } from "@/engine/calculation/util/resolver-helpers";
-import type {
-  CharacterStats,
-  DamageResult,
-  EvaluationContext,
-  StatResolver,
-} from "@/engine/types/core";
+import type { DamageResult, EvaluationContext, StatResolver } from "@/engine/types/core";
 
 export function calculateAttackDamage(
   evaluation: EvaluationContext & {
     instance: Extract<EvaluationContext["instance"], { type: "attack" }>;
   },
-  liveStats: StatResolver,
-  attackStats: CharacterStats,
+  attackStatResolver?: StatResolver,
 ): DamageResult {
   const { instance } = evaluation;
-  const contributions = resolveActiveContributions(evaluation, instance.owner, liveStats);
+  const liveStatResolver = createStatResolver(evaluation, instance.owner);
+  const selectedAttackStatResolver = attackStatResolver ?? liveStatResolver;
+  const contributions = resolveActiveContributions(evaluation, instance.owner, liveStatResolver);
   const { damageFormula } = instance.definition;
 
   switch (damageFormula.type) {
@@ -31,22 +27,19 @@ export function calculateAttackDamage(
       return calculateStandardDamage(
         buildStandardDamageInputs(
           instance,
-          evaluation.party,
           evaluation.enemy,
           contributions,
-          liveStats,
-          attackStats,
+          liveStatResolver,
+          selectedAttackStatResolver,
         ),
       );
     case "direct-special":
       return calculateDirectSpecialReactionDamage(
         buildDirectSpecialReactionDamageInputs(
           instance,
-          evaluation.party,
           evaluation.enemy,
           contributions,
-          liveStats,
-          attackStats,
+          selectedAttackStatResolver,
         ),
       );
     default:
@@ -59,19 +52,19 @@ export function calculateDamage(evaluation: EvaluationContext): DamageResult {
 
   switch (instance.type) {
     case "attack": {
-      const liveStats = createStatResolver(evaluation, instance.owner);
-      return calculateAttackDamage(
-        evaluation as EvaluationContext & { instance: typeof instance },
-        liveStats,
-        statsForCharacter(liveStats, instance.owner),
-      );
+      return calculateAttackDamage(evaluation as EvaluationContext & { instance: typeof instance });
     }
 
     case "transformative-reaction": {
-      const stats = createStatResolver(evaluation, instance.owner);
-      const contributions = resolveActiveContributions(evaluation, instance.owner, stats);
+      const statResolver = createStatResolver(evaluation, instance.owner);
+      const contributions = resolveActiveContributions(evaluation, instance.owner, statResolver);
       return calculateTransformativeReactionDamage(
-        buildTransformativeReactionDamageInputs(instance, evaluation.enemy, contributions, stats),
+        buildTransformativeReactionDamageInputs(
+          instance,
+          evaluation.enemy,
+          contributions,
+          statResolver,
+        ),
       );
     }
 

@@ -75,13 +75,13 @@ export function matchesRecipientScope(
       if (owner === undefined) {
         throw new Error(`"source" recipient scope requires a character-owned effect`);
       }
-      return owner === recipient;
+      return owner.id === recipient.id;
 
     case "other-party-members":
       if (owner === undefined) {
         throw new Error(`"other-party-members" recipient scope requires a character-owned effect`);
       }
-      return owner !== recipient;
+      return owner.id !== recipient.id;
 
     case "all-party-members":
       return true;

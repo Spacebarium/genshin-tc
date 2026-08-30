@@ -12,7 +12,7 @@ import { makeCharacter } from "@/engine/testing/make-character";
 import { buildStandardDamageInputs as buildStandardDamageInputsExplicit } from "./build-standard-damage-inputs";
 import { buildDirectSpecialReactionDamageInputs as buildDirectSpecialReactionDamageInputsExplicit } from "./build-direct-special-reaction-damage-inputs";
 import { buildTransformativeReactionDamageInputs as buildTransformativeReactionDamageInputsExplicit } from "./build-transformative-reaction-damage-inputs";
-import { createStatResolver, statsForCharacter } from "./stat-resolver";
+import { createStatResolver } from "./stat-resolver";
 
 function buildStandardDamageInputs(
   evaluation: EvaluationContext,
@@ -22,11 +22,10 @@ function buildStandardDamageInputs(
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildStandardDamageInputsExplicit(
     evaluation.instance,
-    evaluation.party,
     evaluation.enemy,
     contributions,
     stats,
-    statsForCharacter(stats, evaluation.instance.owner),
+    stats,
   );
 }
 
@@ -38,11 +37,9 @@ function buildDirectSpecialReactionDamageInputs(
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildDirectSpecialReactionDamageInputsExplicit(
     evaluation.instance,
-    evaluation.party,
     evaluation.enemy,
     contributions,
     stats,
-    statsForCharacter(stats, evaluation.instance.owner),
   );
 }
 

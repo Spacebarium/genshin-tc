@@ -472,11 +472,6 @@ export type StatResolver = {
   readNonExtra(character: CharacterState, stat: CharacterStatKey): number;
 };
 
-export type CharacterStats = {
-  read(stat: CharacterStatKey): number;
-  readNonExtra(stat: CharacterStatKey): number;
-};
-
 export type StatResolutionContext = {
   party: readonly CharacterState[];
   teamEffects: readonly ActiveEffect[];
@@ -492,16 +487,8 @@ export type StatResolutionContext = {
 export type ValueResolutionContext = {
   effectOwner?: CharacterState;
   damageOwner: CharacterState;
-  party: readonly CharacterState[];
   inputs: InputState;
   stats: StatResolver;
-};
-
-export type AttackFormulaContext = {
-  attacker: CharacterState;
-  stats: CharacterStats;
-  party: readonly CharacterState[];
-  inputs: AttackInputState;
 };
 
 // ============================================================================

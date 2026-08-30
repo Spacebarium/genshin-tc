@@ -13,7 +13,6 @@ import {
 } from "@/engine/calculation/util/calculation-helpers";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 import type { StatResolver } from "./stat-resolver";
-import { statsForCharacter } from "./stat-resolver";
 
 const REACTION_COEFFICIENTS: Readonly<Record<TransformativeReaction, number>> = {
   burning: 0.25,
@@ -31,11 +30,10 @@ export function buildTransformativeReactionDamageInputs(
   instance: TransformativeReactionDamageInstance,
   enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
-  stats: StatResolver,
+  statResolver: StatResolver,
 ): TransformativeReactionDamageInputs {
   const attacker = instance.owner;
-  const attackerStats = statsForCharacter(stats, attacker);
-  const em = attackerStats.read("em");
+  const em = statResolver.read(attacker, "em");
 
   return {
     levelMultiplier: getReactionLevelMultiplier(attacker.level),

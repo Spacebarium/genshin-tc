@@ -6,7 +6,7 @@ import { resolveEffectContributions } from "./resolve-effect-contributions";
 export function resolveActiveContributions(
   evaluation: EvaluationContext,
   recipient: CharacterState,
-  stats: StatResolver,
+  statResolver: StatResolver,
 ): ResolvedContribution[] {
   const resolved: ResolvedContribution[] = [];
 
@@ -15,7 +15,7 @@ export function resolveActiveContributions(
       resolved.push(
         ...resolveEffectContributions(effect, {
           evaluation,
-          stats,
+          statResolver,
           effectOwner: member,
           recipient,
         }),
@@ -24,7 +24,7 @@ export function resolveActiveContributions(
   }
 
   for (const effect of evaluation.teamEffects) {
-    resolved.push(...resolveEffectContributions(effect, { evaluation, stats, recipient }));
+    resolved.push(...resolveEffectContributions(effect, { evaluation, statResolver, recipient }));
   }
 
   return resolved;

@@ -4,8 +4,10 @@ import { makeCharacter } from "@/engine/testing/make-character";
 import type { AttackDamageInstance, CharacterState, EvaluationContext } from "@/engine/types/core";
 
 import { buildStandardDamageInputs } from "./build-standard-damage-inputs";
+import { buildDirectSpecialReactionDamageInputs } from "./build-direct-special-reaction-damage-inputs";
 import { resolveActiveContributions } from "./resolve-active-contributions";
-import { createStatResolver, statsForCharacter } from "./stat-resolver";
+import { calculateDamage, calculateAttackDamage } from "./calculate-damage";
+import { createStatResolver } from "./stat-resolver";
 
 function character(id: string, atk: number, em: number): CharacterState {
   return {
@@ -57,15 +59,10 @@ function evaluation(
   };
 }
 
-describe("attack stat views", () => {
-  it("binds read and readNonExtra to one character", () => {
+describe("attack stat resolver selection", () => {
+  it("uses live stats by default", () => {
     const current = character("current", 2000, 500);
-    const resolver = createStatResolver(evaluation(current), current);
-    const stats = statsForCharacter(resolver, current);
-
-    expect(stats.read("atk")).toBe(2000);
-    expect(stats.read("em")).toBe(500);
-    expect(stats.readNonExtra("pyroDamageBonus")).toBe(0.7);
+    expect(calculateDamage(evaluation(current)).nonCritHit).toBeGreaterThan(1000);
   });
 
   it("uses selected stats for attack scaling, intrinsic formulas, bonuses, and crit", () => {
@@ -73,20 +70,16 @@ describe("attack stat views", () => {
     const snapshot = character("attacker", 1000, 100);
     const currentEvaluation = evaluation(current);
     const snapshotEvaluation = evaluation(snapshot);
-    const liveStats = createStatResolver(currentEvaluation, current);
-    const snapshotStats = statsForCharacter(
-      createStatResolver(snapshotEvaluation, snapshot),
-      snapshot,
-    );
+    const liveStatResolver = createStatResolver(currentEvaluation, current);
+    const snapshotStatResolver = createStatResolver(snapshotEvaluation, snapshot);
     const instance = currentEvaluation.instance as AttackDamageInstance;
 
     const inputs = buildStandardDamageInputs(
       instance,
-      currentEvaluation.party,
       currentEvaluation.enemy,
-      resolveActiveContributions(currentEvaluation, current, liveStats),
-      liveStats,
-      snapshotStats,
+      resolveActiveContributions(currentEvaluation, current, liveStatResolver),
+      liveStatResolver,
+      snapshotStatResolver,
     );
 
     expect(inputs.baseDamage).toBe(1000);
@@ -101,14 +94,13 @@ describe("attack stat views", () => {
     const snapshot = character("attacker", 1000, 100);
     const currentEvaluation = evaluation(current, reaction);
     const snapshotEvaluation = evaluation(snapshot, reaction);
-    const liveStats = createStatResolver(currentEvaluation, current);
+    const liveStatResolver = createStatResolver(currentEvaluation, current);
     const inputs = buildStandardDamageInputs(
       currentEvaluation.instance as AttackDamageInstance,
-      currentEvaluation.party,
       currentEvaluation.enemy,
       [],
-      liveStats,
-      statsForCharacter(createStatResolver(snapshotEvaluation, snapshot), snapshot),
+      liveStatResolver,
+      createStatResolver(snapshotEvaluation, snapshot),
     );
     const coefficient = reaction === "vaporize" ? 1.5 : 2;
 
@@ -119,17 +111,113 @@ describe("attack stat views", () => {
     const current = character("attacker", 2000, 500);
     const snapshot = character("attacker", 1000, 100);
     const currentEvaluation = evaluation(current, reaction);
-    const liveStats = createStatResolver(currentEvaluation, current);
+    const liveStatResolver = createStatResolver(currentEvaluation, current);
     const inputs = buildStandardDamageInputs(
       currentEvaluation.instance as AttackDamageInstance,
-      currentEvaluation.party,
       currentEvaluation.enemy,
       [],
-      liveStats,
-      statsForCharacter(createStatResolver(evaluation(snapshot, reaction), snapshot), snapshot),
+      liveStatResolver,
+      createStatResolver(evaluation(snapshot, reaction), snapshot),
     );
 
     expect(inputs.additiveBaseDamage).toBeGreaterThan(100);
     expect(inputs.additiveBaseDamage).not.toBeCloseTo(100);
+  });
+
+  it("accepts a historical resolver at the attack boundary", () => {
+    const current = character("attacker", 2000, 500);
+    const snapshot = character("attacker", 1000, 100);
+    const currentEvaluation = evaluation(current);
+    const snapshotStatResolver = createStatResolver(evaluation(snapshot), snapshot);
+
+    const result = calculateAttackDamage(
+      currentEvaluation as EvaluationContext & { instance: AttackDamageInstance },
+      snapshotStatResolver,
+    );
+
+    expect(result.nonCritHit).toBeCloseTo(825);
+  });
+
+  it("uses selected offensive stats and resolved live context for direct special damage", () => {
+    const current = character("attacker", 2000, 500);
+    const snapshot = character("attacker", 1000, 100);
+    const currentEvaluation = evaluation(current);
+    const snapshotEvaluation = evaluation(snapshot);
+    const instance = currentEvaluation.instance as AttackDamageInstance;
+    instance.definition.damageFormula = { type: "direct-special", reaction: "lunar-charged" };
+
+    const inputs = buildDirectSpecialReactionDamageInputs(
+      instance,
+      currentEvaluation.enemy,
+      [
+        {
+          target: "reactionBonus",
+          value: 0.25,
+          source: { type: "system", id: "live-context" },
+        },
+      ],
+      createStatResolver(snapshotEvaluation, snapshot),
+    );
+
+    expect(inputs.baseDamage).toBe(1000);
+    expect(inputs.reactionAdditiveBaseDamage).toBe(100);
+    expect(inputs.emBonus).toBeCloseTo(600 / 2100);
+    expect(inputs.critRate).toBeCloseTo(0.4);
+    expect(inputs.critDamage).toBeCloseTo(0.5);
+    expect(inputs.reactionBonus).toBeCloseTo(0.25);
+  });
+
+  it("keeps effect-owner and contextual damage-owner expressions live", () => {
+    const current = character("attacker", 2000, 500);
+    const snapshot = character("attacker", 1000, 100);
+    const support: CharacterState = {
+      ...character("support", 3000, 0),
+      activeEffects: [
+        {
+          definition: {
+            id: "live-context",
+            name: "Live context",
+            recipientScope: "all-party-members",
+            contributions: [
+              {
+                target: "additiveBaseDamage",
+                value: {
+                  type: "product",
+                  factors: [
+                    { type: "constant", value: 0.1 },
+                    { type: "stat", subject: "effect-owner", stat: "atk" },
+                  ],
+                },
+              },
+              {
+                target: "additiveBaseDamage",
+                value: {
+                  type: "product",
+                  factors: [
+                    { type: "constant", value: 0.1 },
+                    { type: "stat", subject: "damage-owner", stat: "atk" },
+                  ],
+                },
+              },
+            ],
+          },
+          inputs: {},
+        },
+      ],
+    };
+    const currentEvaluation = { ...evaluation(current), party: [current, support] };
+    const liveStatResolver = createStatResolver(currentEvaluation, current);
+    const instance = currentEvaluation.instance as AttackDamageInstance;
+
+    const inputs = buildStandardDamageInputs(
+      instance,
+      currentEvaluation.enemy,
+      resolveActiveContributions(currentEvaluation, current, liveStatResolver),
+      liveStatResolver,
+      createStatResolver(evaluation(snapshot), snapshot),
+    );
+
+    expect(inputs.baseDamage).toBe(1000);
+    expect(inputs.additiveBaseDamage).toBe(100 + 300 + 200);
   });
 });

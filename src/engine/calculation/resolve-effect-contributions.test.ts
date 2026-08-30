@@ -23,8 +23,8 @@ function resolveEffectContributions(
     recipient: CharacterState;
   },
 ) {
-  const stats = createStatResolver(context.evaluation, context.recipient);
-  return resolveEffectContributionsExplicit(effect, { ...context, stats });
+  const statResolver = createStatResolver(context.evaluation, context.recipient);
+  return resolveEffectContributionsExplicit(effect, { ...context, statResolver });
 }
 
 const pyroBurst: AttackDefinition = {

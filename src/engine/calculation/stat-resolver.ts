@@ -3,7 +3,6 @@ import type {
   CharacterState,
   CharacterPropertyKey,
   CharacterStatKey,
-  CharacterStats,
   StatResolutionContext,
   StatResolver,
   ValueResolutionContext,
@@ -18,16 +17,6 @@ import {
 
 export type { StatResolver } from "@/engine/types/core";
 
-export function statsForCharacter(
-  resolver: StatResolver,
-  character: CharacterState,
-): CharacterStats {
-  return {
-    read: (stat) => resolver.read(character, stat),
-    readNonExtra: (stat) => resolver.readNonExtra(character, stat),
-  };
-}
-
 type ReadMode = "total" | "non-extra";
 
 export function createStatResolver(
@@ -41,9 +30,8 @@ export function createStatResolver(
     return {
       effectOwner,
       damageOwner,
-      party: context.party,
       inputs: effect.inputs,
-      stats,
+      stats: statResolver,
     };
   }
 
@@ -73,16 +61,18 @@ export function createStatResolver(
     property: CharacterPropertyKey,
     mode: ReadMode,
   ): number {
-    let total = character.properties[property];
+    const contextualCharacter =
+      context.party.find((partyMember) => partyMember.id === character.id) ?? character;
+    let total = contextualCharacter.properties[property];
 
     for (const owner of context.party) {
       for (const effect of owner.activeEffects) {
-        total += resolveEffectProperty(effect, owner, character, property, mode);
+        total += resolveEffectProperty(effect, owner, contextualCharacter, property, mode);
       }
     }
 
     for (const effect of context.teamEffects) {
-      total += resolveEffectProperty(effect, undefined, character, property, mode);
+      total += resolveEffectProperty(effect, undefined, contextualCharacter, property, mode);
     }
 
     return total;
@@ -124,6 +114,6 @@ export function createStatResolver(
     return resolveStat(character, stat, "non-extra");
   }
 
-  const stats: StatResolver = { read, readNonExtra };
-  return stats;
+  const statResolver: StatResolver = { read, readNonExtra };
+  return statResolver;
 }

@@ -1,7 +1,5 @@
 import type {
   AttackDamageInstance,
-  CharacterState,
-  CharacterStats,
   DirectSpecialReactionDamageInputs,
   EnemyState,
   ResolvedContribution,
@@ -21,11 +19,9 @@ import type { StatResolver } from "./stat-resolver";
 
 export function buildDirectSpecialReactionDamageInputs(
   instance: AttackDamageInstance,
-  party: readonly CharacterState[],
   enemy: EnemyState,
   contributions: readonly ResolvedContribution[],
-  _liveStats: StatResolver,
-  attackStats: CharacterStats,
+  attackStatResolver: StatResolver,
 ): DirectSpecialReactionDamageInputs {
   const formula = instance.definition.damageFormula;
 
@@ -34,20 +30,24 @@ export function buildDirectSpecialReactionDamageInputs(
   }
 
   const reaction = formula.reaction;
-  const em = attackStats.read("em");
+  const attacker = instance.owner;
+  const em = attackStatResolver.read(attacker, "em");
 
   return {
-    baseDamage: resolveAttackBaseDamage(instance, party, contributions, attackStats),
+    baseDamage: resolveAttackBaseDamage(instance, contributions, attackStatResolver),
     reactionCoefficient: resolveSpecialReactionCoefficient(reaction, "direct", contributions),
     emBonus: (6 * em) / (em + 2000),
     reactionBonus: sumContributions(contributions, "reactionBonus"),
     reactionBaseDamageBonus: sumContributions(contributions, "specialReactionBaseDamageBonus"),
     reactionAdditiveBaseDamage:
-      resolveAttackIntrinsicAdditiveBaseDamage(instance, party, attackStats) +
+      resolveAttackIntrinsicAdditiveBaseDamage(instance, attackStatResolver) +
       sumContributions(contributions, "reactionAdditiveBaseDamage"),
     elevation: 1 + sumContributions(contributions, "elevation"),
-    critRate: attackStats.read("critRate") + sumContributions(contributions, "critRate"),
-    critDamage: attackStats.read("critDamage") + sumContributions(contributions, "critDamage"),
+    critRate:
+      attackStatResolver.read(attacker, "critRate") + sumContributions(contributions, "critRate"),
+    critDamage:
+      attackStatResolver.read(attacker, "critDamage") +
+      sumContributions(contributions, "critDamage"),
     defenseMultiplier: resolveSpecialDefenseMultiplier(enemy, contributions),
     resistanceMultiplier: resolveResistanceMultiplier(enemy, instance.element, contributions),
   };

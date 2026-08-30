@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveValue } from "@/engine/calculation/resolve-value";
-import { createAttackFormulaContext } from "@/engine/calculation/util/attack-damage-helpers";
+import { createAttackValueContext } from "@/engine/calculation/util/attack-damage-helpers";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type {
@@ -51,7 +51,6 @@ function makeValueContext(input: TestValueContext): ValueResolutionContext {
   return {
     effectOwner: input.effectOwner === undefined ? undefined : memberOf(input.effectOwner),
     damageOwner: memberOf(input.damageOwner),
-    party,
     inputs: input.inputs,
     stats,
   };
@@ -65,16 +64,14 @@ describe("resolveValue", () => {
     expect(subject).toBe("recipient");
   });
 
-  it("creates attack value contexts with the evaluation party", () => {
+  it("creates attack value contexts with the damage owner", () => {
     const owner: CharacterState = { ...makeCharacter("owner"), activeEffects: [] };
-    const support: CharacterState = { ...makeCharacter("support"), activeEffects: [] };
-    const party = [owner, support] as const;
     const stats = {
       read: () => 0,
       readNonExtra: () => 0,
     };
 
-    const context = createAttackFormulaContext(
+    const context = createAttackValueContext(
       {
         type: "attack",
         owner,
@@ -89,12 +86,10 @@ describe("resolveValue", () => {
         element: "physical",
         inputs: {},
       },
-      party,
       stats,
     );
 
-    expect(context.party).toBe(party);
-    expect(context.attacker).toBe(owner);
+    expect(context.damageOwner).toBe(owner);
   });
 
   it("reads Base ATK from the effect owner", () => {

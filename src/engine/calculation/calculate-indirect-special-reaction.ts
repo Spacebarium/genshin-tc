@@ -12,8 +12,8 @@ export function calculateIndirectSpecialReaction(evaluation: EvaluationContext):
   }
   const instance = evaluation.instance;
   const contributionResults = instance.contributors.map((contributor) => {
-    const stats = createStatResolver(evaluation, contributor);
-    const contributions = resolveActiveContributions(evaluation, contributor, stats);
+    const statResolver = createStatResolver(evaluation, contributor);
+    const contributions = resolveActiveContributions(evaluation, contributor, statResolver);
 
     return calculateIndirectSpecialReactionContribution(
       buildIndirectSpecialReactionDamageInputs(
@@ -21,7 +21,7 @@ export function calculateIndirectSpecialReaction(evaluation: EvaluationContext):
         contributor,
         evaluation.enemy,
         contributions,
-        stats,
+        statResolver,
       ),
     );
   });

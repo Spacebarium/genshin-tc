@@ -18,7 +18,7 @@ import {
 
 type EffectContributionResolutionContext = {
   evaluation: EvaluationContext;
-  stats: StatResolver;
+  statResolver: StatResolver;
   effectOwner?: CharacterState;
   recipient: CharacterState;
 };
@@ -27,16 +27,15 @@ export function resolveEffectContributions(
   effect: ActiveEffect,
   context: EffectContributionResolutionContext,
 ): ResolvedContribution[] {
-  const { effectOwner, recipient, stats } = context;
+  const { effectOwner, recipient, statResolver } = context;
 
   if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner, recipient)) return [];
 
   const valueContext: ValueResolutionContext = {
     effectOwner,
     damageOwner: recipient,
-    party: context.evaluation.party,
     inputs: effect.inputs,
-    stats,
+    stats: statResolver,
   };
 
   const resolved: ResolvedContribution[] = [];

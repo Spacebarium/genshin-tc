@@ -11,7 +11,7 @@ import type {
 
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 import { buildStandardDamageInputs as buildStandardDamageInputsExplicit } from "./build-standard-damage-inputs";
-import { createStatResolver, statsForCharacter } from "./stat-resolver";
+import { createStatResolver } from "./stat-resolver";
 
 function buildStandardDamageInputs(
   evaluation: EvaluationContext,
@@ -21,11 +21,10 @@ function buildStandardDamageInputs(
   const stats = createStatResolver(evaluation, evaluation.instance.owner);
   return buildStandardDamageInputsExplicit(
     evaluation.instance,
-    evaluation.party,
     evaluation.enemy,
     contributions,
     stats,
-    statsForCharacter(stats, evaluation.instance.owner),
+    stats,
   );
 }
 
