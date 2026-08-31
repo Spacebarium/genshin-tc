@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeCharacter } from "@/engine/testing/make-character";
 import type {
-  ActiveEffect,
+  Effect,
   AttackDefinition,
   CharacterState,
   Contribution,
@@ -16,7 +16,7 @@ import { resolveEffectContributions as resolveEffectContributionsExplicit } from
 import { createStatResolver } from "./stat-resolver";
 
 function resolveEffectContributions(
-  effect: ActiveEffect,
+  effect: Effect,
   context: {
     evaluation: EvaluationContext;
     effectOwner?: CharacterState;
@@ -62,7 +62,7 @@ function makeEffect(
     recipientScope?: EffectRecipientScope;
     inputs?: InputState;
   } = {},
-): ActiveEffect {
+): Effect {
   return {
     definition: {
       id: "test-effect",

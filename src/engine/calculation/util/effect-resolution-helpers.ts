@@ -1,5 +1,5 @@
 import type {
-  ActiveEffect,
+  Effect,
   CharacterState,
   CharacterPropertyKey,
   Contribution,
@@ -91,7 +91,7 @@ export function matchesRecipientScope(
 }
 
 export function createContributionSource(
-  effect: ActiveEffect,
+  effect: Effect,
   owner: CharacterState | undefined,
 ): ContributionSource {
   return {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeCharacter } from "@/engine/testing/make-character";
 import type {
-  ActiveEffect,
+  Effect,
   AttackDefinition,
   AttackEvaluationContext,
   CharacterState,
@@ -32,7 +32,7 @@ const directSpecialAttack: AttackDefinition = {
 function character(
   id: string,
   properties: Parameters<typeof makeCharacter>[1] = {},
-  activeEffects: readonly ActiveEffect[] = [],
+  activeEffects: readonly Effect[] = [],
 ): CharacterState {
   return { ...makeCharacter(id, properties), activeEffects };
 }
@@ -41,7 +41,7 @@ function evaluation(
   owner: CharacterState,
   options: {
     party?: readonly CharacterState[];
-    teamEffects?: readonly ActiveEffect[];
+    teamEffects?: readonly Effect[];
     attack?: AttackDefinition;
     reaction?: AttackEvaluationContext["instance"]["reaction"];
     enemyLevel?: number;
@@ -67,7 +67,7 @@ function evaluation(
   };
 }
 
-function bennettEffect(multiplier = 1): ActiveEffect {
+function bennettEffect(multiplier = 1): Effect {
   return {
     definition: {
       id: "bennett-inspiration-field",
@@ -90,7 +90,7 @@ function bennettEffect(multiplier = 1): ActiveEffect {
   };
 }
 
-function quillEffect(multiplier = 1): ActiveEffect {
+function quillEffect(multiplier = 1): Effect {
   return {
     definition: {
       id: "shenhe-icy-quill",

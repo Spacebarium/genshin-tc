@@ -1,5 +1,5 @@
 import type {
-  ActiveEffect,
+  Effect,
   CharacterState,
   EvaluationContext,
   ResolvedContribution,
@@ -24,7 +24,7 @@ type EffectContributionResolutionContext = {
 };
 
 export function resolveEffectContributions(
-  effect: ActiveEffect,
+  effect: Effect,
   context: EffectContributionResolutionContext,
 ): ResolvedContribution[] {
   const { effectOwner, recipient, statResolver } = context;

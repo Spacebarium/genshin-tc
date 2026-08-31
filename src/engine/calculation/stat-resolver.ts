@@ -1,5 +1,5 @@
 import type {
-  ActiveEffect,
+  Effect,
   CharacterState,
   CharacterPropertyKey,
   CharacterStatKey,
@@ -24,7 +24,7 @@ export function createStatResolver(
   damageOwner: CharacterState,
 ): StatResolver {
   function createValueContext(
-    effect: ActiveEffect,
+    effect: Effect,
     effectOwner?: CharacterState,
   ): ValueResolutionContext {
     return {
@@ -36,7 +36,7 @@ export function createStatResolver(
   }
 
   function resolveEffectProperty(
-    effect: ActiveEffect,
+    effect: Effect,
     effectOwner: CharacterState | undefined,
     recipient: CharacterState,
     property: CharacterPropertyKey,

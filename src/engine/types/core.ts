@@ -464,7 +464,7 @@ export type CharacterBuild = {
 };
 
 export type CharacterState = CharacterBuild & {
-  activeEffects: readonly ActiveEffect[];
+  activeEffects: readonly Effect[];
 };
 
 export type StatResolver = {
@@ -474,7 +474,7 @@ export type StatResolver = {
 
 export type StatResolutionContext = {
   party: readonly CharacterState[];
-  teamEffects: readonly ActiveEffect[];
+  teamEffects: readonly Effect[];
 };
 
 /**
@@ -495,9 +495,7 @@ export type ValueResolutionContext = {
 // 15. Attack / formula evaluation context
 // ============================================================================
 
-export type AttackDamageInstance = {
-  type: "attack";
-  owner: CharacterState;
+export type Attack = {
   definition: AttackDefinition;
   reaction?: HitReaction;
   /**
@@ -506,6 +504,11 @@ export type AttackDamageInstance = {
    */
   element: DamageElement;
   inputs: AttackInputState;
+};
+
+export type AttackDamageInstance = Attack & {
+  type: "attack";
+  owner: CharacterState;
 };
 
 export type TransformativeReactionDamageInstance = {
@@ -527,7 +530,7 @@ export type DamageInstance =
 
 type EvaluationContextFields<TInstance extends DamageInstance> = {
   party: readonly CharacterState[];
-  teamEffects: readonly ActiveEffect[];
+  teamEffects: readonly Effect[];
   instance: TInstance;
   enemy: EnemyState;
 };
@@ -549,12 +552,12 @@ export type SpecialReactionProcEvaluationContext =
  * Runtime instance of an EffectDefinition with its selected inputs.
  *
  * Character ownership, when present, is provided by the surrounding
- * scenario context rather than stored on ActiveEffect itself.
+ * scenario context rather than stored on Effect itself.
  *
  * No start/end timestamps here.
  * A timeline may wrap this in its own interval type later.
  */
-export type ActiveEffect = {
+export type Effect = {
   definition: EffectDefinition;
   inputs: EffectInputState;
 };

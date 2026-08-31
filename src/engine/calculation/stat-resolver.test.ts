@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { ActiveEffect, EvaluationContext } from "@/engine/types/core";
+import type { Effect, EvaluationContext } from "@/engine/types/core";
 
 import { createStatResolver } from "./stat-resolver";
 
-function makeEffect(contributions: ActiveEffect["definition"]["contributions"]): ActiveEffect {
+function makeEffect(contributions: Effect["definition"]["contributions"]): Effect {
   return {
     definition: {
       id: "test-effect",
@@ -19,7 +19,7 @@ function makeEffect(contributions: ActiveEffect["definition"]["contributions"]):
 
 function makeEvaluation(
   characters: readonly ReturnType<typeof makeCharacter>[],
-  effects: readonly ActiveEffect[],
+  effects: readonly Effect[],
   ownerIndex = 0,
 ): EvaluationContext {
   const party = characters.map((character, index) => ({
