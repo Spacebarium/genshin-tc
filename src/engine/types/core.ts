@@ -590,10 +590,7 @@ export type ContributionSource =
     };
 
 /**
- * Keep this around long enough to produce calculation breakdowns.
- *
- * The formula engine may eventually aggregate these to plain numbers,
- * but provenance should not be destroyed immediately.
+ * Preserve provenance while mechanics are resolved into numeric channels.
  */
 export type ResolvedContribution = {
   target: ContributionTarget;
@@ -662,20 +659,13 @@ export type IndirectSpecialReactionDamageInputs = {
 };
 
 // ============================================================================
-// 19. Damage result / breakdown
+// 19. Damage result
 // ============================================================================
-
-export type DamageBreakdownEntry = {
-  label: string;
-  value: number;
-  source?: ContributionSource;
-};
 
 export type DamageResult = {
   nonCritHit: number;
   critHit: number;
   averageHit: number;
-  breakdown: readonly DamageBreakdownEntry[];
 };
 
 // ============================================================================

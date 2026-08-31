@@ -1,67 +1,51 @@
 import { describe, expect, it } from "vitest";
 
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { Effect, EvaluationContext } from "@/engine/types/core";
+import type { Effect, EffectRecipientScope, StatResolutionContext } from "@/engine/types/core";
 
-import { createStatResolver } from "./stat-resolver";
+import { createStatResolver, resolveStatModifiers } from "./stat-resolver";
 
-function makeEffect(contributions: Effect["definition"]["contributions"]): Effect {
+function makeEffect(
+  contributions: Effect["definition"]["contributions"],
+  recipientScope: EffectRecipientScope = "all-party-members",
+): Effect {
   return {
     definition: {
       id: "test-effect",
       name: "Test Effect",
-      recipientScope: "all-party-members",
+      recipientScope,
       contributions,
     },
     inputs: {},
   };
 }
 
-function makeEvaluation(
+function makeContext(
   characters: readonly ReturnType<typeof makeCharacter>[],
-  effects: readonly Effect[],
-  ownerIndex = 0,
-): EvaluationContext {
+  activeEffects: readonly Effect[],
+): StatResolutionContext {
   const party = characters.map((character, index) => ({
     ...character,
-    activeEffects: index === 0 ? effects : [],
+    activeEffects: index === 0 ? activeEffects : [],
   }));
-  return {
-    party,
-    teamEffects: [],
-    instance: {
-      type: "attack",
-      owner: party[ownerIndex],
-      definition: {
-        id: "test",
-        name: "Test",
-        element: "physical",
-        category: "normal",
-        damageFormula: { type: "standard" },
-        baseDamageScalings: [],
-      },
-      element: "physical",
-      inputs: {},
-    },
-    enemy: { level: 90, resistances: {} },
-  };
+  return { party, teamEffects: [] };
 }
 
 describe("StatResolver", () => {
-  it("separates ordinary and extra contributions without creating separate stats", () => {
+  it("separates ordinary and extra modifiers without creating separate stats", () => {
     const character = makeCharacter("attacker", { baseAtk: 100, flatAtk: 20 });
-    const effects = [
+    const activeEffects = [
       makeEffect([
         { target: "flatAtk", value: { type: "constant", value: 30 } },
         { target: "flatAtk", extra: true, value: { type: "constant", value: 10 } },
       ]),
     ];
-    const evaluation = makeEvaluation([character], effects);
-    const stats = createStatResolver(evaluation, evaluation.party[0]);
-    const characterState = evaluation.party[0];
+    const context = makeContext([character], activeEffects);
+    const statResolver = createStatResolver(context, context.party[0]);
+    const characterInState = context.party[0];
 
-    expect(stats.read(characterState, "atk")).toBe(160);
-    expect(stats.readNonExtra(characterState, "atk")).toBe(150);
+    expect(statResolver.read(characterInState, "atk")).toBe(160);
+    expect(statResolver.readNonExtra(characterInState, "atk")).toBe(150);
   });
 
   it("supports an extra write derived from a non-extra composite read", () => {
@@ -79,15 +63,15 @@ describe("StatResolver", () => {
         },
       },
     ]);
-    const evaluation = makeEvaluation([character], [effect]);
-    const stats = createStatResolver(evaluation, evaluation.party[0]);
-    const characterState = evaluation.party[0];
+    const context = makeContext([character], [effect]);
+    const statResolver = createStatResolver(context, context.party[0]);
+    const characterInState = context.party[0];
 
-    expect(stats.readNonExtra(characterState, "atk")).toBe(100);
-    expect(stats.read(characterState, "atk")).toBe(110);
+    expect(statResolver.readNonExtra(characterInState, "atk")).toBe(100);
+    expect(statResolver.read(characterInState, "atk")).toBe(110);
   });
 
-  it("resolves ordinary and extra damage bonus property contributions", () => {
+  it("resolves ordinary and extra damage bonus property modifiers", () => {
     const character = makeCharacter("attacker", { pyroDamageBonus: 0.466 });
     const effect = makeEffect([
       { target: "pyroDamageBonus", value: { type: "constant", value: 0.15 } },
@@ -97,11 +81,11 @@ describe("StatResolver", () => {
         value: { type: "constant", value: 0.2 },
       },
     ]);
-    const evaluation = makeEvaluation([character], [effect]);
-    const stats = createStatResolver(evaluation, evaluation.party[0]);
+    const context = makeContext([character], [effect]);
+    const statResolver = createStatResolver(context, context.party[0]);
 
-    expect(stats.read(evaluation.party[0], "pyroDamageBonus")).toBeCloseTo(0.816);
-    expect(stats.readNonExtra(evaluation.party[0], "pyroDamageBonus")).toBeCloseTo(0.616);
+    expect(statResolver.read(context.party[0], "pyroDamageBonus")).toBeCloseTo(0.816);
+    expect(statResolver.readNonExtra(context.party[0], "pyroDamageBonus")).toBeCloseTo(0.616);
   });
 
   it("allows expressions to read a non-extra damage bonus property", () => {
@@ -123,10 +107,10 @@ describe("StatResolver", () => {
         },
       },
     ]);
-    const evaluation = makeEvaluation([character], [effect]);
-    const stats = createStatResolver(evaluation, evaluation.party[0]);
+    const context = makeContext([character], [effect]);
+    const statResolver = createStatResolver(context, context.party[0]);
 
-    expect(stats.read(evaluation.party[0], "atk")).toBe(40);
+    expect(statResolver.read(context.party[0], "atk")).toBe(40);
   });
 
   it("rejects scoped elemental damage bonus properties", () => {
@@ -138,10 +122,10 @@ describe("StatResolver", () => {
         value: { type: "constant", value: 0.2 },
       },
     ]);
-    const evaluation = makeEvaluation([character], [effect]);
-    const stats = createStatResolver(evaluation, evaluation.party[0]);
+    const context = makeContext([character], [effect]);
+    const statResolver = createStatResolver(context, context.party[0]);
 
-    expect(() => stats.read(evaluation.party[0], "pyroDamageBonus")).toThrow(
+    expect(() => statResolver.read(context.party[0], "pyroDamageBonus")).toThrow(
       'Scoped property target "pyroDamageBonus" is not supported',
     );
   });
@@ -158,20 +142,114 @@ describe("StatResolver", () => {
         },
       },
     ]);
-    const evaluation = makeEvaluation([owner, attacker], [effect], 1);
-    const stats = createStatResolver(evaluation, evaluation.party[1]);
+    const context = makeContext([owner, attacker], [effect]);
+    const statResolver = createStatResolver(context, context.party[1]);
 
-    expect(stats.read(evaluation.party[1], "atk")).toBe(300);
+    expect(statResolver.read(context.party[1], "atk")).toBe(300);
   });
 
   it("recomputes stats instead of caching resolved values", () => {
     const character = makeCharacter("attacker", { baseAtk: 100 });
-    const evaluation = makeEvaluation([character], []);
-    const stats = createStatResolver(evaluation, evaluation.party[0]);
-    const characterState = evaluation.party[0];
+    const context = makeContext([character], []);
+    const statResolver = createStatResolver(context, context.party[0]);
+    const characterInState = context.party[0];
 
-    expect(stats.read(characterState, "atk")).toBe(100);
+    expect(statResolver.read(characterInState, "atk")).toBe(100);
     character.properties.flatAtk = 25;
-    expect(stats.read(characterState, "atk")).toBe(125);
+    expect(statResolver.read(characterInState, "atk")).toBe(125);
+  });
+
+  it("exposes the same resolved stat modifiers consumed by StatResolver", () => {
+    const bennett = makeCharacter("bennett", { baseAtk: 865 });
+    const xiangling = makeCharacter("xiangling", { baseAtk: 920 });
+    const effect = makeEffect([
+      {
+        label: "Inspiration Field",
+        target: "flatAtk",
+        value: {
+          type: "product",
+          factors: [
+            { type: "stat", subject: "effect-owner", stat: "baseAtk" },
+            { type: "constant", value: 0.8 },
+          ],
+        },
+      },
+    ]);
+    const context = makeContext([bennett, xiangling], [effect]);
+    const recipientInState = context.party[1];
+    const statResolver = createStatResolver(context, recipientInState);
+
+    expect(resolveStatModifiers(context, recipientInState, "flatAtk")).toEqual([
+      {
+        target: "flatAtk",
+        value: 692,
+        source: { type: "effect", effectId: "test-effect", ownerId: "bennett" },
+        label: "Inspiration Field",
+      },
+    ]);
+    expect(statResolver.read(recipientInState, "atk")).toBe(1612);
+  });
+
+  it("resolves ownerless team stat modifiers", () => {
+    const character = { ...makeCharacter("attacker", { baseAtk: 100 }), activeEffects: [] };
+    const teamEffect = makeEffect([
+      { label: "Team ATK", target: "flatAtk", value: { type: "constant", value: 40 } },
+    ]);
+    const context = { party: [character], teamEffects: [teamEffect] };
+
+    expect(resolveStatModifiers(context, character, "flatAtk")).toEqual([
+      {
+        target: "flatAtk",
+        value: 40,
+        source: { type: "effect", effectId: "test-effect", ownerId: undefined },
+        label: "Team ATK",
+      },
+    ]);
+    expect(createStatResolver(context, character).read(character, "atk")).toBe(140);
+  });
+
+  it("preserves source, all-party, and other-party recipient scopes", () => {
+    const activeEffects: Effect[] = [
+      makeEffect([{ target: "flatAtk", value: { type: "constant", value: 10 } }], "source"),
+      makeEffect([{ target: "flatAtk", value: { type: "constant", value: 20 } }]),
+      makeEffect(
+        [{ target: "flatAtk", value: { type: "constant", value: 30 } }],
+        "other-party-members",
+      ),
+    ];
+    const context = makeContext(
+      [makeCharacter("owner", { baseAtk: 100 }), makeCharacter("other", { baseAtk: 100 })],
+      activeEffects,
+    );
+
+    expect(
+      resolveStatModifiers(context, context.party[0], "flatAtk").map(({ value }) => value),
+    ).toEqual([10, 20]);
+    expect(
+      resolveStatModifiers(context, context.party[1], "flatAtk").map(({ value }) => value),
+    ).toEqual([20, 30]);
+  });
+
+  it("excludes inactive conditional stat modifiers", () => {
+    const character = makeCharacter("attacker", { baseAtk: 100 });
+    const effect: Effect = {
+      definition: {
+        id: "conditional-effect",
+        name: "Conditional Effect",
+        recipientScope: "all-party-members",
+        contributions: [
+          {
+            target: "flatAtk",
+            condition: { type: "input-toggle", key: "enabled" },
+            value: { type: "constant", value: 50 },
+          },
+        ],
+      },
+      inputs: { enabled: false },
+    };
+    const context = makeContext([character], [effect]);
+
+    expect(resolveStatModifiers(context, context.party[0], "flatAtk")).toEqual([]);
+    expect(createStatResolver(context, context.party[0]).read(context.party[0], "atk")).toBe(100);
   });
 });

@@ -20,6 +20,20 @@ import type {
   ScenarioTransformativeReaction,
 } from "./types";
 
+export function calculateScenario(scenario: Scenario) {
+  return {
+    characters: scenario.characters.map((lane) => ({
+      attacks: lane.attacks.map((attack) => calculateScenarioAttack(scenario, lane, attack)),
+      transformativeReactions: lane.transformativeReactions.map((reaction) =>
+        calculateScenarioTransformativeReaction(scenario, lane, reaction),
+      ),
+    })),
+    specialReactionProcs: scenario.specialReactionProcs.map((proc) =>
+      calculateScenarioSpecialReactionProc(scenario, proc),
+    ),
+  };
+}
+
 function resolveEffectsAt(effects: readonly EffectSpan[], time: number): Effect[] {
   return effects
     .filter((effect) => effect.startsAt <= time && time < effect.endsAt)

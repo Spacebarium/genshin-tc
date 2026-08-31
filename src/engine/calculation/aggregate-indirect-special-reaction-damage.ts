@@ -50,13 +50,14 @@ export function aggregateIndirectSpecialReactionDamage(
   const nonCritHit = aggregateRealizedContributions(
     contributors.map((contributor) => contributor.nonCrit),
   );
-  const critHit = aggregateRealizedContributions(contributors.map((contributor) => contributor.crit));
+  const critHit = aggregateRealizedContributions(
+    contributors.map((contributor) => contributor.crit),
+  );
   const averageHit = calculateAverageDamage(contributors);
 
   return {
     nonCritHit,
     critHit,
     averageHit,
-    breakdown: [],
   };
 }

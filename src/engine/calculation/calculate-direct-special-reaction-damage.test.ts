@@ -30,7 +30,6 @@ describe("calculateDirectSpecialReactionDamage", () => {
     expect(result.nonCritHit).toBe(3000);
     expect(result.critHit).toBe(6000);
     expect(result.averageHit).toBe(4500);
-    expect(result.breakdown).toEqual([]);
   });
 
   it("applies all direct special reaction formula channels", () => {

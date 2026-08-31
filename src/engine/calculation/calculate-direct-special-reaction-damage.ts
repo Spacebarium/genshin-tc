@@ -31,6 +31,5 @@ export function calculateDirectSpecialReactionDamage(
     nonCritHit,
     critHit,
     averageHit,
-    breakdown: [],
   };
 }

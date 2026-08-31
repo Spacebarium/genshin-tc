@@ -1,8 +1,9 @@
 import type {
-  Effect,
-  CharacterState,
   CharacterPropertyKey,
+  CharacterState,
   CharacterStatKey,
+  Effect,
+  ResolvedContribution,
   StatResolutionContext,
   StatResolver,
   ValueResolutionContext,
@@ -11,6 +12,7 @@ import type {
 import { matchesCondition } from "./matches-condition";
 import { resolveValue } from "./resolve-value";
 import {
+  createContributionSource,
   getContributionResolutionKind,
   matchesRecipientScope,
 } from "./util/effect-resolution-helpers";
@@ -19,101 +21,165 @@ export type { StatResolver } from "@/engine/types/core";
 
 type ReadMode = "total" | "non-extra";
 
-export function createStatResolver(
+function findCharacterInState(
   context: StatResolutionContext,
+  character: CharacterState,
+): CharacterState {
+  return context.party.find((partyMember) => partyMember.id === character.id) ?? character;
+}
+
+function resolveStatModifiersWithResolver(
+  context: StatResolutionContext,
+  recipient: CharacterState,
+  stat: CharacterPropertyKey,
+  mode: ReadMode,
+  statResolver: StatResolver,
   damageOwner: CharacterState,
-): StatResolver {
-  function createValueContext(
-    effect: Effect,
-    effectOwner?: CharacterState,
-  ): ValueResolutionContext {
-    return {
+): ResolvedContribution[] {
+  const resolved: ResolvedContribution[] = [];
+
+  function resolveEffect(effect: Effect, effectOwner?: CharacterState): void {
+    if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner, recipient)) return;
+
+    const valueContext: ValueResolutionContext = {
       effectOwner,
       damageOwner,
       inputs: effect.inputs,
       stats: statResolver,
     };
-  }
 
-  function resolveEffectProperty(
-    effect: Effect,
-    effectOwner: CharacterState | undefined,
-    recipient: CharacterState,
-    property: CharacterPropertyKey,
-    mode: ReadMode,
-  ): number {
-    if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner, recipient)) return 0;
-
-    let total = 0;
     for (const contribution of effect.definition.contributions ?? []) {
-      const kind = getContributionResolutionKind(contribution);
-      if (kind !== "property" || contribution.target !== property) continue;
+      if (getContributionResolutionKind(contribution) !== "property") continue;
+      if (contribution.target !== stat) continue;
       if (mode === "non-extra" && contribution.extra) continue;
       if (!matchesCondition(contribution.condition, effect.inputs)) continue;
 
-      total += resolveValue(contribution.value, createValueContext(effect, effectOwner));
+      resolved.push({
+        target: contribution.target,
+        value: resolveValue(contribution.value, valueContext),
+        source: createContributionSource(effect, effectOwner),
+        label: contribution.label ?? effect.definition.name,
+      });
     }
-    return total;
   }
 
-  function resolveProperty(
+  for (const effectOwner of context.party) {
+    for (const effect of effectOwner.activeEffects) {
+      resolveEffect(effect, effectOwner);
+    }
+  }
+
+  for (const effect of context.teamEffects) {
+    resolveEffect(effect);
+  }
+
+  return resolved;
+}
+
+/**
+ * Resolves the active effects modifying one writable character stat.
+ *
+ * Examples:
+ * - Bennett Inspiration Field -> Flat ATK
+ * - Noblesse Oblige -> ATK%
+ * - Sucrose EM share -> EM
+ *
+ * This uses the same resolution path as StatResolver, so the returned
+ * modifier values are the exact values included in the resolved stat.
+ */
+export function resolveStatModifiers(
+  context: StatResolutionContext,
+  recipient: CharacterState,
+  stat: CharacterPropertyKey,
+  damageOwner: CharacterState = recipient,
+): ResolvedContribution[] {
+  const recipientInState = findCharacterInState(context, recipient);
+  const damageOwnerInState = findCharacterInState(context, damageOwner);
+
+  const statResolver = createStatResolver(context, damageOwnerInState);
+
+  return resolveStatModifiersWithResolver(
+    context,
+    recipientInState,
+    stat,
+    "total",
+    statResolver,
+    damageOwnerInState,
+  );
+}
+
+export function createStatResolver(
+  context: StatResolutionContext,
+  damageOwner: CharacterState,
+): StatResolver {
+  const damageOwnerInState = findCharacterInState(context, damageOwner);
+
+  function resolveStatComponent(
     character: CharacterState,
-    property: CharacterPropertyKey,
+    stat: CharacterPropertyKey,
     mode: ReadMode,
   ): number {
-    const contextualCharacter =
-      context.party.find((partyMember) => partyMember.id === character.id) ?? character;
-    let total = contextualCharacter.properties[property];
+    const characterInState = findCharacterInState(context, character);
 
-    for (const owner of context.party) {
-      for (const effect of owner.activeEffects) {
-        total += resolveEffectProperty(effect, owner, contextualCharacter, property, mode);
-      }
-    }
+    const modifiers = resolveStatModifiersWithResolver(
+      context,
+      characterInState,
+      stat,
+      mode,
+      statResolver,
+      damageOwnerInState,
+    );
 
-    for (const effect of context.teamEffects) {
-      total += resolveEffectProperty(effect, undefined, contextualCharacter, property, mode);
-    }
-
-    return total;
+    return (
+      characterInState.properties[stat] +
+      modifiers.reduce((sum, modifier) => sum + modifier.value, 0)
+    );
   }
 
-  function resolveStat(character: CharacterState, stat: CharacterStatKey, mode: ReadMode): number {
+  function resolveFinalStat(
+    character: CharacterState,
+    stat: CharacterStatKey,
+    mode: ReadMode,
+  ): number {
     switch (stat) {
       case "hp":
         return (
-          resolveProperty(character, "baseHp", mode) *
-            (1 + resolveProperty(character, "hpPercent", mode)) +
-          resolveProperty(character, "flatHp", mode)
+          resolveStatComponent(character, "baseHp", mode) *
+            (1 + resolveStatComponent(character, "hpPercent", mode)) +
+          resolveStatComponent(character, "flatHp", mode)
         );
 
       case "atk":
         return (
-          resolveProperty(character, "baseAtk", mode) *
-            (1 + resolveProperty(character, "atkPercent", mode)) +
-          resolveProperty(character, "flatAtk", mode)
+          resolveStatComponent(character, "baseAtk", mode) *
+            (1 + resolveStatComponent(character, "atkPercent", mode)) +
+          resolveStatComponent(character, "flatAtk", mode)
         );
 
       case "def":
         return (
-          resolveProperty(character, "baseDef", mode) *
-            (1 + resolveProperty(character, "defPercent", mode)) +
-          resolveProperty(character, "flatDef", mode)
+          resolveStatComponent(character, "baseDef", mode) *
+            (1 + resolveStatComponent(character, "defPercent", mode)) +
+          resolveStatComponent(character, "flatDef", mode)
         );
 
       default:
-        return resolveProperty(character, stat, mode);
+        return resolveStatComponent(character, stat, mode);
     }
   }
 
   function read(character: CharacterState, stat: CharacterStatKey): number {
-    return resolveStat(character, stat, "total");
+    return resolveFinalStat(character, stat, "total");
   }
 
   function readNonExtra(character: CharacterState, stat: CharacterStatKey): number {
-    return resolveStat(character, stat, "non-extra");
+    return resolveFinalStat(character, stat, "non-extra");
   }
 
-  const statResolver: StatResolver = { read, readNonExtra };
+  const statResolver: StatResolver = {
+    read,
+    readNonExtra,
+  };
+
   return statResolver;
 }

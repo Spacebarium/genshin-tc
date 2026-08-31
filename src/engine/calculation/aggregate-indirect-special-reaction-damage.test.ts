@@ -200,12 +200,6 @@ describe("aggregateIndirectSpecialReactionDamage", () => {
     expect(result.averageHit).toBe(620);
   });
 
-  it("returns an empty breakdown", () => {
-    const result = aggregateIndirectSpecialReactionDamage([contribution(100, 200, 0.5)]);
-
-    expect(result.breakdown).toEqual([]);
-  });
-
   it("rejects zero contributors", () => {
     expect(() => aggregateIndirectSpecialReactionDamage([])).toThrow(
       "Expected at least 1 indirect special reaction contributor",

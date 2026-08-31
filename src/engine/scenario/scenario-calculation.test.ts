@@ -5,6 +5,7 @@ import type { AttackDefinition, Effect } from "@/engine/types/core";
 import { getReactionLevelMultiplier } from "@/engine/calculation/get-reaction-level-multiplier";
 
 import {
+  calculateScenario,
   calculateScenarioAttack,
   calculateScenarioSpecialReactionProc,
   calculateScenarioTransformativeReaction,
@@ -300,5 +301,36 @@ describe("calculateScenarioSpecialReactionProc", () => {
         contributorIds: ["missing"],
       }),
     ).toThrow('Character "missing" was not found');
+  });
+});
+
+describe("calculateScenario", () => {
+  it("preserves declaration order when calculating every damage event", () => {
+    const firstAttack = timedAttack(2);
+    const secondAttack = timedAttack(4);
+    const reaction: ScenarioTransformativeReaction = {
+      at: 3,
+      reaction: "hyperbloom",
+      element: "dendro",
+    };
+    const proc: ScenarioSpecialReactionProc = {
+      at: 5,
+      reaction: "lunar-charged",
+      element: "electro",
+      contributorIds: ["first", "second"],
+    };
+    const firstLane = lane("first", 1000, [firstAttack, secondAttack], [], [reaction]);
+    const secondLane = lane("second", 2000);
+    const testScenario = scenario([firstLane, secondLane], [], [proc]);
+
+    const results = calculateScenario(testScenario);
+
+    expect(results.characters).toHaveLength(2);
+    expect(results.characters[0].attacks).toHaveLength(2);
+    expect(results.characters[0].attacks[0].nonCritHit).toBeCloseTo(500);
+    expect(results.characters[0].attacks[1].nonCritHit).toBeCloseTo(500);
+    expect(results.characters[0].transformativeReactions).toHaveLength(1);
+    expect(results.characters[1].attacks).toEqual([]);
+    expect(results.specialReactionProcs).toHaveLength(1);
   });
 });

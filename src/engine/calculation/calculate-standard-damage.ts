@@ -22,6 +22,5 @@ export function calculateStandardDamage(inputs: StandardDamageInputs): DamageRes
     nonCritHit,
     critHit,
     averageHit,
-    breakdown: [],
   };
 }

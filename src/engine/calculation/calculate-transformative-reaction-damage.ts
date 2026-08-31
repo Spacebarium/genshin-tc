@@ -26,6 +26,5 @@ export function calculateTransformativeReactionDamage(
     nonCritHit,
     critHit,
     averageHit,
-    breakdown: [],
   };
 }
