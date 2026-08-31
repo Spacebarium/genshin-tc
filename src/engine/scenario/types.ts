@@ -1,23 +1,46 @@
-import type { Attack, CharacterBuild, Effect, EnemyState } from "@/engine/types/core";
+import type { DamageElement } from "@/engine/constants/elements";
+import type {
+  Attack,
+  CharacterBuild,
+  Effect,
+  EnemyState,
+  SpecialReactionProc,
+  TransformativeReaction,
+} from "@/engine/types/core";
 
-export type TimedAttack = Attack & {
+export type ScenarioAttack = Attack & {
   at: number;
   captureAt?: number;
 };
 
-export type TimedEffect = Effect & {
+export type EffectSpan = Effect & {
   startsAt: number;
   endsAt: number;
 };
 
+export type ScenarioTransformativeReaction = {
+  at: number;
+  reaction: TransformativeReaction;
+  element: DamageElement;
+};
+
+export type ScenarioSpecialReactionProc = {
+  at: number;
+  reaction: SpecialReactionProc;
+  element: DamageElement;
+  contributorIds: readonly string[];
+};
+
 export type CharacterLane = {
   character: CharacterBuild;
-  attacks: readonly TimedAttack[];
-  effects: readonly TimedEffect[];
+  attacks: readonly ScenarioAttack[];
+  transformativeReactions: readonly ScenarioTransformativeReaction[];
+  effects: readonly EffectSpan[];
 };
 
 export type Scenario = {
   characters: readonly CharacterLane[];
-  teamEffects: readonly TimedEffect[];
+  teamEffects: readonly EffectSpan[];
+  specialReactionProcs: readonly ScenarioSpecialReactionProc[];
   enemy: EnemyState;
 };

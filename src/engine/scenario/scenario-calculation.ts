@@ -1,4 +1,4 @@
-import { calculateAttackDamage } from "@/engine/calculation/calculate-damage";
+import { calculateAttackDamage, calculateDamage } from "@/engine/calculation/calculate-damage";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import type {
   AttackDamageInstance,
@@ -6,30 +6,35 @@ import type {
   CharacterState,
   DamageResult,
   Effect,
+  SpecialReactionProcDamageInstance,
   StatResolutionContext,
+  TransformativeReactionDamageInstance,
 } from "@/engine/types/core";
 
-import type { CharacterLane, Scenario, TimedAttack, TimedEffect } from "./types";
+import type {
+  CharacterLane,
+  EffectSpan,
+  Scenario,
+  ScenarioAttack,
+  ScenarioSpecialReactionProc,
+  ScenarioTransformativeReaction,
+} from "./types";
 
-export function isEffectActiveAt(effect: TimedEffect, time: number): boolean {
-  return effect.startsAt <= time && time < effect.endsAt;
-}
-
-function toEffect(effect: TimedEffect): Effect {
-  return {
-    definition: effect.definition,
-    inputs: effect.inputs,
-  };
+function resolveEffectsAt(effects: readonly EffectSpan[], time: number): Effect[] {
+  return effects
+    .filter((effect) => effect.startsAt <= time && time < effect.endsAt)
+    .map((effect) => ({
+      definition: effect.definition,
+      inputs: effect.inputs,
+    }));
 }
 
 export function resolveScenarioStateAt(scenario: Scenario, time: number): StatResolutionContext {
   const party = scenario.characters.map<CharacterState>((lane) => ({
     ...lane.character,
-    activeEffects: lane.effects.filter((effect) => isEffectActiveAt(effect, time)).map(toEffect),
+    activeEffects: resolveEffectsAt(lane.effects, time),
   }));
-  const teamEffects = scenario.teamEffects
-    .filter((effect) => isEffectActiveAt(effect, time))
-    .map(toEffect);
+  const teamEffects = resolveEffectsAt(scenario.teamEffects, time);
 
   return { party, teamEffects };
 }
@@ -42,11 +47,14 @@ function findCharacter(state: StatResolutionContext, characterId: string): Chara
   return character;
 }
 
-function createAttackDamageInstance(
-  attack: TimedAttack,
-  owner: CharacterState,
-): AttackDamageInstance {
-  return {
+export function calculateScenarioAttack(
+  scenario: Scenario,
+  lane: CharacterLane,
+  attack: ScenarioAttack,
+): DamageResult {
+  const hitState = resolveScenarioStateAt(scenario, attack.at);
+  const owner = findCharacter(hitState, lane.character.id);
+  const instance: AttackDamageInstance = {
     type: "attack",
     owner,
     definition: attack.definition,
@@ -54,16 +62,6 @@ function createAttackDamageInstance(
     element: attack.element,
     inputs: attack.inputs,
   };
-}
-
-export function calculateScenarioAttack(
-  scenario: Scenario,
-  lane: CharacterLane,
-  attack: TimedAttack,
-): DamageResult {
-  const hitState = resolveScenarioStateAt(scenario, attack.at);
-  const owner = findCharacter(hitState, lane.character.id);
-  const instance = createAttackDamageInstance(attack, owner);
   const evaluation: AttackEvaluationContext = {
     ...hitState,
     enemy: scenario.enemy,
@@ -77,4 +75,44 @@ export function calculateScenarioAttack(
   const captureState = resolveScenarioStateAt(scenario, attack.captureAt);
   const attackStatResolver = createStatResolver(captureState, owner);
   return calculateAttackDamage(evaluation, attackStatResolver);
+}
+
+export function calculateScenarioTransformativeReaction(
+  scenario: Scenario,
+  lane: CharacterLane,
+  reaction: ScenarioTransformativeReaction,
+): DamageResult {
+  const state = resolveScenarioStateAt(scenario, reaction.at);
+  const owner = findCharacter(state, lane.character.id);
+  const instance: TransformativeReactionDamageInstance = {
+    type: "transformative-reaction",
+    owner,
+    reaction: reaction.reaction,
+    element: reaction.element,
+  };
+
+  return calculateDamage({ ...state, enemy: scenario.enemy, instance });
+}
+
+export function calculateScenarioSpecialReactionProc(
+  scenario: Scenario,
+  proc: ScenarioSpecialReactionProc,
+): DamageResult {
+  if (proc.contributorIds.length === 0) {
+    throw new Error("Expected at least one special reaction proc contributor ID");
+  }
+  if (new Set(proc.contributorIds).size !== proc.contributorIds.length) {
+    throw new Error("Special reaction proc contributor IDs must be unique");
+  }
+
+  const state = resolveScenarioStateAt(scenario, proc.at);
+  const contributors = proc.contributorIds.map((id) => findCharacter(state, id));
+  const instance: SpecialReactionProcDamageInstance = {
+    type: "special-reaction-proc",
+    contributors,
+    reaction: proc.reaction,
+    element: proc.element,
+  };
+
+  return calculateDamage({ ...state, enemy: scenario.enemy, instance });
 }

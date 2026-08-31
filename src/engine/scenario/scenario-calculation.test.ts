@@ -2,9 +2,22 @@ import { describe, expect, it } from "vitest";
 
 import { makeCharacter } from "@/engine/testing/make-character";
 import type { AttackDefinition, Effect } from "@/engine/types/core";
+import { getReactionLevelMultiplier } from "@/engine/calculation/get-reaction-level-multiplier";
 
-import { calculateScenarioAttack, resolveScenarioStateAt } from "./scenario-calculation";
-import type { CharacterLane, Scenario, TimedAttack, TimedEffect } from "./types";
+import {
+  calculateScenarioAttack,
+  calculateScenarioSpecialReactionProc,
+  calculateScenarioTransformativeReaction,
+  resolveScenarioStateAt,
+} from "./scenario-calculation";
+import type {
+  CharacterLane,
+  EffectSpan,
+  Scenario,
+  ScenarioAttack,
+  ScenarioSpecialReactionProc,
+  ScenarioTransformativeReaction,
+} from "./types";
 
 const attackDefinition: AttackDefinition = {
   id: "scenario-pyronado",
@@ -15,7 +28,7 @@ const attackDefinition: AttackDefinition = {
   baseDamageScalings: [{ stat: "atk", multiplier: { type: "constant", value: 1 } }],
 };
 
-function timedAttack(at: number, captureAt?: number): TimedAttack {
+function timedAttack(at: number, captureAt?: number): ScenarioAttack {
   return {
     at,
     captureAt,
@@ -30,7 +43,7 @@ function timedEffect(
   startsAt: number,
   endsAt: number,
   contributions: Effect["definition"]["contributions"] = [],
-): TimedEffect {
+): EffectSpan {
   return {
     startsAt,
     endsAt,
@@ -47,28 +60,32 @@ function timedEffect(
 function lane(
   id: string,
   baseAtk: number,
-  attacks: readonly TimedAttack[] = [],
-  effects: readonly TimedEffect[] = [],
+  attacks: readonly ScenarioAttack[] = [],
+  effects: readonly EffectSpan[] = [],
+  transformativeReactions: readonly ScenarioTransformativeReaction[] = [],
 ): CharacterLane {
   return {
     character: makeCharacter(id, { baseAtk }),
     attacks,
+    transformativeReactions,
     effects,
   };
 }
 
 function scenario(
   characters: readonly CharacterLane[],
-  teamEffects: readonly TimedEffect[] = [],
+  teamEffects: readonly EffectSpan[] = [],
+  specialReactionProcs: readonly ScenarioSpecialReactionProc[] = [],
 ): Scenario {
   return {
     characters,
     teamEffects,
+    specialReactionProcs,
     enemy: { level: 90, resistances: { pyro: 0 } },
   };
 }
 
-function bennettEffect(startsAt: number, endsAt: number): TimedEffect {
+function bennettEffect(startsAt: number, endsAt: number): EffectSpan {
   return timedEffect("bennett-field", startsAt, endsAt, [
     {
       target: "flatAtk",
@@ -83,7 +100,7 @@ function bennettEffect(startsAt: number, endsAt: number): TimedEffect {
   ]);
 }
 
-function quillEffect(startsAt: number, endsAt: number): TimedEffect {
+function quillEffect(startsAt: number, endsAt: number): EffectSpan {
   return timedEffect("shenhe-quill", startsAt, endsAt, [
     {
       target: "additiveBaseDamage",
@@ -182,5 +199,106 @@ describe("calculateScenarioAttack", () => {
     const result = calculateScenarioAttack(testScenario, attackerLane, attack);
 
     expect(result.nonCritHit).toBeCloseTo(500);
+  });
+});
+
+describe("calculateScenarioTransformativeReaction", () => {
+  it("uses its containing lane owner and EM effects active at the reaction time", () => {
+    const activeReaction: ScenarioTransformativeReaction = {
+      at: 5,
+      reaction: "hyperbloom",
+      element: "dendro",
+    };
+    const expiredReaction: ScenarioTransformativeReaction = {
+      ...activeReaction,
+      at: 10,
+    };
+    const emEffect = timedEffect("trigger-em", 0, 10, [
+      { target: "em", value: { type: "constant", value: 400 } },
+    ]);
+    emEffect.definition.recipientScope = "source";
+    const triggerLane = lane("trigger", 0, [], [emEffect], [activeReaction, expiredReaction]);
+    triggerLane.character.properties.em = 100;
+    const otherLane = lane("other", 0);
+    otherLane.character.properties.em = 1000;
+    const testScenario = scenario([triggerLane, otherLane]);
+    const specialDefense = 99999999 / (99999999 + 950);
+    const levelMultiplier = getReactionLevelMultiplier(90);
+
+    const active = calculateScenarioTransformativeReaction(
+      testScenario,
+      triggerLane,
+      activeReaction,
+    );
+    const expired = calculateScenarioTransformativeReaction(
+      testScenario,
+      triggerLane,
+      expiredReaction,
+    );
+
+    expect(active.nonCritHit).toBeCloseTo(
+      3 * levelMultiplier * (1 + (16 * 500) / 2500) * specialDefense,
+    );
+    expect(expired.nonCritHit).toBeCloseTo(
+      3 * levelMultiplier * (1 + (16 * 100) / 2100) * specialDefense,
+    );
+  });
+});
+
+describe("calculateScenarioSpecialReactionProc", () => {
+  it("resolves and aggregates each contributor's state at the proc time", () => {
+    const activeProc: ScenarioSpecialReactionProc = {
+      at: 5,
+      reaction: "lunar-charged",
+      element: "electro",
+      contributorIds: ["a", "b"],
+    };
+    const expiredProc: ScenarioSpecialReactionProc = { ...activeProc, at: 10 };
+    const emEffect = timedEffect("a-em", 0, 10, [
+      { target: "em", value: { type: "constant", value: 500 } },
+    ]);
+    emEffect.definition.recipientScope = "source";
+    const contributorA = lane("a", 0, [], [emEffect]);
+    const contributorB = lane("b", 0);
+    contributorB.character.properties.em = 1000;
+    const testScenario = scenario([contributorA, contributorB], [], [activeProc, expiredProc]);
+    const specialDefense = 99999999 / (99999999 + 950);
+    const base = 3 * getReactionLevelMultiplier(90) * specialDefense;
+    const contributorBValue = base * (1 + (6 * 1000) / 3000);
+    const activeAValue = base * (1 + (6 * 500) / 2500);
+    const expiredAValue = base;
+
+    const active = calculateScenarioSpecialReactionProc(testScenario, activeProc);
+    const expired = calculateScenarioSpecialReactionProc(testScenario, expiredProc);
+
+    expect(active.nonCritHit).toBeCloseTo(contributorBValue * 0.6 + activeAValue * 0.3);
+    expect(expired.nonCritHit).toBeCloseTo(contributorBValue * 0.6 + expiredAValue * 0.3);
+  });
+
+  it("rejects empty, duplicate, and unknown contributor IDs", () => {
+    const contributor = lane("known", 0);
+    const testScenario = scenario([contributor]);
+    const proc: ScenarioSpecialReactionProc = {
+      at: 0,
+      reaction: "lunar-charged",
+      element: "electro",
+      contributorIds: [],
+    };
+
+    expect(() => calculateScenarioSpecialReactionProc(testScenario, proc)).toThrow(
+      "at least one special reaction proc contributor ID",
+    );
+    expect(() =>
+      calculateScenarioSpecialReactionProc(testScenario, {
+        ...proc,
+        contributorIds: ["known", "known"],
+      }),
+    ).toThrow("contributor IDs must be unique");
+    expect(() =>
+      calculateScenarioSpecialReactionProc(testScenario, {
+        ...proc,
+        contributorIds: ["missing"],
+      }),
+    ).toThrow('Character "missing" was not found');
   });
 });
