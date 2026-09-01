@@ -64,21 +64,18 @@ export function resolveScenarioStateAt(
     throw new Error("Selected effects require a recipient character");
   }
 
-  const party = scenario.characters.map<CharacterState>((character) => ({
-    ...character,
-    activeEffects: [],
-  }));
   const activePeriods = resolveAvailableEffectsAt(scenario, time);
 
   function resolvePeriod(period: EffectPeriod): ResolvedEffect {
-    const provider =
-      period.providerId === undefined
-        ? undefined
-        : findCharacter({ party, teamEffects: [] }, period.providerId);
-    return { definition: period.definition, inputs: period.inputs, provider };
+    return {
+      definition: period.definition,
+      inputs: period.inputs,
+      providerId: period.providerId,
+    };
   }
 
-  for (const character of party) {
+  const effectsByCharacter = new Map<string, ResolvedEffect[]>();
+  for (const character of scenario.characters) {
     const automatic = activePeriods.filter((period) => {
       if (period.definition.application === "party") return true;
       if (period.definition.application !== "owner") return false;
@@ -88,13 +85,18 @@ export function resolveScenarioStateAt(
       return period.providerId === character.id;
     });
     const selected = character.id === selectedForCharacterId ? selectedPeriods : [];
-    (character.activeEffects as ResolvedEffect[]).push(
+    effectsByCharacter.set(character.id, [
       ...automatic.map(resolvePeriod),
       ...selected.map(resolvePeriod),
-    );
+    ]);
   }
 
-  return { party, teamEffects: [] };
+  const party = scenario.characters.map<CharacterState>((character) => ({
+    ...character,
+    activeEffects: effectsByCharacter.get(character.id) ?? [],
+  }));
+
+  return { party };
 }
 
 export function resolveEffectsFor(

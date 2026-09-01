@@ -77,7 +77,6 @@ function makeStandardEvaluation(
 
   return {
     party: [owner],
-    teamEffects: [],
     instance: {
       type: "attack",
       owner,
@@ -104,7 +103,6 @@ function makeDirectSpecialEvaluation(element: DamageElement): EvaluationContext 
 
   return {
     party: [owner],
-    teamEffects: [],
     instance: {
       type: "attack",
       owner,
@@ -121,7 +119,6 @@ function makeTransformativeEvaluation(element: DamageElement): EvaluationContext
 
   return {
     party: [{ ...attacker, activeEffects: [] }],
-    teamEffects: [],
     instance: {
       type: "transformative-reaction",
       reaction: "hyperbloom",
@@ -136,7 +133,6 @@ function damageBonusContribution(value: number): ResolvedContribution {
   return {
     target: "damageBonus",
     value,
-    source: { type: "system", id: "test" },
   };
 }
 

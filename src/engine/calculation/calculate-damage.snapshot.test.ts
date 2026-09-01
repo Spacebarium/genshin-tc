@@ -43,14 +43,13 @@ function withEffect(
   effect: Effect,
   provider: CharacterState,
 ): CharacterState {
-  return { ...recipient, activeEffects: [{ ...effect, provider }] };
+  return { ...recipient, activeEffects: [{ ...effect, providerId: provider.id }] };
 }
 
 function evaluation(
   owner: CharacterState,
   options: {
     party?: readonly CharacterState[];
-    teamEffects?: readonly Effect[];
     attack?: AttackDefinition;
     reaction?: AttackEvaluationContext["instance"]["reaction"];
     enemyLevel?: number;
@@ -60,7 +59,6 @@ function evaluation(
   const attack = options.attack ?? standardAttack;
   return {
     party: options.party ?? [owner],
-    teamEffects: options.teamEffects ?? [],
     instance: {
       type: "attack",
       owner,

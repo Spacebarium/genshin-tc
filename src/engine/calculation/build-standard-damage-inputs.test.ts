@@ -125,7 +125,6 @@ function makeEvaluation(
 
   return {
     party: [{ ...attacker, activeEffects: [] }],
-    teamEffects: [],
     instance: {
       type: "attack",
       definition: attack,
@@ -147,10 +146,6 @@ function contribution(target: ResolvedContribution["target"], value: number): Re
   return {
     target,
     value,
-    source: {
-      type: "system",
-      id: "test",
-    },
   };
 }
 
@@ -463,7 +458,6 @@ describe("buildStandardDamageInputs", () => {
   it("rejects non-attack damage context", () => {
     const evaluation: EvaluationContext = {
       party: [{ ...makeCharacter("attacker"), activeEffects: [] }],
-      teamEffects: [],
       instance: {
         type: "transformative-reaction",
         reaction: "hyperbloom",

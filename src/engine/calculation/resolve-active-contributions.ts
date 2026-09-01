@@ -1,6 +1,7 @@
 import type { CharacterState, EvaluationContext, ResolvedContribution } from "@/engine/types/core";
 
 import type { StatResolver } from "./stat-resolver";
+import { findEffectProvider } from "./find-effect-provider";
 import { resolveEffectContributions } from "./resolve-effect-contributions";
 
 export function resolveActiveContributions(
@@ -15,18 +16,7 @@ export function resolveActiveContributions(
       ...resolveEffectContributions(effect, {
         evaluation,
         statResolver,
-        effectOwner: effect.provider,
-        recipient,
-      }),
-    );
-  }
-
-  for (const effect of evaluation.teamEffects) {
-    resolved.push(
-      ...resolveEffectContributions(effect, {
-        evaluation,
-        statResolver,
-        effectOwner: effect.provider,
+        effectOwner: findEffectProvider(evaluation, effect),
         recipient,
       }),
     );

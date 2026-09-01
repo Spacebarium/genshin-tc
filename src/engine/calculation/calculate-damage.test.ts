@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { AttackDefinition, CharacterState, EvaluationContext } from "@/engine/types/core";
+import type {
+  AttackDefinition,
+  AttackEvaluationContext,
+  CharacterState,
+  EvaluationContext,
+} from "@/engine/types/core";
 
 import { calculateDamage } from "./calculate-damage";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
@@ -69,14 +74,13 @@ function makeDirectSpecialAttack(): AttackDefinition {
   };
 }
 
-function makeStandardEvaluation(): EvaluationContext {
+function makeStandardEvaluation(): AttackEvaluationContext {
   const attacker = makeCharacter();
   attacker.properties.hydroDamageBonus = 0.466;
   const owner = { ...attacker, activeEffects: [] };
 
   return {
     party: [owner],
-    teamEffects: [],
     instance: {
       type: "attack",
       owner,
@@ -95,7 +99,6 @@ function makeDirectSpecialEvaluation(): EvaluationContext {
   const owner = { ...makeCharacter(), activeEffects: [] };
   return {
     party: [owner],
-    teamEffects: [],
     instance: {
       type: "attack",
       owner,
@@ -114,7 +117,6 @@ function makeTransformativeEvaluation(): EvaluationContext {
   const owner = { ...makeCharacter(), activeEffects: [] };
   return {
     party: [owner],
-    teamEffects: [],
     instance: {
       type: "transformative-reaction",
       owner,
@@ -132,7 +134,6 @@ function makeIndirectSpecialEvaluation(): EvaluationContext {
   const contributors = [{ ...makeCharacter(), activeEffects: [] }];
   return {
     party: contributors,
-    teamEffects: [],
     instance: {
       type: "special-reaction-proc",
       contributors,
@@ -192,7 +193,7 @@ describe("calculateDamage routing", () => {
 
   it("resolves active effects before routing the calculation", () => {
     const evaluation = makeStandardEvaluation();
-    evaluation.teamEffects = [
+    evaluation.instance.owner.activeEffects = [
       {
         definition: {
           id: "test",

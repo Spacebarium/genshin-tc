@@ -1,10 +1,4 @@
-import type {
-  Effect,
-  CharacterState,
-  CharacterPropertyKey,
-  Contribution,
-  ContributionSource,
-} from "@/engine/types/core";
+import type { CharacterPropertyKey, Contribution } from "@/engine/types/core";
 
 const CHARACTER_PROPERTY_TARGETS = new Set<CharacterPropertyKey>([
   "baseHp",
@@ -60,15 +54,4 @@ export function getContributionResolutionKind(
   }
 
   return "contextual";
-}
-
-export function createContributionSource(
-  effect: Effect,
-  owner: CharacterState | undefined,
-): ContributionSource {
-  return {
-    type: "effect",
-    effectId: effect.definition.id,
-    ownerId: owner?.id,
-  };
 }

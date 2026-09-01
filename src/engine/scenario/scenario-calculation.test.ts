@@ -239,7 +239,6 @@ describe("nested provider stats and applicability", () => {
       expect.objectContaining({
         target: "atkPercent",
         value: 0.2,
-        source: { type: "effect", effectId: "noblesse", ownerId: "bennett" },
         label: "noblesse",
       }),
     ]);

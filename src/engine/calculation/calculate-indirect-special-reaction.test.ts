@@ -56,7 +56,6 @@ function makeEvaluation(
 ): SpecialReactionProcEvaluationContext {
   return {
     party: characters,
-    teamEffects: [],
     instance: {
       type: "special-reaction-proc",
       contributors: characters,

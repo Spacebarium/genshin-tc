@@ -44,7 +44,6 @@ function readCharacterStat(character: CharacterBuild, stat: CharacterStatKey): n
   const owner = { ...character, activeEffects: [] };
   const evaluation = {
     party: [owner],
-    teamEffects: [],
     instance: {
       type: "attack" as const,
       owner,

@@ -474,7 +474,6 @@ export type StatResolver = {
 
 export type StatResolutionContext = {
   party: readonly CharacterState[];
-  teamEffects: readonly ResolvedEffect[];
 };
 
 /**
@@ -530,7 +529,6 @@ export type DamageInstance =
 
 type EvaluationContextFields<TInstance extends DamageInstance> = {
   party: readonly CharacterState[];
-  teamEffects: readonly ResolvedEffect[];
   instance: TInstance;
   enemy: EnemyState;
 };
@@ -559,44 +557,13 @@ export type Effect = {
 };
 
 export type ResolvedEffect = Effect & {
-  /** Provider/equipper resolved for this calculation state. */
-  provider?: CharacterState;
+  /** Character who provides the effect for this calculation state. */
+  providerId?: string;
 };
 
-// ============================================================================
-// 17. Resolved contributions / provenance
-// ============================================================================
-
-export type ContributionSource =
-  | {
-      type: "effect";
-      effectId: string;
-      ownerId?: string;
-    }
-  | {
-      type: "attack";
-      attackId: string;
-    }
-  | {
-      type: "reaction";
-      reaction: Reaction;
-    }
-  | {
-      type: "system";
-      id: string;
-    }
-  | {
-      type: "manual";
-      id: string;
-    };
-
-/**
- * Preserve provenance while mechanics are resolved into numeric channels.
- */
 export type ResolvedContribution = {
   target: ContributionTarget;
   value: number;
-  source: ContributionSource;
   label?: string;
 };
 

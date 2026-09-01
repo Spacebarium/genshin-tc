@@ -54,7 +54,6 @@ function makeContext(
   const owner = { ...character, activeEffects: [] };
   return {
     party: [owner],
-    teamEffects: [],
     instance: damage,
     enemy: {
       level: 0,

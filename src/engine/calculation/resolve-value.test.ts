@@ -28,7 +28,6 @@ function makeValueContext(input: TestValueContext): ValueResolutionContext {
   const owner = party[indexOf(input.damageOwner)];
   const evaluation = {
     party,
-    teamEffects: [],
     instance: {
       type: "attack" as const,
       owner,

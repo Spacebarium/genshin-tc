@@ -2,7 +2,7 @@ import type {
   CharacterPropertyKey,
   CharacterState,
   CharacterStatKey,
-  Effect,
+  ResolvedEffect,
   ResolvedContribution,
   StatResolutionContext,
   StatResolver,
@@ -10,11 +10,9 @@ import type {
 } from "@/engine/types/core";
 
 import { matchesCondition } from "./matches-condition";
+import { findEffectProvider } from "./find-effect-provider";
 import { resolveValue } from "./resolve-value";
-import {
-  createContributionSource,
-  getContributionResolutionKind,
-} from "./util/effect-resolution-helpers";
+import { getContributionResolutionKind } from "./util/effect-resolution-helpers";
 
 export type { StatResolver } from "@/engine/types/core";
 
@@ -37,7 +35,8 @@ function resolveStatModifiersWithResolver(
 ): ResolvedContribution[] {
   const resolved: ResolvedContribution[] = [];
 
-  function resolveEffect(effect: Effect, effectOwner?: CharacterState): void {
+  function resolveEffect(effect: ResolvedEffect): void {
+    const effectOwner = findEffectProvider(context, effect);
     const valueContext: ValueResolutionContext = {
       effectOwner,
       damageOwner,
@@ -54,18 +53,13 @@ function resolveStatModifiersWithResolver(
       resolved.push({
         target: contribution.target,
         value: resolveValue(contribution.value, valueContext),
-        source: createContributionSource(effect, effectOwner),
         label: contribution.label ?? effect.definition.name,
       });
     }
   }
 
   for (const effect of recipient.activeEffects) {
-    resolveEffect(effect, effect.provider);
-  }
-
-  for (const effect of context.teamEffects) {
-    resolveEffect(effect, effect.provider);
+    resolveEffect(effect);
   }
 
   return resolved;

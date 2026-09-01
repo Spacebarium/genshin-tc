@@ -92,7 +92,6 @@ function makeEvaluation(
 
   return {
     party: [{ ...attacker, activeEffects: [] }],
-    teamEffects: [],
     instance: {
       type: "transformative-reaction",
       reaction,
@@ -112,10 +111,6 @@ function contribution(target: ResolvedContribution["target"], value: number): Re
   return {
     target,
     value,
-    source: {
-      type: "system",
-      id: "test",
-    },
   };
 }
 
@@ -291,7 +286,6 @@ describe("buildTransformativeReactionDamageInputs", () => {
   it("rejects non-transformative damage context", () => {
     const evaluation: EvaluationContext = {
       party: [{ ...makeCharacter("attacker"), activeEffects: [] }],
-      teamEffects: [],
       instance: {
         type: "attack",
         definition: {

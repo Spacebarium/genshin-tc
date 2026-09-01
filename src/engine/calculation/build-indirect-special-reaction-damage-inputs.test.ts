@@ -89,7 +89,6 @@ function makeEvaluation(
 
   return {
     party: [contributor],
-    teamEffects: [],
     instance: {
       type: "special-reaction-proc",
       contributors: [contributor],
@@ -109,10 +108,6 @@ function contribution(target: ResolvedContribution["target"], value: number): Re
   return {
     target,
     value,
-    source: {
-      type: "system",
-      id: "test",
-    },
   };
 }
 
@@ -250,7 +245,6 @@ describe("buildIndirectSpecialReactionDamageInputs", () => {
   it("rejects a non-indirect-special damage instance", () => {
     const evaluation: EvaluationContext = {
       party: [{ ...makeCharacter(), activeEffects: [] }],
-      teamEffects: [],
       instance: {
         type: "transformative-reaction",
         reaction: "hyperbloom",

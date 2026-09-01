@@ -40,7 +40,6 @@ const pyroBurst: AttackDefinition = {
 function makeEvaluation(attacker: CharacterBuild = makeCharacter("attacker")): EvaluationContext {
   return {
     party: [{ ...attacker, activeEffects: [] }],
-    teamEffects: [],
     instance: {
       type: "attack",
       definition: pyroBurst,
@@ -108,11 +107,6 @@ describe("resolveEffectContributions", () => {
       {
         target: "damageBonus",
         value: 0.2,
-        source: {
-          type: "effect",
-          effectId: "test-effect",
-          ownerId: "character",
-        },
         label: "DMG Bonus",
       },
     ]);

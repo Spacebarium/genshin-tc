@@ -82,7 +82,6 @@ function asResolved(contribution: ScopedContribution): ResolvedContribution {
   return {
     target: contribution.target,
     value: contribution.value,
-    source: { type: "system", id: "test" },
   };
 }
 
@@ -106,7 +105,6 @@ function makeStandardEvaluation(
 
   return {
     party: [owner],
-    teamEffects: [],
     instance: {
       type: "attack",
       owner,
@@ -130,7 +128,6 @@ function makeDirectSpecialEvaluation(
 
   return {
     party: [owner],
-    teamEffects: [],
     instance: {
       type: "attack",
       owner,
@@ -161,7 +158,6 @@ function makeTransformativeEvaluation(
 
   return {
     party: [owner],
-    teamEffects: [],
     instance: {
       type: "transformative-reaction",
       owner,

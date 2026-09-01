@@ -34,7 +34,6 @@ function evaluation(
   const element = reaction === "aggravate" ? "electro" : reaction === "spread" ? "dendro" : "pyro";
   return {
     party: [owner],
-    teamEffects: [],
     instance: {
       type: "attack",
       owner,
@@ -154,7 +153,6 @@ describe("attack stat resolver selection", () => {
         {
           target: "reactionBonus",
           value: 0.25,
-          source: { type: "system", id: "live-context" },
         },
       ],
       createStatResolver(snapshotEvaluation, snapshot),
@@ -204,7 +202,7 @@ describe("attack stat resolver selection", () => {
             ],
           },
           inputs: {},
-          provider: support,
+          providerId: support.id,
         },
       ],
     };

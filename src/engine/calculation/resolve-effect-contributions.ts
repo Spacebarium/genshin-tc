@@ -10,10 +10,7 @@ import type { StatResolver } from "./stat-resolver";
 import { matchesApplicability } from "./matches-applicability";
 import { matchesCondition } from "./matches-condition";
 import { resolveValue } from "./resolve-value";
-import {
-  createContributionSource,
-  getContributionResolutionKind,
-} from "./util/effect-resolution-helpers";
+import { getContributionResolutionKind } from "./util/effect-resolution-helpers";
 
 type EffectContributionResolutionContext = {
   evaluation: EvaluationContext;
@@ -44,7 +41,6 @@ export function resolveEffectContributions(
     resolved.push({
       target: contribution.target,
       value: resolveValue(contribution.value, valueContext),
-      source: createContributionSource(effect, effectOwner),
       label: contribution.label,
     });
   }

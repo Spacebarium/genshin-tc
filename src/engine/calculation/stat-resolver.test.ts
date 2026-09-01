@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { Effect, ResolvedEffect, StatResolutionContext } from "@/engine/types/core";
+import type { CharacterState, Effect, StatResolutionContext } from "@/engine/types/core";
 
 import { createStatResolver, resolveStatModifiers } from "./stat-resolver";
 
@@ -23,14 +23,14 @@ function makeContext(
   recipientIndex = 0,
   providerIndex = 0,
 ): StatResolutionContext {
-  const party = characters.map((character) => ({
+  const party = characters.map<CharacterState>((character, index) => ({
     ...character,
-    activeEffects: [] as ResolvedEffect[],
+    activeEffects:
+      index === recipientIndex
+        ? effects.map((effect) => ({ ...effect, providerId: characters[providerIndex].id }))
+        : [],
   }));
-  party[recipientIndex].activeEffects.push(
-    ...effects.map((effect) => ({ ...effect, provider: party[providerIndex] })),
-  );
-  return { party, teamEffects: [] };
+  return { party };
 }
 
 describe("StatResolver", () => {
@@ -185,25 +185,26 @@ describe("StatResolver", () => {
       {
         target: "flatAtk",
         value: 692,
-        source: { type: "effect", effectId: "test-effect", ownerId: "bennett" },
         label: "Inspiration Field",
       },
     ]);
     expect(statResolver.read(recipientInState, "atk")).toBe(1612);
   });
 
-  it("resolves ownerless team stat modifiers", () => {
-    const character = { ...makeCharacter("attacker", { baseAtk: 100 }), activeEffects: [] };
+  it("resolves ownerless stat modifiers", () => {
     const teamEffect = makeEffect([
       { label: "Team ATK", target: "flatAtk", value: { type: "constant", value: 40 } },
     ]);
-    const context = { party: [character], teamEffects: [teamEffect] };
+    const character = {
+      ...makeCharacter("attacker", { baseAtk: 100 }),
+      activeEffects: [teamEffect],
+    };
+    const context = { party: [character] };
 
     expect(resolveStatModifiers(context, character, "flatAtk")).toEqual([
       {
         target: "flatAtk",
         value: 40,
-        source: { type: "effect", effectId: "test-effect", ownerId: undefined },
         label: "Team ATK",
       },
     ]);
