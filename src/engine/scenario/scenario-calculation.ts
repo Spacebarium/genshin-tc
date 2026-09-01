@@ -4,6 +4,7 @@ import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import type {
   AttackDamageInstance,
   AttackEvaluationContext,
+  CharacterBuild,
   CharacterState,
   DamageResult,
   ResolvedEffect,
@@ -13,7 +14,13 @@ import type {
   TransformativeReactionDamageInstance,
 } from "@/engine/types/core";
 
-import type { EffectPeriod, Hit, ReactionHit, Scenario, SpecialReactionProc } from "./types";
+import type {
+  EffectPeriod,
+  Hit,
+  TransformativeReactionHit,
+  Scenario,
+  SpecialReactionProc,
+} from "./types";
 
 function isActive(period: EffectPeriod, time: number): boolean {
   return period.startsAt <= time && time < period.endsAt;
@@ -24,6 +31,23 @@ export function resolveAvailableEffectsAt(
   time: number,
 ): readonly EffectPeriod[] {
   return scenario.effects.filter((period) => isActive(period, time));
+}
+
+export function resolveOnFieldCharacterAt(scenario: Scenario, time: number): CharacterBuild {
+  validateScenario(scenario);
+
+  if (!(time >= 0 && time < scenario.duration)) {
+    throw new Error(`On-field query time ${time} is outside scenario duration`);
+  }
+
+  for (let index = scenario.onField.length - 1; index >= 0; index -= 1) {
+    const entry = scenario.onField[index];
+    if (entry.from <= time) {
+      return scenario.characters.find((character) => character.id === entry.characterId)!;
+    }
+  }
+
+  throw new Error(`No on-field character was found at ${time}`);
 }
 
 export function resolveSelectableEffectsForHit(
@@ -143,21 +167,81 @@ export function resolveScenarioStateAt(
   return { party };
 }
 
-function validateScenario(scenario: Scenario): void {
-  function assertUniqueIds(label: string, declarations: readonly { id: string }[]): void {
-    const ids = declarations.map(({ id }) => id);
+function assertUniqueIds(label: string, declarations: readonly { id: string }[]): void {
+  const ids = declarations.map(({ id }) => id);
 
-    if (new Set(ids).size !== ids.length) {
-      throw new Error(`${label} IDs must be unique`);
+  if (new Set(ids).size !== ids.length) {
+    throw new Error(`${label} IDs must be unique`);
+  }
+}
+
+function validateOnFieldState(scenario: Scenario): void {
+  if (!(scenario.duration > 0)) {
+    throw new Error("Scenario duration must be greater than 0");
+  }
+
+  if (scenario.onField.length === 0) {
+    throw new Error("Scenario must have at least one on-field declaration");
+  }
+
+  if (scenario.onField[0].from !== 0) {
+    throw new Error("The first on-field declaration must start at 0");
+  }
+
+  const characterIds = new Set(scenario.characters.map(({ id }) => id));
+  for (let index = 0; index < scenario.onField.length; index += 1) {
+    const entry = scenario.onField[index];
+    if (!(entry.from >= 0 && entry.from < scenario.duration)) {
+      throw new Error(`On-field declaration at ${entry.from} is outside scenario duration`);
+    }
+    if (index > 0 && entry.from <= scenario.onField[index - 1].from) {
+      throw new Error("On-field declaration times must be strictly increasing");
+    }
+    if (!characterIds.has(entry.characterId)) {
+      throw new Error(`On-field character "${entry.characterId}" was not found in scenario`);
+    }
+  }
+}
+
+function validateTimelineBounds(scenario: Scenario): void {
+  function assertTimeInDuration(label: string, time: number): void {
+    if (!(time >= 0 && time < scenario.duration)) {
+      throw new Error(`${label} time ${time} is outside scenario duration`);
     }
   }
 
+  for (const hit of scenario.hits) assertTimeInDuration(`Hit "${hit.id}"`, hit.at);
+  for (const snapshot of scenario.snapshots) {
+    assertTimeInDuration(`Snapshot "${snapshot.id}"`, snapshot.at);
+  }
+  for (const reaction of scenario.transformativeReactions) {
+    assertTimeInDuration(`Reaction hit "${reaction.id}"`, reaction.at);
+  }
+  for (const proc of scenario.specialReactionProcs) {
+    assertTimeInDuration(`Special reaction proc "${proc.id}"`, proc.at);
+  }
+  for (const effect of scenario.effects) {
+    if (!(effect.startsAt >= 0)) {
+      throw new Error(`Effect period "${effect.id}" starts before scenario time 0`);
+    }
+    if (!(effect.endsAt <= scenario.duration)) {
+      throw new Error(`Effect period "${effect.id}" ends after scenario duration`);
+    }
+    if (!(effect.startsAt < effect.endsAt)) {
+      throw new Error(`Effect period "${effect.id}" must start before it ends`);
+    }
+  }
+}
+
+function validateScenario(scenario: Scenario): void {
   assertUniqueIds("Character", scenario.characters);
   assertUniqueIds("Hit", scenario.hits);
   assertUniqueIds("Snapshot", scenario.snapshots);
   assertUniqueIds("Effect period", scenario.effects);
   assertUniqueIds("Reaction hit", scenario.transformativeReactions);
   assertUniqueIds("Special reaction proc", scenario.specialReactionProcs);
+  validateOnFieldState(scenario);
+  validateTimelineBounds(scenario);
 }
 
 export function calculateScenario(scenario: Scenario) {
@@ -223,7 +307,7 @@ export function calculateScenario(scenario: Scenario) {
     return calculateAttackDamage(evaluation, attackStatResolver);
   }
 
-  function calculateTransformativeReaction(reaction: ReactionHit): DamageResult {
+  function calculateTransformativeReaction(reaction: TransformativeReactionHit): DamageResult {
     const state = stateAt(reaction.at, reaction.ownerId, reaction.selectedEffectIds);
 
     const instance: TransformativeReactionDamageInstance = {

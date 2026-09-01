@@ -33,7 +33,7 @@ export type EffectPeriod = {
   endsAt: number;
 };
 
-export type ReactionHit = {
+export type TransformativeReactionHit = {
   id: string;
   ownerId: string;
   at: number;
@@ -51,12 +51,19 @@ export type SpecialReactionProc = {
   selectedEffectIds: readonly string[];
 };
 
+export type OnField = {
+  from: number;
+  characterId: string;
+};
+
 export type Scenario = {
+  duration: number;
   characters: readonly CharacterBuild[];
+  onField: readonly [OnField, ...OnField[]];
   hits: readonly Hit[];
   snapshots: readonly Snapshot[];
   effects: readonly EffectPeriod[];
-  transformativeReactions: readonly ReactionHit[];
+  transformativeReactions: readonly TransformativeReactionHit[];
   specialReactionProcs: readonly SpecialReactionProc[];
   enemy: EnemyState;
 };

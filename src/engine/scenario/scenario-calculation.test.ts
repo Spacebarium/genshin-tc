@@ -7,6 +7,7 @@ import type { Attack, EffectDefinition } from "@/engine/types/core";
 import {
   calculateScenario,
   resolveAvailableEffectsAt,
+  resolveOnFieldCharacterAt,
   resolveScenarioStateAt,
   resolveSelectableEffectsForHit,
 } from "./scenario-calculation";
@@ -67,12 +68,14 @@ function hit(
 
 function scenario(overrides: Partial<Scenario> = {}): Scenario {
   return {
+    duration: 20,
     characters: [
       makeCharacter("bennett", { baseAtk: 800 }),
       makeCharacter("xiangling", { baseAtk: 1000 }),
       makeCharacter("xingqiu", { baseAtk: 900 }),
       makeCharacter("shenhe", { baseAtk: 1000 }),
     ],
+    onField: [{ from: 0, characterId: "bennett" }],
     hits: [],
     snapshots: [],
     effects: [],
@@ -93,6 +96,147 @@ function activeEffectsFor(
     ({ id }) => id === characterId,
   )!.activeEffects;
 }
+
+describe("scenario duration and on-field state", () => {
+  const onField = [
+    { from: 0, characterId: "bennett" },
+    { from: 3.2, characterId: "xiangling" },
+    { from: 6.1, characterId: "xingqiu" },
+  ] as const;
+
+  it.each([
+    [0, "bennett"],
+    [3.19, "bennett"],
+    [3.2, "xiangling"],
+    [6.09, "xiangling"],
+    [6.1, "xingqiu"],
+    [9.99, "xingqiu"],
+  ])("resolves the on-field character at %s", (time, characterId) => {
+    expect(resolveOnFieldCharacterAt(scenario({ duration: 10, onField }), time).id).toBe(
+      characterId,
+    );
+  });
+
+  it.each([-0.01, 10])("rejects on-field query time %s outside the scenario", (time) => {
+    expect(() => resolveOnFieldCharacterAt(scenario({ duration: 10, onField }), time)).toThrow(
+      "outside scenario duration",
+    );
+  });
+
+  it.each([0, -1])("rejects duration %s", (duration) => {
+    expect(() => calculateScenario(scenario({ duration }))).toThrow(
+      "Scenario duration must be greater than 0",
+    );
+  });
+
+  it("rejects an empty on-field sequence", () => {
+    expect(() =>
+      calculateScenario(scenario({ onField: [] as unknown as Scenario["onField"] })),
+    ).toThrow("Scenario must have at least one on-field declaration");
+  });
+
+  it("rejects an on-field sequence that does not start at 0", () => {
+    expect(() =>
+      calculateScenario(scenario({ onField: [{ from: 1, characterId: "bennett" }] })),
+    ).toThrow("The first on-field declaration must start at 0");
+  });
+
+  it.each([
+    {
+      invalidOnField: [
+        { from: 0, characterId: "bennett" },
+        { from: 3, characterId: "xiangling" },
+        { from: 3, characterId: "xingqiu" },
+      ],
+    },
+    {
+      invalidOnField: [
+        { from: 0, characterId: "bennett" },
+        { from: 4, characterId: "xiangling" },
+        { from: 3, characterId: "xingqiu" },
+      ],
+    },
+  ])("rejects non-increasing on-field declaration times", ({ invalidOnField }) => {
+    expect(() =>
+      calculateScenario(scenario({ onField: invalidOnField as unknown as Scenario["onField"] })),
+    ).toThrow("On-field declaration times must be strictly increasing");
+  });
+
+  it("rejects an on-field declaration at the scenario end", () => {
+    expect(() =>
+      calculateScenario(
+        scenario({
+          duration: 10,
+          onField: [
+            { from: 0, characterId: "bennett" },
+            { from: 10, characterId: "xiangling" },
+          ],
+        }),
+      ),
+    ).toThrow("outside scenario duration");
+  });
+
+  it("rejects an unknown on-field character", () => {
+    expect(() =>
+      calculateScenario(scenario({ onField: [{ from: 0, characterId: "unknown" }] })),
+    ).toThrow('On-field character "unknown" was not found in scenario');
+  });
+
+  it.each([
+    ["hit", { hits: [hit("late-hit", "bennett", 10)] }],
+    ["snapshot", { snapshots: [{ id: "late-snapshot", at: 10, selectedEffectIds: [] }] }],
+    [
+      "reaction",
+      {
+        transformativeReactions: [
+          {
+            id: "late-reaction",
+            ownerId: "bennett",
+            at: 10,
+            reaction: "overloaded" as const,
+            element: "pyro" as const,
+            selectedEffectIds: [],
+          },
+        ],
+      },
+    ],
+    [
+      "special reaction proc",
+      {
+        specialReactionProcs: [
+          {
+            id: "late-proc",
+            at: 10,
+            reaction: "lunar-charged" as const,
+            element: "electro" as const,
+            contributorIds: ["bennett"],
+            selectedEffectIds: [],
+          },
+        ],
+      },
+    ],
+  ])("rejects a %s outside the scenario duration", (_label, overrides) => {
+    expect(() => calculateScenario(scenario({ duration: 10, ...overrides }))).toThrow(
+      "outside scenario duration",
+    );
+  });
+
+  it.each([
+    ["starting before 0", { startsAt: -1, endsAt: 5 }],
+    ["ending after duration", { startsAt: 5, endsAt: 11 }],
+    ["with equal boundaries", { startsAt: 5, endsAt: 5 }],
+    ["ending before it starts", { startsAt: 6, endsAt: 5 }],
+  ])("rejects an effect period %s", (_label, boundaries) => {
+    const invalidPeriod = period(
+      "invalid-period",
+      statEffect("invalid", "party", "flatAtk", 1),
+      "bennett",
+      boundaries.startsAt,
+      boundaries.endsAt,
+    );
+    expect(() => calculateScenario(scenario({ duration: 10, effects: [invalidPeriod] }))).toThrow();
+  });
+});
 
 describe("scenario effect availability", () => {
   it("discovers active periods and rejects inactive selected periods", () => {
@@ -196,17 +340,17 @@ describe("selectable effects for hits", () => {
   it("does not offer an active selected effect whose contributions cannot apply to the hit", () => {
     const testScenario = scenario({ effects: [quill] });
 
-    expect(resolveSelectableEffectsForHit(testScenario, hit("xiangling-pyro", "xiangling", 5))).toEqual(
-      [],
-    );
+    expect(
+      resolveSelectableEffectsForHit(testScenario, hit("xiangling-pyro", "xiangling", 5)),
+    ).toEqual([]);
   });
 
   it("does not offer automatic effects as selectable choices", () => {
     const testScenario = scenario({ effects: [noblesse] });
 
-    expect(resolveSelectableEffectsForHit(testScenario, hit("xiangling-pyro", "xiangling", 5))).toEqual(
-      [],
-    );
+    expect(
+      resolveSelectableEffectsForHit(testScenario, hit("xiangling-pyro", "xiangling", 5)),
+    ).toEqual([]);
   });
 
   it("does not offer otherwise-applicable selected effects outside their uptime", () => {

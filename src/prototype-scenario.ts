@@ -27,6 +27,7 @@ function pyronadoHit(at: number): Hit {
 }
 
 export const prototypeScenario: Scenario = {
+  duration: 15,
   characters: [
     makeCharacter("bennett", {
       baseAtk: 865,
@@ -42,6 +43,7 @@ export const prototypeScenario: Scenario = {
       em: 180,
     }),
   ],
+  onField: [{ from: 0, characterId: "xiangling" }],
   hits: [pyronadoHit(6), pyronadoHit(9), pyronadoHit(12)],
   snapshots: [{ id: "pyronado-cast", at: 5, selectedEffectIds: ["bennett-field-period"] }],
   effects: [
