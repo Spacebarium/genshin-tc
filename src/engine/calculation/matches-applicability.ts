@@ -1,10 +1,5 @@
 import type { DamageElement } from "@/engine/constants/elements";
-import type {
-  Applicability,
-  DamageInstance,
-  EvaluationContext,
-  Reaction,
-} from "@/engine/types/core";
+import type { Applicability, DamageInstance, Reaction } from "@/engine/types/core";
 
 function matchesElements(
   elements: readonly DamageElement[] | undefined,
@@ -66,11 +61,9 @@ function getDamageReaction(damage: DamageInstance): Reaction | undefined {
 
 export function matchesApplicability(
   applicability: Applicability | undefined,
-  context: EvaluationContext,
+  instance: DamageInstance,
 ): boolean {
   if (applicability === undefined) return true;
-
-  const instance = context.instance;
 
   return (
     matchesElements(applicability.elements, instance) &&

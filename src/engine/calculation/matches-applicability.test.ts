@@ -5,7 +5,6 @@ import type {
   AttackDamageInstance,
   AttackDefinition,
   DamageInstance,
-  EvaluationContext,
   SpecialReactionProcDamageInstance,
   TransformativeReactionDamageInstance,
 } from "../types/core";
@@ -34,10 +33,8 @@ const directLunarChargedAttack: AttackDefinition = {
   baseDamageScalings: [],
 };
 
-function makeContext(): EvaluationContext<AttackDamageInstance>;
-function makeContext<TInstance extends DamageInstance>(
-  damage: TInstance,
-): EvaluationContext<TInstance>;
+function makeContext(): AttackDamageInstance;
+function makeContext<TInstance extends DamageInstance>(damage: TInstance): TInstance;
 function makeContext(
   damage:
     | AttackDamageInstance
@@ -49,17 +46,8 @@ function makeContext(
     element: "pyro",
     inputs: {},
   },
-): unknown {
-  const character = makeCharacter();
-  const owner = { ...character, activeEffects: [] };
-  return {
-    party: [owner],
-    instance: damage,
-    enemy: {
-      level: 0,
-      resistances: {},
-    },
-  };
+): DamageInstance {
+  return damage;
 }
 
 describe("attack applicability", () => {

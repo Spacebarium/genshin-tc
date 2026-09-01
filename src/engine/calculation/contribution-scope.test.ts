@@ -75,7 +75,7 @@ type ScopedContribution = {
 };
 
 function applies(contribution: ScopedContribution, evaluation: EvaluationContext): boolean {
-  return matchesApplicability(contribution.appliesTo, evaluation);
+  return matchesApplicability(contribution.appliesTo, evaluation.instance);
 }
 
 function asResolved(contribution: ScopedContribution): ResolvedContribution {

@@ -1,7 +1,7 @@
 import type {
   Effect,
   CharacterState,
-  EvaluationContext,
+  DamageInstance,
   ResolvedContribution,
   ValueResolutionContext,
 } from "@/engine/types/core";
@@ -13,7 +13,7 @@ import { resolveValue } from "./resolve-value";
 import { getContributionResolutionKind } from "./util/effect-resolution-helpers";
 
 type EffectContributionResolutionContext = {
-  evaluation: EvaluationContext;
+  instance: DamageInstance;
   statResolver: StatResolver;
   effectOwner?: CharacterState;
   recipient: CharacterState;
@@ -36,7 +36,7 @@ export function resolveEffectContributions(
   for (const contribution of effect.definition.contributions ?? []) {
     if (getContributionResolutionKind(contribution) !== "contextual") continue;
     if (!matchesCondition(contribution.condition, effect.inputs)) continue;
-    if (!matchesApplicability(contribution.appliesTo, context.evaluation)) continue;
+    if (!matchesApplicability(contribution.appliesTo, context.instance)) continue;
 
     resolved.push({
       target: contribution.target,

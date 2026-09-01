@@ -10,9 +10,11 @@ import type {
 } from "@/engine/types/core";
 
 import { matchesCondition } from "./matches-condition";
-import { findEffectProvider } from "./find-effect-provider";
 import { resolveValue } from "./resolve-value";
-import { getContributionResolutionKind } from "./util/effect-resolution-helpers";
+import {
+  findEffectProvider,
+  getContributionResolutionKind,
+} from "./util/effect-resolution-helpers";
 
 export type { StatResolver } from "@/engine/types/core";
 
