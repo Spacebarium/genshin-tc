@@ -6,10 +6,9 @@ import type { Attack, EffectDefinition } from "@/engine/types/core";
 
 import {
   calculateScenario,
-  calculateScenarioHit,
   resolveAvailableEffectsAt,
-  resolveEffectsFor,
   resolveScenarioStateAt,
+  resolveSelectableEffectsForHit,
 } from "./scenario-calculation";
 import type { EffectPeriod, Hit, Scenario, Snapshot } from "./types";
 
@@ -84,6 +83,17 @@ function scenario(overrides: Partial<Scenario> = {}): Scenario {
   };
 }
 
+function activeEffectsFor(
+  testScenario: Scenario,
+  time: number,
+  characterId: string,
+  selectedEffectIds: readonly string[] = [],
+) {
+  return resolveScenarioStateAt(testScenario, time, characterId, selectedEffectIds).party.find(
+    ({ id }) => id === characterId,
+  )!.activeEffects;
+}
+
 describe("scenario effect availability", () => {
   it("discovers active periods and rejects inactive selected periods", () => {
     const bennett = period(
@@ -97,8 +107,8 @@ describe("scenario effect availability", () => {
 
     expect(resolveAvailableEffectsAt(testScenario, 5)).toEqual([bennett]);
     expect(resolveAvailableEffectsAt(testScenario, 1)).toEqual([]);
-    expect(resolveEffectsFor(testScenario, 5, "xiangling", [bennett.id])).toHaveLength(1);
-    expect(() => resolveEffectsFor(testScenario, 9, "xiangling", [bennett.id])).toThrow(
+    expect(activeEffectsFor(testScenario, 5, "xiangling", [bennett.id])).toHaveLength(1);
+    expect(() => activeEffectsFor(testScenario, 9, "xiangling", [bennett.id])).toThrow(
       'Selected effect period "bennett-field" is not active at 9',
     );
   });
@@ -111,8 +121,8 @@ describe("scenario effect availability", () => {
     );
     const testScenario = scenario({ effects: [weapon] });
 
-    expect(resolveEffectsFor(testScenario, 5, "xiangling")).toHaveLength(1);
-    expect(resolveEffectsFor(testScenario, 5, "xingqiu")).toEqual([]);
+    expect(activeEffectsFor(testScenario, 5, "xiangling")).toHaveLength(1);
+    expect(activeEffectsFor(testScenario, 5, "xingqiu")).toEqual([]);
   });
 
   it("automatically applies one party period to every party member only during uptime", () => {
@@ -125,7 +135,7 @@ describe("scenario effect availability", () => {
     );
     const testScenario = scenario({ effects: [noblesse] });
 
-    expect(testScenario.characters.map(({ id }) => resolveEffectsFor(testScenario, 5, id))).toEqual(
+    expect(testScenario.characters.map(({ id }) => activeEffectsFor(testScenario, 5, id))).toEqual(
       expect.arrayContaining([
         expect.arrayContaining([expect.objectContaining({ definition: noblesse.definition })]),
         expect.arrayContaining([expect.objectContaining({ definition: noblesse.definition })]),
@@ -133,7 +143,86 @@ describe("scenario effect availability", () => {
         expect.arrayContaining([expect.objectContaining({ definition: noblesse.definition })]),
       ]),
     );
-    expect(resolveEffectsFor(testScenario, 8, "xiangling")).toEqual([]);
+    expect(activeEffectsFor(testScenario, 8, "xiangling")).toEqual([]);
+  });
+});
+
+describe("selectable effects for hits", () => {
+  const quill = period(
+    "quill",
+    {
+      id: "icy-quill",
+      name: "Icy Quill",
+      application: "selected",
+      contributions: [
+        {
+          label: "Icy Quill",
+          target: "additiveBaseDamage",
+          appliesTo: { elements: ["cryo"] },
+          value: { type: "constant", value: 100 },
+        },
+      ],
+    },
+    "shenhe",
+  );
+
+  const noblesse = period(
+    "noblesse",
+    statEffect("noblesse", "party", "atkPercent", 0.2),
+    "bennett",
+  );
+
+  const cryoAttack: Attack = {
+    ...pyroAttack,
+    definition: { ...pyroAttack.definition, id: "cryo-hit", element: "cryo" },
+    element: "cryo",
+  };
+
+  it("offers an active selected effect when one of its contributions applies to the hit", () => {
+    const ayaka = makeCharacter("ayaka", { baseAtk: 100 });
+    const testScenario = scenario({
+      characters: [...scenario().characters, ayaka],
+      effects: [quill],
+    });
+
+    expect(
+      resolveSelectableEffectsForHit(
+        testScenario,
+        hit("ayaka-cryo", "ayaka", 5, { attack: cryoAttack }),
+      ),
+    ).toEqual([quill]);
+  });
+
+  it("does not offer an active selected effect whose contributions cannot apply to the hit", () => {
+    const testScenario = scenario({ effects: [quill] });
+
+    expect(resolveSelectableEffectsForHit(testScenario, hit("xiangling-pyro", "xiangling", 5))).toEqual(
+      [],
+    );
+  });
+
+  it("does not offer automatic effects as selectable choices", () => {
+    const testScenario = scenario({ effects: [noblesse] });
+
+    expect(resolveSelectableEffectsForHit(testScenario, hit("xiangling-pyro", "xiangling", 5))).toEqual(
+      [],
+    );
+  });
+
+  it("does not offer otherwise-applicable selected effects outside their uptime", () => {
+    const shortQuill = { ...quill, startsAt: 2, endsAt: 4 };
+    const ayaka = makeCharacter("ayaka", { baseAtk: 100 });
+    const testScenario = scenario({
+      characters: [...scenario().characters, ayaka],
+      effects: [shortQuill],
+    });
+
+    expect(
+      resolveSelectableEffectsForHit(
+        testScenario,
+        hit("ayaka-cryo", "ayaka", 5, { attack: cryoAttack }),
+      ),
+    ).toEqual([]);
   });
 });
 
@@ -172,9 +261,10 @@ describe("selected effects and shared snapshots", () => {
       ],
     });
 
-    expect(calculateScenarioHit(testScenario, testScenario.hits[0]).nonCritHit).toBe(900);
-    expect(calculateScenarioHit(testScenario, testScenario.hits[1]).nonCritHit).toBe(450);
-    expect(calculateScenarioHit(testScenario, testScenario.hits[2]).nonCritHit).toBe(800);
+    const results = calculateScenario(testScenario).hits;
+    expect(results["xiangling-hit"].nonCritHit).toBe(900);
+    expect(results["xingqiu-hit"].nonCritHit).toBe(450);
+    expect(results["bennett-hit"].nonCritHit).toBe(800);
   });
 
   it("reuses one selected snapshot for every linked Pyronado hit", () => {
@@ -224,7 +314,7 @@ describe("nested provider stats and applicability", () => {
     element: "cryo",
   };
 
-  it("lets selected Quill read Shenhe's current party-buffed ATK with provenance", () => {
+  it("lets selected Quill read Shenhe's current party-buffed ATK", () => {
     const ayaka = makeCharacter("ayaka", { baseAtk: 100 });
     const testScenario = scenario({
       characters: [...scenario().characters, ayaka],

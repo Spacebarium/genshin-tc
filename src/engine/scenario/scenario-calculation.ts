@@ -1,4 +1,5 @@
 import { calculateAttackDamage, calculateDamage } from "@/engine/calculation/calculate-damage";
+import { matchesApplicability } from "@/engine/calculation/matches-applicability";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import type {
   AttackDamageInstance,
@@ -23,6 +24,31 @@ export function resolveAvailableEffectsAt(
   time: number,
 ): readonly EffectPeriod[] {
   return scenario.effects.filter((period) => isActive(period, time));
+}
+
+export function resolveSelectableEffectsForHit(
+  scenario: Scenario,
+  hit: Hit,
+): readonly EffectPeriod[] {
+  const owner = scenario.characters.find((character) => character.id === hit.ownerId);
+
+  if (!owner) {
+    throw new Error(`Character "${hit.ownerId}" was not found in scenario`);
+  }
+
+  const instance: AttackDamageInstance = {
+    type: "attack",
+    owner: { ...owner, activeEffects: [] },
+    ...hit.attack,
+  };
+
+  return resolveAvailableEffectsAt(scenario, hit.at).filter(
+    (period) =>
+      period.definition.application === "selected" &&
+      (period.definition.contributions ?? []).some((contribution) =>
+        matchesApplicability(contribution.appliesTo, instance),
+      ),
+  );
 }
 
 function findCharacter(state: StatResolutionContext, characterId: string): CharacterState {
