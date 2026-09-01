@@ -200,21 +200,6 @@ describe("attack applicability", () => {
     ).toBe(true);
   });
 
-  // it("rejects an attack that triggered a different reaction", () => {
-  //   expect(
-  //     matchesApplicability(
-  //       {
-  //         reactions: ["melt"],
-  //       },
-  //       makeContext({
-  //         type: "attack",
-  //         definition: pyroBurst,
-  //         reaction: "vaporize",
-  //       }),
-  //     ),
-  //   ).toBe(false);
-  // });
-
   it("rejects reaction applicability when an attack has no reaction", () => {
     expect(
       matchesApplicability(

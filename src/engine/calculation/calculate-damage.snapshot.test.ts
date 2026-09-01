@@ -202,36 +202,46 @@ describe("calculateAttackDamage snapshots", () => {
       expect(result.nonCritHit).toBeCloseTo(1000);
     });
 
-    it("uses captured EM for Vaporize", () => {
+    it.each([
+      { reaction: "vaporize" as const, multiplier: 1.5 },
+      { reaction: "melt" as const, multiplier: 2 },
+    ])("uses captured EM for $reaction", ({ reaction, multiplier }) => {
       const captured = evaluation(character("xiangling", { baseAtk: 1000, em: 500 }));
       const current = evaluation(character("xiangling", { baseAtk: 1000 }), {
-        reaction: "vaporize",
+        reaction,
       });
 
       const result = calculateAttackDamage(
         current,
         capturedResolver(captured, current.instance.owner),
       );
-      const vapeMultiplier = 1.5 * (1 + (2.78 * 500) / 1900);
+      const amplifyingMultiplier = multiplier * (1 + (2.78 * 500) / 1900);
 
-      expect(result.nonCritHit).toBeCloseTo(500 * vapeMultiplier);
+      expect(result.nonCritHit).toBeCloseTo(500 * amplifyingMultiplier);
     });
 
-    it("uses live EM for Aggravate rather than captured EM", () => {
-      const captured = evaluation(character("attacker", { baseAtk: 1000, em: 0 }));
-      const current = evaluation(character("attacker", { baseAtk: 1000, em: 500 }), {
-        attack: { ...standardAttack, element: "electro" },
-        reaction: "aggravate",
-      });
+    it.each([
+      { reaction: "aggravate" as const, element: "electro" as const, coefficient: 1.15 },
+      { reaction: "spread" as const, element: "dendro" as const, coefficient: 1.25 },
+    ])(
+      "uses live EM for $reaction rather than captured EM",
+      ({ reaction, element, coefficient }) => {
+        const captured = evaluation(character("attacker", { baseAtk: 1000, em: 0 }));
+        const current = evaluation(character("attacker", { baseAtk: 1000, em: 500 }), {
+          attack: { ...standardAttack, element },
+          reaction,
+        });
 
-      const result = calculateAttackDamage(
-        current,
-        capturedResolver(captured, current.instance.owner),
-      );
-      const aggravate = 1.15 * getReactionLevelMultiplier(90) * (1 + (5 * 500) / 1700);
+        const result = calculateAttackDamage(
+          current,
+          capturedResolver(captured, current.instance.owner),
+        );
+        const additiveDamage =
+          coefficient * getReactionLevelMultiplier(90) * (1 + (5 * 500) / 1700);
 
-      expect(result.nonCritHit).toBeCloseTo((1000 + aggravate) * 0.5);
-    });
+        expect(result.nonCritHit).toBeCloseTo((1000 + additiveDamage) * 0.5);
+      },
+    );
 
     it("can gain a Shenhe-style contextual additive contribution after capture", () => {
       const captured = evaluation(character("xiangling", { baseAtk: 1000 }));
