@@ -14,7 +14,6 @@ import { resolveValue } from "./resolve-value";
 import {
   createContributionSource,
   getContributionResolutionKind,
-  matchesRecipientScope,
 } from "./util/effect-resolution-helpers";
 
 export type { StatResolver } from "@/engine/types/core";
@@ -39,8 +38,6 @@ function resolveStatModifiersWithResolver(
   const resolved: ResolvedContribution[] = [];
 
   function resolveEffect(effect: Effect, effectOwner?: CharacterState): void {
-    if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner, recipient)) return;
-
     const valueContext: ValueResolutionContext = {
       effectOwner,
       damageOwner,
@@ -63,14 +60,12 @@ function resolveStatModifiersWithResolver(
     }
   }
 
-  for (const effectOwner of context.party) {
-    for (const effect of effectOwner.activeEffects) {
-      resolveEffect(effect, effectOwner);
-    }
+  for (const effect of recipient.activeEffects) {
+    resolveEffect(effect, effect.provider);
   }
 
   for (const effect of context.teamEffects) {
-    resolveEffect(effect);
+    resolveEffect(effect, effect.provider);
   }
 
   return resolved;

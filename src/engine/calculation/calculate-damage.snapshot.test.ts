@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type {
   Effect,
+  ResolvedEffect,
   AttackDefinition,
   AttackEvaluationContext,
   CharacterState,
@@ -32,9 +33,17 @@ const directSpecialAttack: AttackDefinition = {
 function character(
   id: string,
   properties: Parameters<typeof makeCharacter>[1] = {},
-  activeEffects: readonly Effect[] = [],
+  activeEffects: readonly ResolvedEffect[] = [],
 ): CharacterState {
   return { ...makeCharacter(id, properties), activeEffects };
+}
+
+function withEffect(
+  recipient: CharacterState,
+  effect: Effect,
+  provider: CharacterState,
+): CharacterState {
+  return { ...recipient, activeEffects: [{ ...effect, provider }] };
 }
 
 function evaluation(
@@ -72,7 +81,7 @@ function bennettEffect(multiplier = 1): Effect {
     definition: {
       id: "bennett-inspiration-field",
       name: "Bennett Inspiration Field",
-      recipientScope: "all-party-members",
+      application: "party",
       contributions: [
         {
           target: "flatAtk",
@@ -95,7 +104,7 @@ function quillEffect(multiplier = 1): Effect {
     definition: {
       id: "shenhe-icy-quill",
       name: "Shenhe Icy Quill",
-      recipientScope: "all-party-members",
+      application: "party",
       contributions: [
         {
           target: "additiveBaseDamage",
@@ -133,8 +142,12 @@ describe("calculateAttackDamage snapshots", () => {
     });
 
     it("retains Bennett ATK that was active at Pyronado capture", () => {
-      const capturedXiangling = character("xiangling", { baseAtk: 1000 });
-      const capturedBennett = character("bennett", { baseAtk: 1000 }, [bennettEffect()]);
+      const capturedBennett = character("bennett", { baseAtk: 1000 });
+      const capturedXiangling = withEffect(
+        character("xiangling", { baseAtk: 1000 }),
+        bennettEffect(),
+        capturedBennett,
+      );
       const captured = evaluation(capturedXiangling, {
         party: [capturedXiangling, capturedBennett],
       });
@@ -148,8 +161,12 @@ describe("calculateAttackDamage snapshots", () => {
 
     it("does not retroactively gain Bennett ATK after Pyronado capture", () => {
       const captured = evaluation(character("xiangling", { baseAtk: 1000 }));
-      const currentXiangling = character("xiangling", { baseAtk: 1000 });
-      const currentBennett = character("bennett", { baseAtk: 2000 }, [bennettEffect()]);
+      const currentBennett = character("bennett", { baseAtk: 2000 });
+      const currentXiangling = withEffect(
+        character("xiangling", { baseAtk: 1000 }),
+        bennettEffect(),
+        currentBennett,
+      );
       const current = evaluation(currentXiangling, { party: [currentXiangling, currentBennett] });
 
       const result = calculateAttackDamage(current, capturedResolver(captured, currentXiangling));
@@ -220,8 +237,12 @@ describe("calculateAttackDamage snapshots", () => {
 
     it("can gain a Shenhe-style contextual additive contribution after capture", () => {
       const captured = evaluation(character("xiangling", { baseAtk: 1000 }));
-      const currentXiangling = character("xiangling", { baseAtk: 1000 });
-      const shenhe = character("shenhe", { baseAtk: 1000 }, [quillEffect()]);
+      const shenhe = character("shenhe", { baseAtk: 1000 });
+      const currentXiangling = withEffect(
+        character("xiangling", { baseAtk: 1000 }),
+        quillEffect(),
+        shenhe,
+      );
       const current = evaluation(currentXiangling, { party: [currentXiangling, shenhe] });
 
       const result = calculateAttackDamage(current, capturedResolver(captured, currentXiangling));
@@ -230,8 +251,12 @@ describe("calculateAttackDamage snapshots", () => {
     });
 
     it("loses a Shenhe-style contextual contribution when it is no longer active", () => {
-      const capturedXiangling = character("xiangling", { baseAtk: 1000 });
-      const capturedShenhe = character("shenhe", { baseAtk: 3000 }, [quillEffect()]);
+      const capturedShenhe = character("shenhe", { baseAtk: 3000 });
+      const capturedXiangling = withEffect(
+        character("xiangling", { baseAtk: 1000 }),
+        quillEffect(),
+        capturedShenhe,
+      );
       const captured = evaluation(capturedXiangling, {
         party: [capturedXiangling, capturedShenhe],
       });
@@ -251,8 +276,12 @@ describe("calculateAttackDamage snapshots", () => {
       const captured = evaluation(capturedXiangling, {
         party: [capturedXiangling, capturedShenhe],
       });
-      const currentXiangling = character("xiangling", { baseAtk: 1000 });
-      const currentShenhe = character("shenhe", { baseAtk: 3000 }, [quillEffect()]);
+      const currentShenhe = character("shenhe", { baseAtk: 3000 });
+      const currentXiangling = withEffect(
+        character("xiangling", { baseAtk: 1000 }),
+        quillEffect(),
+        currentShenhe,
+      );
       const current = evaluation(currentXiangling, {
         party: [currentXiangling, currentShenhe],
       });
@@ -301,13 +330,21 @@ describe("calculateAttackDamage snapshots", () => {
     });
 
     it("resolves a captured property effect owner's stat from historical state", () => {
-      const capturedXiangling = character("xiangling", { baseAtk: 1000 });
-      const capturedBennett = character("bennett", { baseAtk: 1000 }, [bennettEffect()]);
+      const capturedBennett = character("bennett", { baseAtk: 1000 });
+      const capturedXiangling = withEffect(
+        character("xiangling", { baseAtk: 1000 }),
+        bennettEffect(),
+        capturedBennett,
+      );
       const captured = evaluation(capturedXiangling, {
         party: [capturedXiangling, capturedBennett],
       });
-      const currentXiangling = character("xiangling", { baseAtk: 1000 });
-      const currentBennett = character("bennett", { baseAtk: 4000 }, [bennettEffect()]);
+      const currentBennett = character("bennett", { baseAtk: 4000 });
+      const currentXiangling = withEffect(
+        character("xiangling", { baseAtk: 1000 }),
+        bennettEffect(),
+        currentBennett,
+      );
       const current = evaluation(currentXiangling, {
         party: [currentXiangling, currentBennett],
       });

@@ -1,19 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { Effect, EffectRecipientScope, StatResolutionContext } from "@/engine/types/core";
+import type { Effect, ResolvedEffect, StatResolutionContext } from "@/engine/types/core";
 
 import { createStatResolver, resolveStatModifiers } from "./stat-resolver";
 
-function makeEffect(
-  contributions: Effect["definition"]["contributions"],
-  recipientScope: EffectRecipientScope = "all-party-members",
-): Effect {
+function makeEffect(contributions: Effect["definition"]["contributions"]): Effect {
   return {
     definition: {
       id: "test-effect",
       name: "Test Effect",
-      recipientScope,
+      application: "party",
       contributions,
     },
     inputs: {},
@@ -22,12 +19,17 @@ function makeEffect(
 
 function makeContext(
   characters: readonly ReturnType<typeof makeCharacter>[],
-  activeEffects: readonly Effect[],
+  effects: readonly Effect[],
+  recipientIndex = 0,
+  providerIndex = 0,
 ): StatResolutionContext {
-  const party = characters.map((character, index) => ({
+  const party = characters.map((character) => ({
     ...character,
-    activeEffects: index === 0 ? activeEffects : [],
+    activeEffects: [] as ResolvedEffect[],
   }));
+  party[recipientIndex].activeEffects.push(
+    ...effects.map((effect) => ({ ...effect, provider: party[providerIndex] })),
+  );
   return { party, teamEffects: [] };
 }
 
@@ -142,7 +144,7 @@ describe("StatResolver", () => {
         },
       },
     ]);
-    const context = makeContext([owner, attacker], [effect]);
+    const context = makeContext([owner, attacker], [effect], 1, 0);
     const statResolver = createStatResolver(context, context.party[1]);
 
     expect(statResolver.read(context.party[1], "atk")).toBe(300);
@@ -175,7 +177,7 @@ describe("StatResolver", () => {
         },
       },
     ]);
-    const context = makeContext([bennett, xiangling], [effect]);
+    const context = makeContext([bennett, xiangling], [effect], 1, 0);
     const recipientInState = context.party[1];
     const statResolver = createStatResolver(context, recipientInState);
 
@@ -208,35 +210,13 @@ describe("StatResolver", () => {
     expect(createStatResolver(context, character).read(character, "atk")).toBe(140);
   });
 
-  it("preserves source, all-party, and other-party recipient scopes", () => {
-    const activeEffects: Effect[] = [
-      makeEffect([{ target: "flatAtk", value: { type: "constant", value: 10 } }], "source"),
-      makeEffect([{ target: "flatAtk", value: { type: "constant", value: 20 } }]),
-      makeEffect(
-        [{ target: "flatAtk", value: { type: "constant", value: 30 } }],
-        "other-party-members",
-      ),
-    ];
-    const context = makeContext(
-      [makeCharacter("owner", { baseAtk: 100 }), makeCharacter("other", { baseAtk: 100 })],
-      activeEffects,
-    );
-
-    expect(
-      resolveStatModifiers(context, context.party[0], "flatAtk").map(({ value }) => value),
-    ).toEqual([10, 20]);
-    expect(
-      resolveStatModifiers(context, context.party[1], "flatAtk").map(({ value }) => value),
-    ).toEqual([20, 30]);
-  });
-
   it("excludes inactive conditional stat modifiers", () => {
     const character = makeCharacter("attacker", { baseAtk: 100 });
     const effect: Effect = {
       definition: {
         id: "conditional-effect",
         name: "Conditional Effect",
-        recipientScope: "all-party-members",
+        application: "party",
         contributions: [
           {
             target: "flatAtk",

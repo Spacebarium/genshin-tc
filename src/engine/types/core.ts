@@ -395,7 +395,7 @@ export type EffectProperty = InfusionProperty;
  * Timing/duration is not part of the EffectDefinition.
  * The scenario/timeline decides whether an effect is active.
  */
-export type EffectRecipientScope = "source" | "all-party-members" | "other-party-members";
+export type EffectApplication = "owner" | "party" | "selected";
 
 export type ToggleInputDefinition = {
   type: "toggle";
@@ -419,7 +419,7 @@ export type EffectInputDefinition = ToggleInputDefinition | NumericInputDefiniti
 export type EffectDefinition = {
   id: string;
   name: string;
-  recipientScope: EffectRecipientScope;
+  application: EffectApplication;
   inputs?: readonly EffectInputDefinition[];
   contributions?: readonly Contribution[];
   properties?: readonly EffectProperty[];
@@ -464,7 +464,7 @@ export type CharacterBuild = {
 };
 
 export type CharacterState = CharacterBuild & {
-  activeEffects: readonly Effect[];
+  activeEffects: readonly ResolvedEffect[];
 };
 
 export type StatResolver = {
@@ -474,7 +474,7 @@ export type StatResolver = {
 
 export type StatResolutionContext = {
   party: readonly CharacterState[];
-  teamEffects: readonly Effect[];
+  teamEffects: readonly ResolvedEffect[];
 };
 
 /**
@@ -530,7 +530,7 @@ export type DamageInstance =
 
 type EvaluationContextFields<TInstance extends DamageInstance> = {
   party: readonly CharacterState[];
-  teamEffects: readonly Effect[];
+  teamEffects: readonly ResolvedEffect[];
   instance: TInstance;
   enemy: EnemyState;
 };
@@ -551,15 +551,16 @@ export type SpecialReactionProcEvaluationContext =
 /**
  * Runtime instance of an EffectDefinition with its selected inputs.
  *
- * Character ownership, when present, is provided by the surrounding
- * scenario context rather than stored on Effect itself.
- *
- * No start/end timestamps here.
- * A timeline may wrap this in its own interval type later.
+ * Provider and timing are intentionally not part of this configured effect.
  */
 export type Effect = {
   definition: EffectDefinition;
   inputs: EffectInputState;
+};
+
+export type ResolvedEffect = Effect & {
+  /** Provider/equipper resolved for this calculation state. */
+  provider?: CharacterState;
 };
 
 // ============================================================================

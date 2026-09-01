@@ -116,7 +116,7 @@ describe("calculateIndirectSpecialReaction", () => {
         definition: {
           id: "test-bonus",
           name: "Test Bonus",
-          recipientScope: "source",
+          application: "owner",
           contributions: [
             {
               target: "reactionBonus",

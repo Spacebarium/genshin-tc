@@ -10,21 +10,26 @@ export function resolveActiveContributions(
 ): ResolvedContribution[] {
   const resolved: ResolvedContribution[] = [];
 
-  for (const member of evaluation.party) {
-    for (const effect of member.activeEffects) {
-      resolved.push(
-        ...resolveEffectContributions(effect, {
-          evaluation,
-          statResolver,
-          effectOwner: member,
-          recipient,
-        }),
-      );
-    }
+  for (const effect of recipient.activeEffects) {
+    resolved.push(
+      ...resolveEffectContributions(effect, {
+        evaluation,
+        statResolver,
+        effectOwner: effect.provider,
+        recipient,
+      }),
+    );
   }
 
   for (const effect of evaluation.teamEffects) {
-    resolved.push(...resolveEffectContributions(effect, { evaluation, statResolver, recipient }));
+    resolved.push(
+      ...resolveEffectContributions(effect, {
+        evaluation,
+        statResolver,
+        effectOwner: effect.provider,
+        recipient,
+      }),
+    );
   }
 
   return resolved;

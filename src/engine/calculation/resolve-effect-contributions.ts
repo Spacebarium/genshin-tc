@@ -13,7 +13,6 @@ import { resolveValue } from "./resolve-value";
 import {
   createContributionSource,
   getContributionResolutionKind,
-  matchesRecipientScope,
 } from "./util/effect-resolution-helpers";
 
 type EffectContributionResolutionContext = {
@@ -28,8 +27,6 @@ export function resolveEffectContributions(
   context: EffectContributionResolutionContext,
 ): ResolvedContribution[] {
   const { effectOwner, recipient, statResolver } = context;
-
-  if (!matchesRecipientScope(effect.definition.recipientScope, effectOwner, recipient)) return [];
 
   const valueContext: ValueResolutionContext = {
     effectOwner,

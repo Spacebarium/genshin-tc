@@ -2,45 +2,61 @@ import type { DamageElement } from "@/engine/constants/elements";
 import type {
   Attack,
   CharacterBuild,
-  Effect,
+  EffectDefinition,
+  EffectInputState,
   EnemyState,
-  SpecialReactionProc,
+  SpecialReactionProc as EngineSpecialReactionProc,
   TransformativeReaction,
 } from "@/engine/types/core";
 
-export type ScenarioAttack = Attack & {
+export type Hit = {
+  id: string;
+  ownerId: string;
   at: number;
-  captureAt?: number;
+  attack: Attack;
+  snapshotId?: string;
+  selectedEffectIds: readonly string[];
 };
 
-export type EffectSpan = Effect & {
+export type Snapshot = {
+  id: string;
+  at: number;
+  selectedEffectIds: readonly string[];
+};
+
+export type EffectPeriod = {
+  id: string;
+  definition: EffectDefinition;
+  inputs: EffectInputState;
+  providerId?: string;
   startsAt: number;
   endsAt: number;
 };
 
-export type ScenarioTransformativeReaction = {
+export type ReactionHit = {
+  id: string;
+  ownerId: string;
   at: number;
   reaction: TransformativeReaction;
   element: DamageElement;
+  selectedEffectIds: readonly string[];
 };
 
-export type ScenarioSpecialReactionProc = {
+export type SpecialReactionProc = {
+  id: string;
   at: number;
-  reaction: SpecialReactionProc;
+  reaction: EngineSpecialReactionProc;
   element: DamageElement;
   contributorIds: readonly string[];
-};
-
-export type CharacterLane = {
-  character: CharacterBuild;
-  attacks: readonly ScenarioAttack[];
-  transformativeReactions: readonly ScenarioTransformativeReaction[];
-  effects: readonly EffectSpan[];
+  selectedEffectIds: readonly string[];
 };
 
 export type Scenario = {
-  characters: readonly CharacterLane[];
-  teamEffects: readonly EffectSpan[];
-  specialReactionProcs: readonly ScenarioSpecialReactionProc[];
+  characters: readonly CharacterBuild[];
+  hits: readonly Hit[];
+  snapshots: readonly Snapshot[];
+  effects: readonly EffectPeriod[];
+  transformativeReactions: readonly ReactionHit[];
+  specialReactionProcs: readonly SpecialReactionProc[];
   enemy: EnemyState;
 };

@@ -197,7 +197,7 @@ describe("calculateDamage routing", () => {
         definition: {
           id: "test",
           name: "Test",
-          recipientScope: "all-party-members",
+          application: "party",
           contributions: [
             {
               target: "damageBonus",

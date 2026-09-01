@@ -4,10 +4,7 @@ import type {
   CharacterPropertyKey,
   Contribution,
   ContributionSource,
-  EffectRecipientScope,
 } from "@/engine/types/core";
-
-import { assertNever } from "./resolver-helpers";
 
 const CHARACTER_PROPERTY_TARGETS = new Set<CharacterPropertyKey>([
   "baseHp",
@@ -63,31 +60,6 @@ export function getContributionResolutionKind(
   }
 
   return "contextual";
-}
-
-export function matchesRecipientScope(
-  scope: EffectRecipientScope,
-  owner: CharacterState | undefined,
-  recipient: CharacterState,
-): boolean {
-  switch (scope) {
-    case "source":
-      if (owner === undefined) {
-        throw new Error(`"source" recipient scope requires a character-owned effect`);
-      }
-      return owner.id === recipient.id;
-
-    case "other-party-members":
-      if (owner === undefined) {
-        throw new Error(`"other-party-members" recipient scope requires a character-owned effect`);
-      }
-      return owner.id !== recipient.id;
-
-    case "all-party-members":
-      return true;
-  }
-
-  return assertNever(scope);
 }
 
 export function createContributionSource(

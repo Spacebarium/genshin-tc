@@ -171,14 +171,15 @@ describe("attack stat resolver selection", () => {
   it("keeps effect-owner and contextual damage-owner expressions live", () => {
     const current = character("attacker", 2000, 500);
     const snapshot = character("attacker", 1000, 100);
-    const support: CharacterState = {
-      ...character("support", 3000, 0),
+    const support = character("support", 3000, 0);
+    const currentWithEffect: CharacterState = {
+      ...current,
       activeEffects: [
         {
           definition: {
             id: "live-context",
             name: "Live context",
-            recipientScope: "all-party-members",
+            application: "party",
             contributions: [
               {
                 target: "additiveBaseDamage",
@@ -203,17 +204,21 @@ describe("attack stat resolver selection", () => {
             ],
           },
           inputs: {},
+          provider: support,
         },
       ],
     };
-    const currentEvaluation = { ...evaluation(current), party: [current, support] };
-    const liveStatResolver = createStatResolver(currentEvaluation, current);
+    const currentEvaluation = {
+      ...evaluation(currentWithEffect),
+      party: [currentWithEffect, support],
+    };
+    const liveStatResolver = createStatResolver(currentEvaluation, currentWithEffect);
     const instance = currentEvaluation.instance as AttackDamageInstance;
 
     const inputs = buildStandardDamageInputs(
       instance,
       currentEvaluation.enemy,
-      resolveActiveContributions(currentEvaluation, current, liveStatResolver),
+      resolveActiveContributions(currentEvaluation, currentWithEffect, liveStatResolver),
       liveStatResolver,
       createStatResolver(evaluation(snapshot), snapshot),
     );

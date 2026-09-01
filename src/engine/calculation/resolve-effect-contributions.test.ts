@@ -7,7 +7,6 @@ import type {
   CharacterState,
   Contribution,
   InputState,
-  EffectRecipientScope,
   EvaluationContext,
   CharacterBuild,
 } from "@/engine/types/core";
@@ -59,7 +58,6 @@ function makeEvaluation(attacker: CharacterBuild = makeCharacter("attacker")): E
 function makeEffect(
   contributions: readonly Contribution[],
   options: {
-    recipientScope?: EffectRecipientScope;
     inputs?: InputState;
   } = {},
 ): Effect {
@@ -67,7 +65,7 @@ function makeEffect(
     definition: {
       id: "test-effect",
       name: "Test Effect",
-      recipientScope: options.recipientScope ?? "all-party-members",
+      application: "selected",
       contributions,
     },
 
@@ -225,81 +223,5 @@ describe("resolveEffectContributions", () => {
     });
 
     expect(result[0]?.value).toBe(720);
-  });
-
-  it("returns no contributions when the effect does not apply to the recipient", () => {
-    const owner = makeCharacter("owner");
-    const recipient = makeCharacter("recipient");
-
-    const effect = makeEffect(
-      [
-        {
-          target: "damageBonus",
-          value: {
-            type: "constant",
-            value: 0.2,
-          },
-        },
-        {
-          target: "damageBonus",
-          value: {
-            type: "constant",
-            value: 100,
-          },
-        },
-      ],
-      {
-        recipientScope: "source",
-      },
-    );
-
-    const evaluation = makeEvaluation(recipient);
-    evaluation.party = [
-      { ...owner, activeEffects: [] },
-      { ...recipient, activeEffects: [] },
-    ];
-
-    const result = resolveEffectContributions(effect, {
-      evaluation,
-      effectOwner: evaluation.party[0],
-      recipient: evaluation.party[1],
-    });
-
-    expect(result).toEqual([]);
-  });
-
-  it("resolves an other-party-members effect for another character", () => {
-    const owner = makeCharacter("owner");
-    const recipient = makeCharacter("recipient");
-
-    const effect = makeEffect(
-      [
-        {
-          target: "damageBonus",
-          value: {
-            type: "constant",
-            value: 0.2,
-          },
-        },
-      ],
-      {
-        recipientScope: "other-party-members",
-      },
-    );
-
-    const evaluation = makeEvaluation(recipient);
-    evaluation.party = [
-      { ...owner, activeEffects: [] },
-      { ...recipient, activeEffects: [] },
-    ];
-
-    const result = resolveEffectContributions(effect, {
-      evaluation,
-      effectOwner: evaluation.party[0],
-      recipient: evaluation.party[1],
-    });
-
-    expect(result).toHaveLength(1);
-    expect(result[0]?.value).toBe(0.2);
   });
 });
