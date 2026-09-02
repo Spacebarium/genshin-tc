@@ -1,8 +1,8 @@
 import { transposeLevelledParams, trimParams } from "./params";
 import { readJson } from "./utils";
 
-const INHERENT_PROUD_SKILL_OPENS_KEY = "BOIOJNENKHP";
-const LOCKED_PROUD_SKILL_OPENS_KEY = "EIBOFEEGGID";
+const INHERENT_PROUD_SKILL_OPENS_KEY = "FDCALBEEAOM";
+const LOCKED_PROUD_SKILL_OPENS_KEY = "MONOHPPNDHN";
 
 export type RawSkillDepot = {
   id: number;

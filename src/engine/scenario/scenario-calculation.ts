@@ -19,7 +19,7 @@ import type {
   Hit,
   TransformativeReactionHit,
   Scenario,
-  SpecialReactionProc,
+  IndirectSpecialReactionHit,
 } from "./types";
 
 function isActive(period: EffectPeriod, time: number): boolean {
@@ -324,7 +324,7 @@ export function calculateScenario(scenario: Scenario) {
     });
   }
 
-  function calculateSpecialReactionProc(proc: SpecialReactionProc): DamageResult {
+  function calculateSpecialReactionProc(proc: IndirectSpecialReactionHit): DamageResult {
     if (proc.contributorIds.length === 0) {
       throw new Error("Expected at least one special reaction proc contributor ID");
     }

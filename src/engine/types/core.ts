@@ -397,6 +397,12 @@ export type EffectProperty = InfusionProperty;
  */
 export type EffectApplication = "owner" | "party" | "selected";
 
+export type EffectTiming = {
+  applicationInterval?: number;
+  grantedDuration?: number;
+  hitlagExtendable?: boolean;
+};
+
 export type ToggleInputDefinition = {
   type: "toggle";
   key: string;
@@ -423,6 +429,7 @@ export type EffectDefinition = {
   inputs?: readonly EffectInputDefinition[];
   contributions?: readonly Contribution[];
   properties?: readonly EffectProperty[];
+  timing?: EffectTiming;
 };
 
 // ============================================================================

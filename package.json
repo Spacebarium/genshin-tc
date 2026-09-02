@@ -16,7 +16,7 @@
     "data:generate-char": "tsx --tsconfig tsconfig.node.json scripts/generate-character-data.ts",
     "data:generate-weapon": "tsx --tsconfig tsconfig.node.json scripts/generate-weapon-data.ts",
     "data:generate-reaction-level": "tsx --tsconfig tsconfig.node.json scripts/generate-reaction-level-multiplier.ts",
-    "data:update": "pnpm data:fetch && pnpm data:generate-char && pnpm data:generate-weapon && pnpm data:generate-reaction-level",
+    "data:update": "pnpm data:fetch && pnpm data:generate-char && pnpm data:generate-weapon",
     "test:char": "tsx --tsconfig tsconfig.node.json scripts/test-character.ts"
   },
   "dependencies": {

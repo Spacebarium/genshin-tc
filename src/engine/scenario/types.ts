@@ -5,7 +5,7 @@ import type {
   EffectDefinition,
   EffectInputState,
   EnemyState,
-  SpecialReactionProc as EngineSpecialReactionProc,
+  SpecialReactionProc,
   TransformativeReaction,
 } from "@/engine/types/core";
 
@@ -42,10 +42,10 @@ export type TransformativeReactionHit = {
   selectedEffectIds: readonly string[];
 };
 
-export type SpecialReactionProc = {
+export type IndirectSpecialReactionHit = {
   id: string;
   at: number;
-  reaction: EngineSpecialReactionProc;
+  reaction: SpecialReactionProc;
   element: DamageElement;
   contributorIds: readonly string[];
   selectedEffectIds: readonly string[];
@@ -64,6 +64,6 @@ export type Scenario = {
   snapshots: readonly Snapshot[];
   effects: readonly EffectPeriod[];
   transformativeReactions: readonly TransformativeReactionHit[];
-  specialReactionProcs: readonly SpecialReactionProc[];
+  specialReactionProcs: readonly IndirectSpecialReactionHit[];
   enemy: EnemyState;
 };
