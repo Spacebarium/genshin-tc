@@ -2,7 +2,7 @@ import { transposeLevelledParams, trimParams } from "./params";
 import { readJson } from "./utils";
 
 const INHERENT_PROUD_SKILL_OPENS_KEY = "FDCALBEEAOM";
-const LOCKED_PROUD_SKILL_OPENS_KEY = "MONOHPPNDHN";
+const SPECIAL_PROUD_SKILL_OPENS_KEY = "MONOHPPNDHN";
 
 export type RawSkillDepot = {
   id: number;
@@ -30,7 +30,7 @@ export type RawSkillDepot = {
     [key: string]: unknown;
   }[];
 
-  [LOCKED_PROUD_SKILL_OPENS_KEY]?: {
+  [SPECIAL_PROUD_SKILL_OPENS_KEY]?: {
     proudSkillGroupId?: number;
     [key: string]: unknown;
   }[];
@@ -40,6 +40,7 @@ export type RawSkillDepot = {
 
 export type RawSkill = {
   id: number;
+  nameTextMapHash: number;
   proudSkillGroupId?: number;
 };
 
@@ -47,11 +48,14 @@ export type RawProudSkill = {
   proudSkillId: number;
   proudSkillGroupId: number;
   level: number;
+  nameTextMapHash: number;
+  paramDescList: number[];
   paramList: number[];
 };
 
 export type RawTalent = {
   talentId: number;
+  nameTextMapHash: number;
   paramList: number[];
 };
 
@@ -141,7 +145,7 @@ export function getInherentProudSkillGroupIds(depot: RawSkillDepot): number[] {
   return entries.flatMap((entry) => (entry.proudSkillGroupId ? [entry.proudSkillGroupId] : []));
 }
 
-export function getLockedProudSkillGroupIds(depot: RawSkillDepot): number[] {
-  const entries = depot[LOCKED_PROUD_SKILL_OPENS_KEY] ?? [];
+export function getSpecialProudSkillGroupIds(depot: RawSkillDepot): number[] {
+  const entries = depot[SPECIAL_PROUD_SKILL_OPENS_KEY] ?? [];
   return entries.flatMap((entry) => (entry.proudSkillGroupId ? [entry.proudSkillGroupId] : []));
 }

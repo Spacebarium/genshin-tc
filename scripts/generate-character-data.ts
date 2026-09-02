@@ -7,13 +7,25 @@ import type {
   GeneratedCharacterDatabase,
   GeneratedCharacterParams,
 } from "@/engine/types/character-data";
+import type {
+  GeneratedCharacterText,
+  GeneratedCharacterTextDatabase,
+  GeneratedTalentText,
+} from "@/engine/types/character-text";
 
 import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map";
 import {
+  getOptionalProudSkillName,
+  getProudSkillName,
+  getSkillText,
+  getTalentName,
+  resolveRequiredText,
+} from "./datamine/character-text";
+import {
   getInherentProudSkillGroupIds,
-  getLockedProudSkillGroupIds,
   getProudSkillParams,
   getSkillParams,
+  getSpecialProudSkillGroupIds,
   getTalentParams,
   loadCharacterKitDatamine,
   type CharacterKitDatamine,
@@ -109,7 +121,11 @@ function getCharacterKey(character: RawCharacter, textMap: Record<string, string
     return TRAVELER_ID_MAP[character.id as keyof typeof TRAVELER_ID_MAP];
   }
 
-  const name = textMap[String(character.nameTextMapHash)];
+  const name = resolveRequiredText(
+    textMap,
+    character.nameTextMapHash,
+    `Avatar ${character.id} name`,
+  );
 
   return nameToKey(name);
 }
@@ -134,7 +150,10 @@ function buildParams(
   const burstId = depot.energySkill;
 
   const passiveIds = getInherentProudSkillGroupIds(depot);
-  const lockedPassiveIds = getLockedProudSkillGroupIds(depot);
+  const specialPassiveIds = getSpecialProudSkillGroupIds(depot);
+  if (specialPassiveIds.length > 1) {
+    throw new Error(`Expected at most one special passive for skill depot ${depot.id}`);
+  }
   const [c1, c2, c3, c4, c5, c6] = depot.talents;
 
   // const paramIds: GeneratedCharacterParamIds = {
@@ -148,9 +167,9 @@ function buildParams(
   //   ...(passiveIds[0] ? { passive1: passiveIds[0] } : {}),
   //   ...(passiveIds[1] ? { passive2: passiveIds[1] } : {}),
   //   ...(passiveIds[2] ? { passive3: passiveIds[2] } : {}),
-  //   ...(lockedPassiveIds[0]
+  //   ...(specialPassiveIds[0]
   //     ? {
-  //         lockedPassive: lockedPassiveIds[0],
+  //         specialPassive: specialPassiveIds[0],
   //       }
   //     : {}),
 
@@ -187,9 +206,9 @@ function buildParams(
           passive3: getProudSkillParams(datamine, passiveIds[2]),
         }
       : {}),
-    ...(lockedPassiveIds[0]
+    ...(specialPassiveIds[0]
       ? {
-          specialPassive: getProudSkillParams(datamine, lockedPassiveIds[0]),
+          specialPassive: getProudSkillParams(datamine, specialPassiveIds[0]),
         }
       : {}),
 
@@ -202,6 +221,81 @@ function buildParams(
   };
 
   return params;
+}
+
+let skippedTextParamReferences = 0;
+
+function buildSkillText(
+  datamine: CharacterKitDatamine,
+  skillId: number,
+  paramCount: number,
+): GeneratedTalentText {
+  const result = getSkillText(datamine, textMap, skillId, paramCount);
+  skippedTextParamReferences += result.skippedParamReferences;
+  return result.text;
+}
+
+function buildCharacterText(
+  character: RawCharacter,
+  depot: RawSkillDepot,
+  params: GeneratedCharacterParams,
+): GeneratedCharacterText {
+  const normalId = depot.skills[0];
+  const skillId = depot.skills[1];
+  const sprintId = depot.skills[2] || undefined;
+  const burstId = depot.energySkill;
+  const passiveIds = getInherentProudSkillGroupIds(depot);
+  const specialPassiveIds = getSpecialProudSkillGroupIds(depot);
+  const [c1, c2, c3, c4, c5, c6] = depot.talents;
+
+  if (specialPassiveIds.length > 1) {
+    throw new Error(`Expected at most one special passive for skill depot ${depot.id}`);
+  }
+
+  return {
+    name: resolveRequiredText(textMap, character.nameTextMapHash, `Avatar ${character.id} name`),
+    normal: buildSkillText(kitDatamine, normalId, params.normal.length),
+    skill: buildSkillText(kitDatamine, skillId, params.skill.length),
+    burst: buildSkillText(kitDatamine, burstId, params.burst.length),
+    ...(sprintId && params.sprint
+      ? { sprint: buildSkillText(kitDatamine, sprintId, params.sprint.length) }
+      : {}),
+    ...(passiveIds[0]
+      ? { passive1: getOptionalProudSkillName(kitDatamine, textMap, passiveIds[0]) }
+      : {}),
+    ...(passiveIds[1]
+      ? { passive2: getOptionalProudSkillName(kitDatamine, textMap, passiveIds[1]) }
+      : {}),
+    ...(passiveIds[2]
+      ? { passive3: getOptionalProudSkillName(kitDatamine, textMap, passiveIds[2]) }
+      : {}),
+    ...(specialPassiveIds[0]
+      ? { specialPassive: getProudSkillName(kitDatamine, textMap, specialPassiveIds[0]) }
+      : {}),
+    c1: getTalentName(kitDatamine, textMap, c1),
+    c2: getTalentName(kitDatamine, textMap, c2),
+    c3: getTalentName(kitDatamine, textMap, c3),
+    c4: getTalentName(kitDatamine, textMap, c4),
+    c5: getTalentName(kitDatamine, textMap, c5),
+    c6: getTalentName(kitDatamine, textMap, c6),
+  };
+}
+
+type GeneratedCharacterArtifacts = {
+  data: GeneratedCharacterData;
+  text: GeneratedCharacterText;
+};
+
+function generateCharacterArtifacts(
+  character: RawCharacter,
+  depot: RawSkillDepot,
+): GeneratedCharacterArtifacts {
+  const data = generateCharacterData(character, depot, rawPromotions, growCurves, kitDatamine);
+
+  return {
+    data,
+    text: buildCharacterText(character, depot, data.params),
+  };
 }
 
 function generateCharacterData(
@@ -272,7 +366,7 @@ function generateCharacterData(
  *
  * character.skillDepotId
  */
-function generateRegularCharacter(character: RawCharacter): [string, GeneratedCharacterData] {
+function generateRegularCharacter(character: RawCharacter): [string, GeneratedCharacterArtifacts] {
   const key = getCharacterKey(character, textMap);
   const depot = kitDatamine.skillDepots.get(character.skillDepotId ?? 0);
 
@@ -280,7 +374,7 @@ function generateRegularCharacter(character: RawCharacter): [string, GeneratedCh
     throw new Error(`Missing skill depot ${character.skillDepotId} for ${key}`);
   }
 
-  return [key, generateCharacterData(character, depot, rawPromotions, growCurves, kitDatamine)];
+  return [key, generateCharacterArtifacts(character, depot)];
 }
 
 /**
@@ -289,10 +383,12 @@ function generateRegularCharacter(character: RawCharacter): [string, GeneratedCh
  * one AvatarExcelConfigData entry fans out into
  * separately keyed elemental kits.
  */
-function generateTravelerCharacters(character: RawCharacter): [string, GeneratedCharacterData][] {
+function generateTravelerCharacters(
+  character: RawCharacter,
+): [string, GeneratedCharacterArtifacts][] {
   const baseKey = getCharacterKey(character, textMap);
   const candidateDepots = character.candSkillDepotIds ?? [];
-  const entries: [string, GeneratedCharacterData][] = [];
+  const entries: [string, GeneratedCharacterArtifacts][] = [];
 
   for (const [element, depotIndex] of Object.entries(TRAVELER_DEPOT_INDEX) as [
     TravelerElement,
@@ -308,33 +404,107 @@ function generateTravelerCharacters(character: RawCharacter): [string, Generated
       throw new Error(`Missing Traveler skill depot ${depotId}`);
     }
 
-    entries.push([
-      `${baseKey}-${element}`,
-      generateCharacterData(character, depot, rawPromotions, growCurves, kitDatamine),
-    ]);
+    entries.push([`${baseKey}-${element}`, generateCharacterArtifacts(character, depot)]);
   }
 
   return entries;
 }
 
-const generatedCharacters: GeneratedCharacterDatabase = Object.fromEntries(
-  rawCharacters
-    .filter(
-      (character) =>
-        character.id >= 10000002 &&
-        character.id <= 10000899 &&
-        !ID_BLACKLIST.includes(character.id),
-    )
-    .flatMap((character) => {
-      const isTraveler = character.id in TRAVELER_ID_MAP;
+const generatedEntries = rawCharacters
+  .filter(
+    (character) =>
+      character.id >= 10000002 && character.id <= 10000899 && !ID_BLACKLIST.includes(character.id),
+  )
+  .flatMap((character) => {
+    const isTraveler = character.id in TRAVELER_ID_MAP;
 
-      return isTraveler
-        ? generateTravelerCharacters(character)
-        : [generateRegularCharacter(character)];
-    }),
+    return isTraveler
+      ? generateTravelerCharacters(character)
+      : [generateRegularCharacter(character)];
+  });
+
+const generatedCharacters: GeneratedCharacterDatabase = Object.fromEntries(
+  generatedEntries.map(([key, artifacts]) => [key, artifacts.data]),
 );
 
+const generatedCharacterText: GeneratedCharacterTextDatabase = Object.fromEntries(
+  generatedEntries.map(([key, artifacts]) => [key, artifacts.text]),
+);
+
+function validateGeneratedCharacterText(
+  characters: GeneratedCharacterDatabase,
+  characterText: GeneratedCharacterTextDatabase,
+): void {
+  const characterKeys = Object.keys(characters);
+  const textKeys = Object.keys(characterText);
+
+  if (
+    characterKeys.length !== textKeys.length ||
+    characterKeys.some((key) => !Object.hasOwn(characterText, key))
+  ) {
+    throw new Error("Generated character data and text keys do not match");
+  }
+
+  for (const key of characterKeys) {
+    validateCharacterTextEntry(key, characters[key], characterText[key]);
+  }
+}
+
+function validateCharacterTextEntry(
+  key: string,
+  data: GeneratedCharacterData,
+  text: GeneratedCharacterText,
+): void {
+  if (!text.name) {
+    throw new Error(`Generated character text ${key} has no name`);
+  }
+
+  for (const talentKey of ["normal", "skill", "burst", "sprint"] as const) {
+    validateActiveTalentText(key, talentKey, data, text);
+  }
+
+  for (const namedKey of ["passive1", "passive2", "passive3", "specialPassive"] as const) {
+    if ((data.params[namedKey] === undefined) !== (text[namedKey] === undefined)) {
+      throw new Error(`Generated ${key}.${namedKey} optional fields do not match`);
+    }
+  }
+
+  if (text.specialPassive && !text.specialPassive.name) {
+    throw new Error(`Generated ${key}.specialPassive has no name`);
+  }
+
+  for (const constellationKey of ["c1", "c2", "c3", "c4", "c5", "c6"] as const) {
+    if (!text[constellationKey].name) {
+      throw new Error(`Generated ${key}.${constellationKey} has no name`);
+    }
+  }
+}
+
+function validateActiveTalentText(
+  key: string,
+  talentKey: "normal" | "skill" | "burst" | "sprint",
+  data: GeneratedCharacterData,
+  text: GeneratedCharacterText,
+): void {
+  const numericTalent = data.params[talentKey];
+  const talentText = text[talentKey];
+
+  if ((numericTalent === undefined) !== (talentText === undefined)) {
+    throw new Error(`Generated ${key}.${talentKey} optional fields do not match`);
+  }
+  if (!numericTalent || !talentText) return;
+  if (!talentText.name) {
+    throw new Error(`Generated ${key}.${talentKey} has no name`);
+  }
+  if (numericTalent.length !== talentText.params.length) {
+    throw new Error(`Generated ${key}.${talentKey} parameter counts do not match`);
+  }
+}
+
+validateGeneratedCharacterText(generatedCharacters, generatedCharacterText);
+
 const outputPath = path.resolve("src/engine/generated/characters.json");
+const textOutputPath = path.resolve("src/engine/generated/character-text.json");
 
 const previousCharacters: GeneratedCharacterDatabase = await fs
   .readFile(outputPath, "utf8")
@@ -367,4 +537,13 @@ if (removedCharacters.length > 0) {
 }
 
 await fs.mkdir(path.dirname(outputPath), { recursive: true });
-await fs.writeFile(outputPath, stringify(generatedCharacters), "utf8");
+await Promise.all([
+  fs.writeFile(outputPath, stringify(generatedCharacters), "utf8"),
+  fs.writeFile(textOutputPath, stringify(generatedCharacterText), "utf8"),
+]);
+
+if (skippedTextParamReferences > 0) {
+  console.log(
+    `Skipped ${skippedTextParamReferences} TextMap parameter references outside generated numeric arrays`,
+  );
+}
