@@ -189,7 +189,7 @@ function buildParams(
       : {}),
     ...(lockedPassiveIds[0]
       ? {
-          lockedPassive: getProudSkillParams(datamine, lockedPassiveIds[0]),
+          specialPassive: getProudSkillParams(datamine, lockedPassiveIds[0]),
         }
       : {}),
 

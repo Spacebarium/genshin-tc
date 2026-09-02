@@ -40,7 +40,11 @@ export type GeneratedCharacterParams = {
   passive2?: number[];
   passive3?: number[];
 
-  lockedPassive?: number[];
+  /**
+   * Quest-unlocked passives:
+   * Witch's Eve Rite, Lucid Revelation, Traveler upgrade, etc.
+   */
+  specialPassive?: number[];
 
   c1: number[];
   c2: number[];
