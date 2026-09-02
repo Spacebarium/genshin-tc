@@ -21,20 +21,6 @@ export type SkillTextResult = {
   skippedParamReferences: number;
 };
 
-export function resolveRequiredText(
-  textMap: Readonly<Record<string, string>>,
-  hash: number,
-  context: string,
-): string {
-  const text = textMap[String(hash)];
-
-  if (text === undefined) {
-    throw new Error(`Missing TextMap entry ${hash} for ${context}`);
-  }
-
-  return text;
-}
-
 export function parseParamDescription(text: string): ParsedParamDescription {
   const separatorIndex = text.indexOf("|");
   const label = (separatorIndex === -1 ? text : text.slice(0, separatorIndex)).trim();
@@ -52,14 +38,14 @@ export function parseParamDescription(text: string): ParsedParamDescription {
 function buildParamLabels(
   proudSkillGroupId: number,
   paramDescList: readonly number[],
-  textMap: Readonly<Record<string, string>>,
+  textMap: Record<number, string | undefined>,
   paramCount: number,
 ): { params: (string | null)[]; skippedParamReferences: number } {
   const labels = Array.from({ length: paramCount }, () => new Set<string>());
   let skippedParamReferences = 0;
 
   for (const hash of paramDescList) {
-    const description = textMap[String(hash)];
+    const description = textMap[hash];
     if (description === undefined) continue;
 
     const parsed = parseParamDescription(description);
@@ -94,7 +80,7 @@ function buildParamLabels(
 
 export function getSkillText(
   datamine: CharacterKitDatamine,
-  textMap: Readonly<Record<string, string>>,
+  textMap: Record<number, string | undefined>,
   skillId: number,
   paramCount: number,
 ): SkillTextResult {
@@ -108,7 +94,7 @@ export function getSkillText(
     throw new Error(`Skill ${skillId} has no proudSkillGroupId`);
   }
 
-  const name = resolveRequiredText(textMap, skill.nameTextMapHash, `AvatarSkill ${skillId} name`);
+  const name = textMap[skill.nameTextMapHash]!;
   const rows = datamine.proudSkillsByGroup.get(skill.proudSkillGroupId) ?? [];
   const firstRow = rows[0];
 
@@ -134,7 +120,7 @@ export function getSkillText(
 
 export function getProudSkillName(
   datamine: CharacterKitDatamine,
-  textMap: Readonly<Record<string, string>>,
+  textMap: Record<number, string | undefined>,
   proudSkillGroupId: number,
 ): GeneratedNamedText {
   const row = datamine.proudSkillsByGroup.get(proudSkillGroupId)?.[0];
@@ -144,17 +130,13 @@ export function getProudSkillName(
   }
 
   return {
-    name: resolveRequiredText(
-      textMap,
-      row.nameTextMapHash,
-      `Proud Skill group ${proudSkillGroupId} name`,
-    ),
+    name: textMap[row.nameTextMapHash]!,
   };
 }
 
 export function getOptionalProudSkillName(
   datamine: CharacterKitDatamine,
-  textMap: Readonly<Record<string, string>>,
+  textMap: Record<number, string | undefined>,
   proudSkillGroupId: number,
 ): GeneratedPassiveText {
   const row = datamine.proudSkillsByGroup.get(proudSkillGroupId)?.[0];
@@ -164,13 +146,13 @@ export function getOptionalProudSkillName(
   }
 
   return {
-    name: textMap[String(row.nameTextMapHash)] ?? null,
+    name: textMap[row.nameTextMapHash] ?? null,
   };
 }
 
 export function getTalentName(
   datamine: CharacterKitDatamine,
-  textMap: Readonly<Record<string, string>>,
+  textMap: Record<number, string | undefined>,
   talentId: number,
 ): GeneratedNamedText {
   const talent = datamine.talents.get(talentId);
@@ -180,6 +162,6 @@ export function getTalentName(
   }
 
   return {
-    name: resolveRequiredText(textMap, talent.nameTextMapHash, `AvatarTalent ${talentId} name`),
+    name: textMap[talent.nameTextMapHash]!,
   };
 }

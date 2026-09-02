@@ -19,7 +19,6 @@ import {
   getProudSkillName,
   getSkillText,
   getTalentName,
-  resolveRequiredText,
 } from "./datamine/character-text";
 import {
   getInherentProudSkillGroupIds,
@@ -116,18 +115,15 @@ const [rawCharacters, rawPromotions, growCurves, textMap, kitDatamine] = await P
   loadCharacterKitDatamine(),
 ]);
 
-function getCharacterKey(character: RawCharacter, textMap: Record<string, string>): string {
+function getCharacterKey(
+  character: RawCharacter,
+  textMap: Record<number, string | undefined>,
+): string {
   if (character.id in TRAVELER_ID_MAP) {
     return TRAVELER_ID_MAP[character.id as keyof typeof TRAVELER_ID_MAP];
   }
 
-  const name = resolveRequiredText(
-    textMap,
-    character.nameTextMapHash,
-    `Avatar ${character.id} name`,
-  );
-
-  return nameToKey(name);
+  return nameToKey(textMap[character.nameTextMapHash]!);
 }
 
 // function getGrowCurve(character: RawCharacter, growCurves: GrowCurves, propType: string): number[] {
@@ -253,7 +249,7 @@ function buildCharacterText(
   }
 
   return {
-    name: resolveRequiredText(textMap, character.nameTextMapHash, `Avatar ${character.id} name`),
+    name: textMap[character.nameTextMapHash]!,
     normal: buildSkillText(kitDatamine, normalId, params.normal.length),
     skill: buildSkillText(kitDatamine, skillId, params.skill.length),
     burst: buildSkillText(kitDatamine, burstId, params.burst.length),

@@ -209,13 +209,13 @@ function generateWeaponData(
 
 const generatedWeapons: GeneratedWeaponDatabase = Object.fromEntries(
   rawWeapons
-    .filter(
-      (weapon) => !!textMap[String(weapon.nameTextMapHash)] && !ID_BLACKLIST.includes(weapon.id),
-    )
-    .map((weapon) => {
-      const name = textMap[String(weapon.nameTextMapHash)];
+    .filter((weapon) => !ID_BLACKLIST.includes(weapon.id))
+    .flatMap((weapon) => {
+      const name = textMap[weapon.nameTextMapHash];
+      if (name === undefined) return [];
+
       const key = nameToKey(name);
-      return [key, generateWeaponData(weapon, rawWeaponPromotions, rawEquipAffixes, growCurves)];
+      return [[key, generateWeaponData(weapon, rawWeaponPromotions, rawEquipAffixes, growCurves)]];
     }),
 );
 
