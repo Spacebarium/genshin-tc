@@ -11,10 +11,9 @@ export type GeneratedTalentText = GeneratedNamedText & {
   /**
    * Indexed like the corresponding numeric generated talent parameters.
    *
-   * A parameter can have no game-provided label or participate in more than
-   * one displayed parameter row.
+   * Null means the game provides no display label for that numeric position.
    */
-  params: string[][];
+  params: (string | null)[];
 };
 
 export type GeneratedCharacterText = {

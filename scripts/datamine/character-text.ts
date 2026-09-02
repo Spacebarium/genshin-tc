@@ -4,7 +4,12 @@ import type {
   GeneratedTalentText,
 } from "@/engine/types/character-text";
 
-import type { CharacterKitDatamine, RawProudSkill } from "./load-character-kit-data";
+import type { CharacterKitDatamine } from "./load-character-kit-data";
+
+const PARAM_LABEL_OVERRIDES: Readonly<Record<string, string>> = {
+  // Citlali's Shield Duration and Itzpapa Duration both reference param4.
+  "10732:3": "Shield Duration / Itzpapa Duration",
+};
 
 export type ParsedParamDescription = {
   label: string;
@@ -45,33 +50,44 @@ export function parseParamDescription(text: string): ParsedParamDescription {
 }
 
 function buildParamLabels(
-  rows: readonly RawProudSkill[],
+  proudSkillGroupId: number,
+  paramDescList: readonly number[],
   textMap: Readonly<Record<string, string>>,
   paramCount: number,
-): { params: string[][]; skippedParamReferences: number } {
+): { params: (string | null)[]; skippedParamReferences: number } {
   const labels = Array.from({ length: paramCount }, () => new Set<string>());
   let skippedParamReferences = 0;
 
-  for (const row of rows) {
-    for (const hash of row.paramDescList) {
-      const description = textMap[String(hash)];
-      if (description === undefined) continue;
+  for (const hash of paramDescList) {
+    const description = textMap[String(hash)];
+    if (description === undefined) continue;
 
-      const parsed = parseParamDescription(description);
-      if (!parsed.label) continue;
+    const parsed = parseParamDescription(description);
+    if (!parsed.label) continue;
 
-      for (const paramIndex of parsed.paramIndices) {
-        if (paramIndex < 0 || paramIndex >= paramCount) {
-          skippedParamReferences++;
-        } else {
-          labels[paramIndex].add(parsed.label);
-        }
+    for (const paramIndex of parsed.paramIndices) {
+      if (paramIndex < 0 || paramIndex >= paramCount) {
+        skippedParamReferences++;
+      } else {
+        labels[paramIndex].add(parsed.label);
       }
     }
   }
 
   return {
-    params: labels.map((values) => [...values]),
+    params: labels.map((values, paramIndex) => {
+      if (values.size === 0) return null;
+      if (values.size === 1) return values.values().next().value!;
+
+      const override = PARAM_LABEL_OVERRIDES[`${proudSkillGroupId}:${paramIndex}`];
+      if (override !== undefined) return override;
+
+      throw new Error(
+        `Multiple labels for Proud Skill group ${proudSkillGroupId} param ${paramIndex + 1}: ${[
+          ...values,
+        ].join(", ")}`,
+      );
+    }),
     skippedParamReferences,
   };
 }
@@ -94,7 +110,18 @@ export function getSkillText(
 
   const name = resolveRequiredText(textMap, skill.nameTextMapHash, `AvatarSkill ${skillId} name`);
   const rows = datamine.proudSkillsByGroup.get(skill.proudSkillGroupId) ?? [];
-  const { params, skippedParamReferences } = buildParamLabels(rows, textMap, paramCount);
+  const firstRow = rows[0];
+
+  if (!firstRow) {
+    throw new Error(`Missing Proud Skill group ${skill.proudSkillGroupId}`);
+  }
+
+  const { params, skippedParamReferences } = buildParamLabels(
+    skill.proudSkillGroupId,
+    firstRow.paramDescList,
+    textMap,
+    paramCount,
+  );
 
   return {
     text: {
