@@ -3,24 +3,26 @@ import type { CharacterSheet } from "@/engine/sheets/types";
 
 import type { AttackCategory, AttackDefinition, TalentKey } from "@/engine/types/core";
 import { characterText, characters, type CharacterKey } from "@/engine/sheets/generated-data";
+import { makeId } from "@/engine/sheets/id";
 
 const key = "bennett" satisfies CharacterKey;
+const id = makeId(key);
 const data = characters[key];
 const text = characterText[key];
 
 function attack(
+  attackId: string,
   name: string | null,
   category: AttackCategory,
   talent: TalentKey,
   paramIndex: number,
-  variant?: string,
 ): AttackDefinition {
   if (name === null) {
     throw new Error(`Missing Bennett attack name`);
   }
 
   return {
-    id: [key, talent, paramIndex, variant].filter((part) => part !== undefined).join(":"),
+    id: id(attackId),
     name,
     element:
       category === "normal" || category === "charged" || category === "plunge"
@@ -32,28 +34,28 @@ function attack(
   };
 }
 
-const attacks: readonly AttackDefinition[] = [
-  attack(text.normal.params[0], "normal", "normal", 0),
-  attack(text.normal.params[1], "normal", "normal", 1),
-  attack(text.normal.params[2], "normal", "normal", 2),
-  attack(text.normal.params[3], "normal", "normal", 3),
-  attack(text.normal.params[4], "normal", "normal", 4),
-  attack("Charged Attack DMG (1)", "charged", "normal", 5),
-  attack("Charged Attack DMG (2)", "charged", "normal", 6),
-  attack(text.normal.params[8], "plunge", "normal", 8),
-  attack("Low Plunge DMG", "plunge", "normal", 9),
-  attack("High Plunge DMG", "plunge", "normal", 10),
+const attacks = [
+  attack("n1", text.normal.params[0], "normal", "normal", 0),
+  attack("n2", text.normal.params[1], "normal", "normal", 1),
+  attack("n3", text.normal.params[2], "normal", "normal", 2),
+  attack("n4", text.normal.params[3], "normal", "normal", 3),
+  attack("n5", text.normal.params[4], "normal", "normal", 4),
+  attack("ca_1", "Charged Attack DMG (1)", "charged", "normal", 5),
+  attack("ca_2", "Charged Attack DMG (2)", "charged", "normal", 6),
+  attack("plunge", text.normal.params[8], "plunge", "normal", 8),
+  attack("plunge_low", "Low Plunge DMG", "plunge", "normal", 9),
+  attack("plunge_high", "High Plunge DMG", "plunge", "normal", 10),
 
-  attack("Press DMG", "skill", "skill", 0),
-  attack("Charge Level 1 DMG (1)", "skill", "skill", 1),
-  attack("Charge Level 1 DMG (2)", "skill", "skill", 2),
-  attack("Charge Level 2 DMG (1)", "skill", "skill", 3),
-  attack("Charge Level 2 DMG (2)", "skill", "skill", 4),
-  attack(text.skill.params[5], "skill", "skill", 5),
+  attack("skill_press", "Press DMG", "skill", "skill", 0),
+  attack("skill_hold1_1", "Charge Level 1 DMG (1)", "skill", "skill", 1),
+  attack("skill_hold1_2", "Charge Level 1 DMG (2)", "skill", "skill", 2),
+  attack("skill_hold2_1", "Charge Level 2 DMG (1)", "skill", "skill", 3),
+  attack("skill_hold2_2", "Charge Level 2 DMG (2)", "skill", "skill", 4),
+  attack("skill_explosion", text.skill.params[5], "skill", "skill", 5),
 
-  attack(text.burst.params[0], "burst", "burst", 0),
+  attack("burst", text.burst.params[0], "burst", "burst", 0),
   {
-    id: "bennett-c4-additional-attack",
+    id: id("c4_dmg"),
     name: `${text.c4.name} DMG`,
     element: "pyro",
     category: "skill",
@@ -61,16 +63,15 @@ const attacks: readonly AttackDefinition[] = [
     baseDamageScalings: [talentDamageScaling("atk", "skill", data.params.skill[2])],
     baseDamageMultiplier: constant(data.params.c4[0]),
   },
-];
+] as const satisfies readonly AttackDefinition[];
 
 const effects = [
   {
-    id: "bennett-inspiration-field",
+    id: id("burst_atk"),
     name: "Inspiration Field",
     application: "selected",
     contributions: [
       {
-        id: "bennett-inspiration-field-atk",
         label: "ATK Bonus",
         target: "flatAtk",
         value: prod(
@@ -86,12 +87,11 @@ const effects = [
     },
   },
   {
-    id: "bennett-c1-grand-expectation",
+    id: id("c1_atk"),
     name: text.c1.name,
     application: "selected",
     contributions: [
       {
-        id: "bennett-c1-grand-expectation-atk",
         label: "Additional ATK Bonus",
         target: "flatAtk",
         value: prod(stat("effect-owner", "baseAtk"), constant(data.params.c1[0])),
@@ -99,12 +99,11 @@ const effects = [
     ],
   },
   {
-    id: "bennett-c2-impasse-conqueror",
+    id: id("c2_er"),
     name: text.c2.name,
     application: "owner",
     contributions: [
       {
-        id: "bennett-c2-impasse-conqueror-energy-recharge",
         label: "Energy Recharge",
         target: "energyRecharge",
         value: constant(data.params.c2[1]),
@@ -112,12 +111,11 @@ const effects = [
     ],
   },
   {
-    id: "bennett-c6-fire-ventures-with-me",
+    id: id("c6_pyrodmgbonus"),
     name: text.c6.name,
     application: "selected",
     contributions: [
       {
-        id: "bennett-c6-fire-ventures-with-me-pyro-damage",
         label: "Pyro DMG Bonus",
         target: "pyroDamageBonus",
         value: constant(data.params.c6[0]),

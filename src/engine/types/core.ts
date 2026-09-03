@@ -353,7 +353,6 @@ export type ContributionTarget =
  * - other external flat-damage effects
  */
 export type Contribution = {
-  id?: string;
   label?: string;
 
   target: ContributionTarget;

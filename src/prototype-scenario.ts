@@ -58,7 +58,6 @@ export const prototypeScenario: Scenario = {
         application: "selected",
         contributions: [
           {
-            id: "inspiration-atk",
             label: "Inspiration Field",
             target: "flatAtk",
             value: {
