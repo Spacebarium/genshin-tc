@@ -1,5 +1,7 @@
 import { calculateAttackDamage, calculateDamage } from "@/engine/calculation/calculate-damage";
 import { matchesApplicability } from "@/engine/calculation/matches-applicability";
+import { meetsConstellationRequirement } from "@/engine/calculation/meets-constellation-requirement";
+import { resolveAttackElement } from "@/engine/calculation/resolve-attack-element";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import type {
   AttackDamageInstance,
@@ -26,11 +28,26 @@ function isActive(period: EffectPeriod, time: number): boolean {
   return period.startsAt <= time && time < period.endsAt;
 }
 
+function findPeriodProvider(scenario: Scenario, period: EffectPeriod): CharacterBuild | undefined {
+  if (period.providerId === undefined) return undefined;
+  const provider = scenario.characters.find(({ id }) => id === period.providerId);
+  if (!provider) {
+    throw new Error(`Effect provider "${period.providerId}" was not found in scenario`);
+  }
+  return provider;
+}
+
 export function resolveAvailableEffectsAt(
   scenario: Scenario,
   time: number,
 ): readonly EffectPeriod[] {
-  return scenario.effects.filter((period) => isActive(period, time));
+  return scenario.effects.filter((period) => {
+    if (!isActive(period, time)) return false;
+    return meetsConstellationRequirement(
+      period.definition.minConstellation,
+      findPeriodProvider(scenario, period),
+    );
+  });
 }
 
 export function resolveOnFieldCharacterAt(scenario: Scenario, time: number): CharacterBuild {
@@ -54,16 +71,14 @@ export function resolveSelectableEffectsForHit(
   scenario: Scenario,
   hit: Hit,
 ): readonly EffectPeriod[] {
-  const owner = scenario.characters.find((character) => character.id === hit.ownerId);
-
-  if (!owner) {
-    throw new Error(`Character "${hit.ownerId}" was not found in scenario`);
-  }
+  const state = resolveScenarioStateAt(scenario, hit.at, hit.ownerId, hit.selectedEffectIds);
+  const owner = findCharacter(state, hit.ownerId);
 
   const instance: AttackDamageInstance = {
     type: "attack",
-    owner: { ...owner, activeEffects: [] },
+    owner,
     ...hit.attack,
+    element: resolveAttackElement(state, owner, hit.attack, hit.infusionEffectId),
   };
 
   return resolveAvailableEffectsAt(scenario, hit.at).filter(
@@ -107,6 +122,17 @@ function resolveSelectedEffectPeriods(
 
     if (period.definition.application !== "selected") {
       throw new Error(`Effect period "${id}" is automatic and must not be selected`);
+    }
+
+    if (
+      !meetsConstellationRequirement(
+        period.definition.minConstellation,
+        findPeriodProvider(scenario, period),
+      )
+    ) {
+      throw new Error(
+        `Effect period "${id}" requires constellation ${period.definition.minConstellation}`,
+      );
     }
 
     return period;
@@ -275,6 +301,7 @@ export function calculateScenario(scenario: Scenario) {
       type: "attack",
       owner,
       ...hit.attack,
+      element: resolveAttackElement(hitState, owner, hit.attack, hit.infusionEffectId),
     };
 
     const evaluation: AttackEvaluationContext = {

@@ -280,6 +280,7 @@ export type AttackDefinition = {
    * Reaction Additive Base DMG.
    */
   additiveBaseDamage?: ValueExpression;
+  minConstellation?: number;
 };
 
 // ============================================================================
@@ -360,6 +361,7 @@ export type Contribution = {
   extra?: true;
   condition?: Condition;
   appliesTo?: Applicability;
+  minConstellation?: number;
 };
 
 // ============================================================================
@@ -369,6 +371,8 @@ export type Contribution = {
 export type InfusionProperty = {
   type: "infusion";
   element: DamageElement;
+  categories: readonly AttackCategory[];
+  minConstellation?: number;
 };
 
 export type EffectProperty = InfusionProperty;
@@ -377,25 +381,14 @@ export type EffectProperty = InfusionProperty;
 // 10. Effects
 // ============================================================================
 
-/**
- * An Effect is an active rule, not necessarily a "buff".
- *
- * Examples:
- * - Bennett's Inspiration Field
- * - Shenhe's Icy Quill
- * - VV resistance reduction
- * - Hunter's Path Tireless Hunt
- * - Song of Days Past
- * - an infusion
- *
- * Timing/duration is not part of the EffectDefinition.
- * The scenario/timeline decides whether an effect is active.
- */
 export type EffectApplication = "owner" | "party" | "selected";
 
 export type EffectTiming = {
+  /** Nominal interval at which the recipient effect is reapplied or refreshed. */
   applicationInterval?: number;
-  grantedDuration?: number;
+  /** Time a periodically granted recipient effect remains after its last application. */
+  lingerDuration?: number;
+  /** Whether hitlag can extend that lingering recipient effect. */
   hitlagExtendable?: boolean;
 };
 
@@ -425,7 +418,10 @@ export type EffectDefinition = {
   inputs?: readonly EffectInputDefinition[];
   contributions?: readonly Contribution[];
   properties?: readonly EffectProperty[];
+  /** Nominal primary duration for authoring/UI defaults; scenario periods remain authoritative. */
+  duration?: number;
   timing?: EffectTiming;
+  minConstellation?: number;
 };
 
 // ============================================================================
@@ -500,17 +496,14 @@ export type ValueResolutionContext = {
 export type Attack = {
   definition: AttackDefinition;
   reaction?: HitReaction;
-  /**
-   * Final element of this particular damage instance,
-   * after infusion/conversion has been resolved.
-   */
-  element: DamageElement;
   inputs: AttackInputState;
 };
 
 export type AttackDamageInstance = Attack & {
   type: "attack";
   owner: CharacterState;
+  /** Final element after infusion resolution. */
+  element: DamageElement;
 };
 
 export type TransformativeReactionDamageInstance = {

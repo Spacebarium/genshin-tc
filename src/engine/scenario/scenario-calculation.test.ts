@@ -22,7 +22,6 @@ const pyroAttack: Attack = {
     damageFormula: { type: "standard" },
     baseDamageScalings: [{ stat: "atk", multiplier: { type: "constant", value: 1 } }],
   },
-  element: "pyro",
   inputs: {},
 };
 
@@ -54,7 +53,9 @@ function hit(
   id: string,
   ownerId: string,
   at: number,
-  options: Partial<Pick<Hit, "snapshotId" | "selectedEffectIds" | "attack">> = {},
+  options: Partial<
+    Pick<Hit, "snapshotId" | "selectedEffectIds" | "attack" | "infusionEffectId">
+  > = {},
 ): Hit {
   return {
     id,
@@ -62,6 +63,7 @@ function hit(
     at,
     attack: options.attack ?? pyroAttack,
     snapshotId: options.snapshotId,
+    infusionEffectId: options.infusionEffectId,
     selectedEffectIds: options.selectedEffectIds ?? [],
   };
 }
@@ -96,6 +98,39 @@ function activeEffectsFor(
     ({ id }) => id === characterId,
   )!.activeEffects;
 }
+
+describe("effect definition metadata", () => {
+  it("does not constrain authored period uptime to definition duration", () => {
+    const definition = { ...statEffect("short", "party", "flatAtk", 1), duration: 2 };
+    const testScenario = scenario({
+      effects: [period("long-period", definition, "bennett", 0, 10)],
+    });
+
+    expect(resolveAvailableEffectsAt(testScenario, 9)).toHaveLength(1);
+  });
+
+  it("excludes a whole effect below its constellation requirement", () => {
+    const definition = {
+      ...statEffect("c2", "owner", "flatAtk", 1),
+      minConstellation: 2,
+    };
+    const effect = period("c2-period", definition, "bennett");
+
+    expect(resolveAvailableEffectsAt(scenario({ effects: [effect] }), 1)).toHaveLength(0);
+
+    const bennettC2 = { ...makeCharacter("bennett"), constellation: 2 };
+    expect(
+      resolveAvailableEffectsAt(
+        scenario({
+          characters: [bennettC2],
+          effects: [effect],
+          onField: [{ from: 0, characterId: "bennett" }],
+        }),
+        1,
+      ),
+    ).toHaveLength(1);
+  });
+});
 
 describe("scenario duration and on-field state", () => {
   const onField = [
@@ -319,7 +354,6 @@ describe("selectable effects for hits", () => {
   const cryoAttack: Attack = {
     ...pyroAttack,
     definition: { ...pyroAttack.definition, id: "cryo-hit", element: "cryo" },
-    element: "cryo",
   };
 
   it("offers an active selected effect when one of its contributions applies to the hit", () => {
@@ -455,7 +489,6 @@ describe("nested provider stats and applicability", () => {
   const cryoAttack: Attack = {
     ...pyroAttack,
     definition: { ...pyroAttack.definition, id: "cryo-hit", element: "cryo" },
-    element: "cryo",
   };
 
   it("lets selected Quill read Shenhe's current party-buffed ATK", () => {

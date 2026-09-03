@@ -233,4 +233,26 @@ describe("StatResolver", () => {
     expect(resolveStatModifiers(context, context.party[0], "flatAtk")).toEqual([]);
     expect(createStatResolver(context, context.party[0]).read(context.party[0], "atk")).toBe(100);
   });
+
+  it("gates individual contributions by the provider's constellation", () => {
+    const effect = makeEffect([
+      { target: "flatAtk", value: { type: "constant", value: 100 } },
+      {
+        target: "flatAtk",
+        value: { type: "constant", value: 20 },
+        minConstellation: 1,
+      },
+    ]);
+
+    const c0 = makeContext([makeCharacter("bennett"), makeCharacter("recipient")], [effect], 1, 0);
+    expect(resolveStatModifiers(c0, c0.party[1], "flatAtk").map(({ value }) => value)).toEqual([
+      100,
+    ]);
+
+    const bennettC1 = { ...makeCharacter("bennett"), constellation: 1 };
+    const c1 = makeContext([bennettC1, makeCharacter("recipient")], [effect], 1, 0);
+    expect(resolveStatModifiers(c1, c1.party[1], "flatAtk").map(({ value }) => value)).toEqual([
+      100, 20,
+    ]);
+  });
 });

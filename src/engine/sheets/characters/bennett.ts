@@ -62,14 +62,16 @@ const attacks = [
     damageFormula: { type: "standard" },
     baseDamageScalings: [talentDamageScaling("atk", "skill", data.params.skill[2])],
     baseDamageMultiplier: constant(data.params.c4[0]),
+    minConstellation: 4,
   },
 ] as const satisfies readonly AttackDefinition[];
 
 const effects = [
   {
-    id: id("burst_atk"),
+    id: id("burst_field"),
     name: "Inspiration Field",
     application: "selected",
+    duration: data.params.burst[4][1],
     contributions: [
       {
         label: "ATK Bonus",
@@ -79,29 +81,39 @@ const effects = [
           talent("effect-owner", "burst", data.params.burst[3]),
         ),
       },
-    ],
-    timing: {
-      applicationInterval: 1,
-      grantedDuration: 2.1,
-      hitlagExtendable: true,
-    },
-  },
-  {
-    id: id("c1_atk"),
-    name: text.c1.name,
-    application: "selected",
-    contributions: [
       {
+        minConstellation: 1,
         label: "Additional ATK Bonus",
         target: "flatAtk",
         value: prod(stat("effect-owner", "baseAtk"), constant(data.params.c1[0])),
       },
+      {
+        minConstellation: 6,
+        label: "Pyro DMG Bonus",
+        target: "pyroDamageBonus",
+        value: constant(data.params.c6[0]),
+      },
     ],
+    // Bennett C6 is also weapon-class restricted. CharacterBuild does not yet expose weapon type.
+    properties: [
+      {
+        type: "infusion",
+        element: "pyro",
+        categories: ["normal", "charged", "plunge"],
+        minConstellation: 6,
+      },
+    ],
+    timing: {
+      applicationInterval: 1,
+      lingerDuration: 2.1,
+      hitlagExtendable: true,
+    },
   },
   {
     id: id("c2_er"),
     name: text.c2.name,
     application: "owner",
+    minConstellation: 2,
     contributions: [
       {
         label: "Energy Recharge",
@@ -109,19 +121,6 @@ const effects = [
         value: constant(data.params.c2[1]),
       },
     ],
-  },
-  {
-    id: id("c6_pyrodmgbonus"),
-    name: text.c6.name,
-    application: "selected",
-    contributions: [
-      {
-        label: "Pyro DMG Bonus",
-        target: "pyroDamageBonus",
-        value: constant(data.params.c6[0]),
-      },
-    ],
-    properties: [{ type: "infusion", element: "pyro" }],
   },
 ] as const satisfies CharacterSheet["effects"];
 

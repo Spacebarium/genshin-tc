@@ -11,6 +11,7 @@ import type {
 
 import { matchesCondition } from "./matches-condition";
 import { resolveValue } from "./resolve-value";
+import { meetsConstellationRequirement } from "./meets-constellation-requirement";
 import {
   findEffectProvider,
   getContributionResolutionKind,
@@ -37,6 +38,8 @@ function resolveStatModifiersWithResolver(
 ): ResolvedContribution[] {
   const resolved: ResolvedContribution[] = [];
 
+  // Resolution necessarily combines target, mode, condition, applicability, and build gates.
+  // eslint-disable-next-line complexity
   function resolveEffect(effect: ResolvedEffect): void {
     const effectOwner = findEffectProvider(context, effect);
     const valueContext: ValueResolutionContext = {
@@ -46,7 +49,10 @@ function resolveStatModifiersWithResolver(
       stats: statResolver,
     };
 
+    if (!meetsConstellationRequirement(effect.definition.minConstellation, effectOwner)) return;
+
     for (const contribution of effect.definition.contributions ?? []) {
+      if (!meetsConstellationRequirement(contribution.minConstellation, effectOwner)) continue;
       if (getContributionResolutionKind(contribution) !== "property") continue;
       if (contribution.target !== stat) continue;
       if (mode === "non-extra" && contribution.extra) continue;
