@@ -59,9 +59,7 @@ const attacks: readonly AttackDefinition[] = [
     category: "skill",
     damageFormula: { type: "standard" },
     baseDamageScalings: [talentDamageScaling("atk", "skill", data.params.skill[2])],
-    formulaModifiers: {
-      baseDamageMultiplier: constant(data.params.c4[0]),
-    },
+    baseDamageMultiplier: constant(data.params.c4[0]),
   },
 ];
 

@@ -223,11 +223,9 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
 
     it("applies intrinsic base damage multiplier", () => {
       const attack = makeAttack({
-        formulaModifiers: {
-          baseDamageMultiplier: {
-            type: "constant",
-            value: 1.6,
-          },
+        baseDamageMultiplier: {
+          type: "constant",
+          value: 1.6,
         },
       });
 
@@ -243,11 +241,9 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
 
     it("multiplies intrinsic and contextual base damage multipliers", () => {
       const attack = makeAttack({
-        formulaModifiers: {
-          baseDamageMultiplier: {
-            type: "constant",
-            value: 2.2,
-          },
+        baseDamageMultiplier: {
+          type: "constant",
+          value: 2.2,
         },
       });
 
@@ -272,11 +268,9 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
 
     it("adds intrinsic and contextual additive base damage", () => {
       const attack = makeAttack({
-        formulaModifiers: {
-          additiveBaseDamage: {
-            type: "constant",
-            value: 100,
-          },
+        additiveBaseDamage: {
+          type: "constant",
+          value: 100,
         },
       });
 

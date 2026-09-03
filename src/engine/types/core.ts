@@ -257,7 +257,14 @@ export type AttackDamageFormula = StandardDamageFormula | DirectSpecialReactionD
  * - Navia's Ceremonial Crystalshot multiplier based on shardshots that hit
  * - intrinsic additive base damage defined directly by an attack/talent
  */
-export type AttackFormulaModifiers = {
+export type AttackDefinition = {
+  id: string;
+  name: string;
+  element: DamageElement;
+  category: AttackCategory | null;
+  damageFormula: AttackDamageFormula;
+  baseDamageScalings: readonly BaseDamageScaling[];
+
   /**
    * Multiplies the MV/stat-derived portion before additive base damage.
    *
@@ -273,16 +280,6 @@ export type AttackFormulaModifiers = {
    * Reaction Additive Base DMG.
    */
   additiveBaseDamage?: ValueExpression;
-};
-
-export type AttackDefinition = {
-  id: string;
-  name: string;
-  element: DamageElement;
-  category: AttackCategory | null;
-  damageFormula: AttackDamageFormula;
-  baseDamageScalings: readonly BaseDamageScaling[];
-  formulaModifiers?: AttackFormulaModifiers;
 };
 
 // ============================================================================

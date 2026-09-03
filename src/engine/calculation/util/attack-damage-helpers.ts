@@ -40,7 +40,7 @@ export function resolveAttackBaseDamageMultiplier(
   attackStatResolver: StatResolver,
 ): number {
   const context = createAttackValueContext(instance, attackStatResolver);
-  const expression = instance.definition.formulaModifiers?.baseDamageMultiplier;
+  const expression = instance.definition.baseDamageMultiplier;
   const intrinsic = expression === undefined ? 1 : resolveValue(expression, context);
   const contextual = multiplyContributions(contributions, "baseDamageMultiplier");
 
@@ -51,7 +51,7 @@ export function resolveAttackIntrinsicAdditiveBaseDamage(
   instance: AttackDamageInstance,
   attackStatResolver: StatResolver,
 ): number {
-  const expression = instance.definition.formulaModifiers?.additiveBaseDamage;
+  const expression = instance.definition.additiveBaseDamage;
 
   return expression === undefined
     ? 0

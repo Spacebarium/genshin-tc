@@ -297,11 +297,9 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
             },
           },
         ],
-        formulaModifiers: {
-          baseDamageMultiplier: {
-            type: "constant",
-            value: 2,
-          },
+        baseDamageMultiplier: {
+          type: "constant",
+          value: 2,
         },
       });
 
@@ -336,14 +334,12 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
 
     it("adds intrinsic additive damage to reaction additive contributions", () => {
       const attack = makeAttack("lunar-charged", {
-        formulaModifiers: {
-          additiveBaseDamage: {
-            type: "product",
-            factors: [
-              { type: "stat", subject: "damage-owner", stat: "atk" },
-              { type: "constant", value: 0.1 },
-            ],
-          },
+        additiveBaseDamage: {
+          type: "product",
+          factors: [
+            { type: "stat", subject: "damage-owner", stat: "atk" },
+            { type: "constant", value: 0.1 },
+          ],
         },
       });
 
