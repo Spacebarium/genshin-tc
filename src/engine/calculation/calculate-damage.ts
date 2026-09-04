@@ -7,7 +7,7 @@ import { calculateStandardDamage } from "@/engine/calculation/calculate-standard
 import { calculateTransformativeReactionDamage } from "@/engine/calculation/calculate-transformative-reaction-damage";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import { resolveActiveContributions } from "@/engine/calculation/resolve-active-contributions";
-import { isAttackAvailable } from "@/engine/calculation/resolve-attack-element";
+import { isAttackAvailable } from "@/engine/calculation/attack-element";
 import { assertNever } from "@/engine/calculation/util/resolver-helpers";
 import type {
   AttackEvaluationContext,

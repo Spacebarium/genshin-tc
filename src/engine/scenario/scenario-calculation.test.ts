@@ -22,6 +22,7 @@ const pyroAttack: Attack = {
     damageFormula: { type: "standard" },
     baseDamageScalings: [{ stat: "atk", multiplier: { type: "constant", value: 1 } }],
   },
+  element: "pyro",
   inputs: {},
 };
 
@@ -53,9 +54,7 @@ function hit(
   id: string,
   ownerId: string,
   at: number,
-  options: Partial<
-    Pick<Hit, "snapshotId" | "selectedEffectIds" | "attack" | "infusionEffectId">
-  > = {},
+  options: Partial<Pick<Hit, "snapshotId" | "selectedEffectIds" | "attack">> = {},
 ): Hit {
   return {
     id,
@@ -63,7 +62,6 @@ function hit(
     at,
     attack: options.attack ?? pyroAttack,
     snapshotId: options.snapshotId,
-    infusionEffectId: options.infusionEffectId,
     selectedEffectIds: options.selectedEffectIds ?? [],
   };
 }
@@ -354,6 +352,7 @@ describe("selectable effects for hits", () => {
   const cryoAttack: Attack = {
     ...pyroAttack,
     definition: { ...pyroAttack.definition, id: "cryo-hit", element: "cryo" },
+    element: "cryo",
   };
 
   it("offers an active selected effect when one of its contributions applies to the hit", () => {
@@ -489,6 +488,7 @@ describe("nested provider stats and applicability", () => {
   const cryoAttack: Attack = {
     ...pyroAttack,
     definition: { ...pyroAttack.definition, id: "cryo-hit", element: "cryo" },
+    element: "cryo",
   };
 
   it("lets selected Quill read Shenhe's current party-buffed ATK", () => {

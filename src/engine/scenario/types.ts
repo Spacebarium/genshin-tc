@@ -14,7 +14,6 @@ export type Hit = {
   ownerId: string;
   at: number;
   attack: Attack;
-  infusionEffectId?: string;
   snapshotId?: string;
   selectedEffectIds: readonly string[];
 };

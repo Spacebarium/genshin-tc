@@ -1,7 +1,7 @@
 import { calculateAttackDamage, calculateDamage } from "@/engine/calculation/calculate-damage";
 import { matchesApplicability } from "@/engine/calculation/matches-applicability";
 import { meetsConstellationRequirement } from "@/engine/calculation/meets-constellation-requirement";
-import { resolveAttackElement } from "@/engine/calculation/resolve-attack-element";
+import { isAttackAvailable } from "@/engine/calculation/attack-element";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import type {
   AttackDamageInstance,
@@ -71,14 +71,23 @@ export function resolveSelectableEffectsForHit(
   scenario: Scenario,
   hit: Hit,
 ): readonly EffectPeriod[] {
-  const state = resolveScenarioStateAt(scenario, hit.at, hit.ownerId, hit.selectedEffectIds);
-  const owner = findCharacter(state, hit.ownerId);
+  const owner = scenario.characters.find((character) => character.id === hit.ownerId);
+
+  if (!owner) {
+    throw new Error(`Character "${hit.ownerId}" was not found in scenario`);
+  }
+
+  const ownerState = { ...owner, activeEffects: [] };
+  if (!isAttackAvailable(hit.attack, ownerState)) {
+    throw new Error(
+      `Attack "${hit.attack.definition.id}" requires constellation ${hit.attack.definition.minConstellation}`,
+    );
+  }
 
   const instance: AttackDamageInstance = {
     type: "attack",
-    owner,
+    owner: ownerState,
     ...hit.attack,
-    element: resolveAttackElement(state, owner, hit.attack, hit.infusionEffectId),
   };
 
   return resolveAvailableEffectsAt(scenario, hit.at).filter(
@@ -301,7 +310,6 @@ export function calculateScenario(scenario: Scenario) {
       type: "attack",
       owner,
       ...hit.attack,
-      element: resolveAttackElement(hitState, owner, hit.attack, hit.infusionEffectId),
     };
 
     const evaluation: AttackEvaluationContext = {

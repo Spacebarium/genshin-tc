@@ -10,27 +10,64 @@ const id = makeId(key);
 const data = characters[key];
 const text = characterText[key];
 
-function attack(
-  attackId: string,
-  name: string | null,
-  category: AttackCategory,
-  talent: TalentKey,
-  paramIndex: number,
-): AttackDefinition {
-  if (name === null) {
-    throw new Error(`Missing Bennett attack name`);
-  }
+let a = 0,
+  s = 0,
+  b = 0;
 
+const dm = {
+  normal: {
+    dmg1: data.params.normal[a++],
+    dmg2: data.params.normal[a++],
+    dmg3: data.params.normal[a++],
+    dmg4: data.params.normal[a++],
+    dmg5: data.params.normal[a++],
+  },
+  charged: {
+    dmg1: data.params.normal[a++],
+    dmg2: data.params.normal[a++],
+    stamina: data.params.normal[a++],
+  },
+  plunge: {
+    collision: data.params.normal[a++],
+    low: data.params.normal[a++],
+    high: data.params.normal[a],
+  },
+  skill: {
+    press: data.params.skill[s++],
+    hold1_1: data.params.skill[s++],
+    hold1_2: data.params.skill[s++],
+    hold2_1: data.params.skill[s++],
+    hold2_2: data.params.skill[s++],
+    explosion: data.params.skill[s],
+    // cd press
+    // cd hold1
+    // cd hold2
+  },
+  burst: {
+    dmg: data.params.burst[b++],
+    healMult: data.params.burst[b++],
+    healFlat: data.params.burst[b++],
+    atkBonusMult: data.params.burst[b++],
+    duration: data.params.burst[b++],
+    cd: data.params.burst[b++],
+    cost: data.params.burst[b],
+  },
+} as const;
+
+function atk(
+  attackId: string,
+  attackCategory: AttackCategory,
+  talentKey: TalentKey,
+  param: number,
+  name?: string,
+): AttackDefinition {
   return {
     id: id(attackId),
-    name,
-    element:
-      category === "normal" || category === "charged" || category === "plunge"
-        ? "physical"
-        : "pyro",
-    category,
+    name: name ?? text[talentKey].params[param]!,
+    element: ["normal", "charged", "plunge"].includes(attackCategory) ? "physical" : "pyro",
+    category: attackCategory,
     damageFormula: { type: "standard" },
-    baseDamageScalings: [talentDamageScaling("atk", talent, data.params[talent][paramIndex])],
+    baseDamageScalings: [talentDamageScaling("atk", talentKey, data.params[talentKey][param])],
   };
 }
 
@@ -94,19 +131,17 @@ const effects = [
         value: constant(data.params.c6[0]),
       },
     ],
-    // Bennett C6 is also weapon-class restricted. CharacterBuild does not yet expose weapon type.
+
     properties: [
       {
         type: "infusion",
         element: "pyro",
-        categories: ["normal", "charged", "plunge"],
         minConstellation: 6,
       },
     ],
     timing: {
       applicationInterval: 1,
-      lingerDuration: 2.1,
-      hitlagExtendable: true,
+      grantDuration: 2.1,
     },
   },
   {
@@ -131,3 +166,27 @@ export const bennettSheet = {
   attacks,
   effects,
 } as const satisfies CharacterSheet;
+
+function attack(
+  attackId: string,
+  name: string | null,
+  category: AttackCategory,
+  talent: TalentKey,
+  paramIndex: number,
+): AttackDefinition {
+  if (name === null) {
+    throw new Error(`Missing Bennett attack name`);
+  }
+
+  return {
+    id: id(attackId),
+    name,
+    element:
+      category === "normal" || category === "charged" || category === "plunge"
+        ? "physical"
+        : "pyro",
+    category,
+    damageFormula: { type: "standard" },
+    baseDamageScalings: [talentDamageScaling("atk", talent, data.params[talent][paramIndex])],
+  };
+}

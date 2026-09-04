@@ -371,11 +371,17 @@ export type Contribution = {
 export type InfusionProperty = {
   type: "infusion";
   element: DamageElement;
+  minConstellation?: number;
+};
+
+export type ConversionProperty = {
+  type: "conversion";
+  element: DamageElement;
   categories: readonly AttackCategory[];
   minConstellation?: number;
 };
 
-export type EffectProperty = InfusionProperty;
+export type EffectProperty = InfusionProperty | ConversionProperty;
 
 // ============================================================================
 // 10. Effects
@@ -383,13 +389,11 @@ export type EffectProperty = InfusionProperty;
 
 export type EffectApplication = "owner" | "party" | "selected";
 
+// this exists because of deployable fields like Bennett Q, Gorou Q, which instead apply effects throughout the field's lifetime
 export type EffectTiming = {
-  /** Nominal interval at which the recipient effect is reapplied or refreshed. */
+  grantDuration: number;
   applicationInterval?: number;
-  /** Time a periodically granted recipient effect remains after its last application. */
-  lingerDuration?: number;
-  /** Whether hitlag can extend that lingering recipient effect. */
-  hitlagExtendable?: boolean;
+  applicationOffset?: number;
 };
 
 export type ToggleInputDefinition = {
@@ -418,17 +422,10 @@ export type EffectDefinition = {
   inputs?: readonly EffectInputDefinition[];
   contributions?: readonly Contribution[];
   properties?: readonly EffectProperty[];
-  /** Nominal primary duration for authoring/UI defaults; scenario periods remain authoritative. */
-  duration?: number;
+  duration?: number; // defaulted and editable, until i make a proper effect duration system
   timing?: EffectTiming;
   minConstellation?: number;
 };
-
-// ============================================================================
-// 11. Character state
-// ============================================================================
-
-export type TalentLevels = Record<TalentKey, number>;
 
 // ============================================================================
 // 12. Enemy calculation state
@@ -455,7 +452,7 @@ export type CharacterBuild = {
   id: string;
   level: number;
   constellation: number;
-  talentLevels: TalentLevels;
+  talentLevels: Record<TalentKey, number>;
   weapon: {
     refinement: number;
   };
@@ -496,14 +493,14 @@ export type ValueResolutionContext = {
 export type Attack = {
   definition: AttackDefinition;
   reaction?: HitReaction;
+  /** Final element of this hit after any applicable infusion or conversion. */
+  element: DamageElement;
   inputs: AttackInputState;
 };
 
 export type AttackDamageInstance = Attack & {
   type: "attack";
   owner: CharacterState;
-  /** Final element after infusion resolution. */
-  element: DamageElement;
 };
 
 export type TransformativeReactionDamageInstance = {

@@ -391,11 +391,8 @@ function generateTravelerCharacters(
     number,
   ][]) {
     const depotId = candidateDepots[depotIndex];
-
     if (!depotId) continue;
-
     const depot = kitDatamine.skillDepots.get(depotId);
-
     if (!depot) {
       throw new Error(`Missing Traveler skill depot ${depotId}`);
     }
