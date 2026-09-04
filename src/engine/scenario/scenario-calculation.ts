@@ -1,4 +1,7 @@
 import { calculateAttackDamage, calculateDamage } from "@/engine/calculation/calculate-damage";
+import { isInfusibleAttack, matchesAttackApplicability } from "@/engine/calculation/attack-element";
+import { matchesCondition } from "@/engine/calculation/matches-condition";
+import type { DamageElement } from "@/engine/constants/elements";
 import { meetsConstellationRequirement } from "@/engine/calculation/meets-constellation-requirement";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import type {
@@ -7,6 +10,7 @@ import type {
   CharacterBuild,
   CharacterState,
   DamageResult,
+  ElementOverride,
   ResolvedEffect,
   SpecialReactionProcDamageInstance,
   StatResolutionContext,
@@ -35,7 +39,7 @@ function findPeriodProvider(scenario: Scenario, period: EffectPeriod): Character
   return provider;
 }
 
-export function resolveAvailableEffectsAt(
+export function resolveActiveEffectPeriodsAt(
   scenario: Scenario,
   time: number,
 ): readonly EffectPeriod[] {
@@ -156,6 +160,94 @@ function receivesEffect(
   );
 }
 
+type ActiveElementOverride = {
+  effectPeriodId: string;
+  element: DamageElement;
+  nonOverridable: boolean;
+};
+
+function isApplicableElementOverride(
+  override: ElementOverride,
+  period: EffectPeriod,
+  hit: Hit,
+  owner: CharacterState,
+  provider: CharacterState | undefined,
+): boolean {
+  return (
+    meetsConstellationRequirement(override.minConstellation, provider) &&
+    matchesCondition(override.condition, period.inputs) &&
+    matchesAttackApplicability(override.appliesTo, hit.attack.definition) &&
+    (override.nonOverridable === true || isInfusibleAttack(owner, hit.attack.definition))
+  );
+}
+
+function resolveActiveElementOverrides(
+  scenario: Scenario,
+  hit: Hit,
+  owner: CharacterState,
+  state: CharacterState,
+  context: StatResolutionContext,
+): readonly ActiveElementOverride[] {
+  const active: ActiveElementOverride[] = [];
+
+  for (const period of scenario.effects) {
+    if (!receivesEffect(scenario, period, state.id, hit.at)) continue;
+    const providerBuild = findPeriodProvider(scenario, period);
+    const provider = providerBuild && findCharacter(context, providerBuild.id);
+    const periodElements = new Set<DamageElement>();
+
+    for (const override of period.definition.elementOverrides ?? []) {
+      if (!isApplicableElementOverride(override, period, hit, owner, provider)) continue;
+
+      periodElements.add(override.element);
+      active.push({
+        effectPeriodId: period.id,
+        element: override.element,
+        nonOverridable: override.nonOverridable === true,
+      });
+    }
+
+    if (periodElements.size > 1) {
+      throw new Error(
+        `Effect period "${period.id}" produces multiple element overrides for attack "${hit.attack.definition.id}"`,
+      );
+    }
+  }
+
+  return active;
+}
+
+export function resolveAttackElement(
+  scenario: Scenario,
+  hit: Hit,
+  owner: CharacterState,
+  state: CharacterState,
+  context: StatResolutionContext,
+): DamageElement {
+  const overrides = resolveActiveElementOverrides(scenario, hit, owner, state, context);
+  const forced = overrides.filter(({ nonOverridable }) => nonOverridable);
+  const forcedElements = [...new Set(forced.map(({ element }) => element))];
+  if (forcedElements.length > 1) {
+    throw new Error("Conflicting non-overridable element overrides");
+  }
+  if (forcedElements.length === 1) return forcedElements[0];
+
+  const overridable = overrides.filter(({ nonOverridable }) => !nonOverridable);
+  const elements = [...new Set(overridable.map(({ element }) => element))];
+  if (elements.length === 0) return hit.attack.definition.element;
+  if (elements.length === 1) return elements[0];
+  if (hit.elementOverrideEffectId === null) return hit.attack.definition.element;
+  if (hit.elementOverrideEffectId !== undefined) {
+    const selected = overridable.find(
+      ({ effectPeriodId }) => effectPeriodId === hit.elementOverrideEffectId,
+    );
+    if (selected) return selected.element;
+  }
+  throw new Error(
+    `Attack "${hit.attack.definition.id}" has multiple active element overrides; select an effect or no infusion`,
+  );
+}
+
 export function resolveScenarioStateAt(scenario: Scenario, time: number): StatResolutionContext {
   const party = scenario.characters.map<CharacterState>((character) => {
     const activeEffects = scenario.effects
@@ -270,11 +362,13 @@ export function calculateScenario(scenario: Scenario) {
   function calculateHit(hit: Hit): DamageResult {
     const hitState = stateAt(hit.at);
     const owner = findCharacter(hitState, hit.ownerId);
+    const element = resolveAttackElement(scenario, hit, owner, owner, hitState);
 
     const instance: AttackDamageInstance = {
       type: "attack",
       owner,
       ...hit.attack,
+      element,
     };
 
     const evaluation: AttackEvaluationContext = {

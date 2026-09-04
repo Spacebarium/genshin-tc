@@ -12,10 +12,9 @@ import type { DamageElement } from "@/engine/constants/elements";
  * - calculation state
  *
  * Core does NOT own:
- * - timeline scheduling
- * - durations
+ * - scenario timeline scheduling
+ * - realized effect periods
  * - automatic combat simulation
- * - buff activation/deactivation timing
  */
 
 // ============================================================================
@@ -82,6 +81,7 @@ export type BaseStatKey = "hp" | "atk" | "def";
 export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
 export type TalentKey = "normal" | "skill" | "burst";
 export type AttackCategory = "normal" | "charged" | "plunge" | "skill" | "burst";
+export type WeaponType = "sword" | "claymore" | "polearm" | "bow" | "catalyst";
 
 export type AmplifyingReaction = "vaporize" | "melt";
 export type CatalyzeReaction = "aggravate" | "spread";
@@ -298,14 +298,15 @@ export type AttackDefinition = {
  * Applicability says:
  *   "when does that contribution participate?"
  */
+export type AttackApplicability = {
+  attackIds?: readonly string[];
+  categories?: readonly AttackCategory[];
+  formulas?: readonly AttackDamageFormula["type"][];
+};
+
 export type Applicability = {
   elements?: readonly DamageElement[];
-
-  attack?: {
-    attackIds?: readonly string[];
-    categories?: readonly AttackCategory[];
-    formulas?: readonly AttackDamageFormula["type"][];
-  };
+  attack?: AttackApplicability;
 
   /**
    * Useful when applicability is reaction-dependent but the reaction
@@ -365,23 +366,16 @@ export type Contribution = {
 };
 
 // ============================================================================
-// 9. Non-numeric effect properties
+// 9. Element overrides
 // ============================================================================
 
-export type InfusionProperty = {
-  type: "infusion";
+export type ElementOverride = {
   element: DamageElement;
+  nonOverridable?: true;
+  appliesTo?: AttackApplicability;
+  condition?: Condition;
   minConstellation?: number;
 };
-
-export type ConversionProperty = {
-  type: "conversion";
-  element: DamageElement;
-  categories: readonly AttackCategory[];
-  minConstellation?: number;
-};
-
-export type EffectProperty = InfusionProperty | ConversionProperty;
 
 // ============================================================================
 // 10. Effects
@@ -389,7 +383,7 @@ export type EffectProperty = InfusionProperty | ConversionProperty;
 
 export type EffectRecipient = "owner" | "party" | "party-except-owner" | "onfield";
 
-// this exists because of deployable fields like Bennett Q, Gorou Q, which instead apply effects throughout the field's lifetime
+// this exists because of deployable fields like Bennett Q, Gorou Q, which instead periodically apply effects throughout the field's duration
 export type EffectTiming = {
   grantDuration: number;
   applicationInterval?: number;
@@ -421,7 +415,7 @@ export type EffectDefinition = {
   recipient: EffectRecipient;
   inputs?: readonly EffectInputDefinition[];
   contributions?: readonly Contribution[];
-  properties?: readonly EffectProperty[];
+  elementOverrides?: readonly ElementOverride[];
   duration?: number; // defaulted and editable, until i make a proper effect duration system
   timing?: EffectTiming;
   minConstellation?: number;
@@ -450,6 +444,7 @@ export type AttackInputState = InputState;
  */
 export type CharacterBuild = {
   id: string;
+  weaponType: WeaponType;
   level: number;
   constellation: number;
   talentLevels: Record<TalentKey, number>;
@@ -493,14 +488,14 @@ export type ValueResolutionContext = {
 export type Attack = {
   definition: AttackDefinition;
   reaction?: HitReaction;
-  /** Final element of this hit after any applicable infusion or conversion. */
-  element: DamageElement;
   inputs: AttackInputState;
 };
 
 export type AttackDamageInstance = Attack & {
   type: "attack";
   owner: CharacterState;
+  /** Final element after resolving active element overrides. */
+  element: DamageElement;
 };
 
 export type TransformativeReactionDamageInstance = {

@@ -6,6 +6,7 @@ export function makeCharacter(
 ): CharacterBuild {
   return {
     id: id ?? "test",
+    weaponType: "sword",
     level: 90,
     constellation: 0,
     talentLevels: {

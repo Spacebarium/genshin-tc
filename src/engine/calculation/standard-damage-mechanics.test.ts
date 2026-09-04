@@ -35,6 +35,7 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
   ): CharacterState {
     return {
       id,
+      weaponType: "sword",
       level: 90,
       constellation: 0,
       talentLevels: {

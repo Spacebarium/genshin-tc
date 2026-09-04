@@ -1,93 +1,53 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  isInfusibleAttack,
-  resolveAttackConversion,
-  resolveAvailableInfusions,
-  validateAttackElement,
-} from "@/engine/calculation/attack-element";
+import { isInfusibleAttack, matchesAttackApplicability } from "./attack-element";
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { Attack, CharacterState, EffectProperty, ResolvedEffect } from "@/engine/types/core";
+import type { AttackDefinition, WeaponType } from "@/engine/types/core";
 
-const normal: Attack = {
-  definition: {
-    id: "normal",
-    name: "Normal Attack",
-    element: "physical",
-    category: "normal",
-    damageFormula: { type: "standard" },
-    baseDamageScalings: [],
-  },
+const normal: AttackDefinition = {
+  id: "normal",
+  name: "Normal Attack",
   element: "physical",
-  inputs: {},
+  category: "normal",
+  damageFormula: { type: "standard" },
+  baseDamageScalings: [],
 };
 
-function effect(id: string, property: EffectProperty): ResolvedEffect {
-  return {
-    definition: { id, name: id, recipient: "owner", properties: [property] },
-    inputs: {},
-    providerId: "owner",
-  };
-}
+describe("attack element helpers", () => {
+  it.each(["sword", "claymore", "polearm"] satisfies WeaponType[])(
+    "allows Physical %s Normal/Charged/Plunge attacks",
+    (weaponType) => {
+      const owner = { ...makeCharacter(), weaponType, activeEffects: [] };
+      for (const category of ["normal", "charged", "plunge"] as const) {
+        expect(isInfusibleAttack(owner, { ...normal, category })).toBe(true);
+      }
+    },
+  );
 
-function owner(
-  constellation: number,
-  activeEffects: readonly ResolvedEffect[] = [],
-): CharacterState {
-  return { ...makeCharacter("owner"), constellation, activeEffects };
-}
+  it.each(["bow", "catalyst"] satisfies WeaponType[])(
+    "rejects ordinary %s weapon infusion",
+    (weaponType) => {
+      const owner = { ...makeCharacter(), weaponType, activeEffects: [] };
+      expect(isInfusibleAttack(owner, normal)).toBe(false);
+    },
+  );
 
-describe("attack element authoring", () => {
-  it("only allows weapon infusion on native Physical Normal/Charged/Plunge attacks", () => {
-    expect(isInfusibleAttack(normal.definition)).toBe(true);
-    expect(isInfusibleAttack({ ...normal.definition, category: "skill" })).toBe(false);
-    expect(isInfusibleAttack({ ...normal.definition, element: "cryo" })).toBe(false);
+  it("rejects skills, bursts, and already-elemental attacks", () => {
+    const owner = { ...makeCharacter(), activeEffects: [] };
+    expect(isInfusibleAttack(owner, { ...normal, category: "skill" })).toBe(false);
+    expect(isInfusibleAttack(owner, { ...normal, category: "burst" })).toBe(false);
+    expect(isInfusibleAttack(owner, { ...normal, element: "cryo" })).toBe(false);
   });
 
-  it("exposes all eligible infusions without selecting one", () => {
-    const character = owner(6, [
-      effect("ayaka-sprint", { type: "infusion", element: "cryo" }),
-      effect("bennett-field", { type: "infusion", element: "pyro", minConstellation: 6 }),
-    ]);
-
-    expect(resolveAvailableInfusions(character, normal.definition)).toEqual(["cryo", "pyro"]);
+  it("matches attack IDs, categories, and formulas", () => {
     expect(
-      resolveAvailableInfusions(character, { ...normal.definition, category: "skill" }),
-    ).toEqual([]);
-  });
-
-  it("gates infusions by constellation", () => {
-    const c5 = owner(5, [
-      effect("bennett-field", { type: "infusion", element: "pyro", minConstellation: 6 }),
-    ]);
-    expect(resolveAvailableInfusions(c5, normal.definition)).toEqual([]);
-  });
-
-  it("forces conversion and suppresses infusion choices", () => {
-    const character = owner(0, [
-      effect("infusion", { type: "infusion", element: "pyro" }),
-      effect("conversion", {
-        type: "conversion",
-        element: "cryo",
-        categories: ["normal", "charged", "plunge"],
-      }),
-    ]);
-
-    expect(resolveAttackConversion(character, normal.definition)).toBe("cryo");
-    expect(resolveAvailableInfusions(character, normal.definition)).toEqual([]);
-    expect(() => validateAttackElement(character, normal)).toThrow(
-      'must use converted element "cryo"',
-    );
-    expect(() => validateAttackElement(character, { ...normal, element: "cryo" })).not.toThrow();
-  });
-
-  it("rejects conflicting conversions", () => {
-    const character = owner(0, [
-      effect("cryo", { type: "conversion", element: "cryo", categories: ["normal"] }),
-      effect("pyro", { type: "conversion", element: "pyro", categories: ["normal"] }),
-    ]);
-    expect(() => resolveAttackConversion(character, normal.definition)).toThrow(
-      "conflicting active conversions",
-    );
+      matchesAttackApplicability(
+        { attackIds: ["normal"], categories: ["normal"], formulas: ["standard"] },
+        normal,
+      ),
+    ).toBe(true);
+    expect(matchesAttackApplicability({ attackIds: ["other"] }, normal)).toBe(false);
+    expect(matchesAttackApplicability({ categories: ["charged"] }, normal)).toBe(false);
+    expect(matchesAttackApplicability({ formulas: ["direct-special"] }, normal)).toBe(false);
   });
 });

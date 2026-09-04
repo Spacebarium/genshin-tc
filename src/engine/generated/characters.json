@@ -1,6 +1,7 @@
 {
   "kamisatoAyaka": {
     "id": 10000002,
+    "weaponType": "sword",
     "base": { "hp": 1000.986, "atk": 26.6266, "def": 61.0266 },
     "curves": {
       "hp": [
@@ -164,6 +165,7 @@
   },
   "jean": {
     "id": 10000003,
+    "weaponType": "sword",
     "base": { "hp": 1143.984, "atk": 18.62, "def": 59.83 },
     "curves": {
       "hp": [
@@ -337,6 +339,7 @@
   },
   "aether-pyro": {
     "id": 10000005,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -501,6 +504,7 @@
   },
   "aether-hydro": {
     "id": 10000005,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -676,6 +680,7 @@
   },
   "aether-anemo": {
     "id": 10000005,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -849,6 +854,7 @@
   },
   "aether-cryo": {
     "id": 10000005,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -1033,6 +1039,7 @@
   },
   "aether-geo": {
     "id": 10000005,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -1190,6 +1197,7 @@
   },
   "aether-electro": {
     "id": 10000005,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -1358,6 +1366,7 @@
   },
   "aether-dendro": {
     "id": 10000005,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -1520,6 +1529,7 @@
   },
   "lisa": {
     "id": 10000006,
+    "weaponType": "catalyst",
     "base": { "hp": 802.3761, "atk": 19.41072, "def": 48.069 },
     "curves": {
       "hp": [
@@ -1679,6 +1689,7 @@
   },
   "lumine-pyro": {
     "id": 10000007,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -1843,6 +1854,7 @@
   },
   "lumine-hydro": {
     "id": 10000007,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -2018,6 +2030,7 @@
   },
   "lumine-anemo": {
     "id": 10000007,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -2191,6 +2204,7 @@
   },
   "lumine-cryo": {
     "id": 10000007,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -2375,6 +2389,7 @@
   },
   "lumine-geo": {
     "id": 10000007,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -2532,6 +2547,7 @@
   },
   "lumine-electro": {
     "id": 10000007,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -2700,6 +2716,7 @@
   },
   "lumine-dendro": {
     "id": 10000007,
+    "weaponType": "sword",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -2862,6 +2879,7 @@
   },
   "barbara": {
     "id": 10000014,
+    "weaponType": "catalyst",
     "base": { "hp": 820.6119, "atk": 13.356, "def": 56.0805 },
     "curves": {
       "hp": [
@@ -3030,6 +3048,7 @@
   },
   "kaeya": {
     "id": 10000015,
+    "weaponType": "sword",
     "base": { "hp": 975.6164, "atk": 18.6984, "def": 66.381 },
     "curves": {
       "hp": [
@@ -3186,6 +3205,7 @@
   },
   "diluc": {
     "id": 10000016,
+    "weaponType": "claymore",
     "base": { "hp": 1010.5192, "atk": 26.068, "def": 61.0266 },
     "curves": {
       "hp": [
@@ -3355,6 +3375,7 @@
   },
   "razor": {
     "id": 10000020,
+    "weaponType": "claymore",
     "base": { "hp": 1002.9701, "atk": 19.5888, "def": 62.9475 },
     "curves": {
       "hp": [
@@ -3520,6 +3541,7 @@
   },
   "amber": {
     "id": 10000021,
+    "weaponType": "bow",
     "base": { "hp": 793.2582, "atk": 18.6984, "def": 50.358 },
     "curves": {
       "hp": [
@@ -3687,6 +3709,7 @@
   },
   "venti": {
     "id": 10000022,
+    "weaponType": "bow",
     "base": { "hp": 819.8552, "atk": 20.482, "def": 52.0521 },
     "curves": {
       "hp": [
@@ -3857,6 +3880,7 @@
   },
   "xiangling": {
     "id": 10000023,
+    "weaponType": "polearm",
     "base": { "hp": 911.791, "atk": 18.87648, "def": 56.0805 },
     "curves": {
       "hp": [
@@ -4021,6 +4045,7 @@
   },
   "beidou": {
     "id": 10000024,
+    "weaponType": "claymore",
     "base": { "hp": 1094.1492, "atk": 18.87648, "def": 54.36375 },
     "curves": {
       "hp": [
@@ -4195,6 +4220,7 @@
   },
   "xingqiu": {
     "id": 10000025,
+    "weaponType": "sword",
     "base": { "hp": 857.08356, "atk": 16.9176, "def": 63.51975 },
     "curves": {
       "hp": [
@@ -4368,6 +4394,7 @@
   },
   "xiao": {
     "id": 10000026,
+    "weaponType": "polearm",
     "base": { "hp": 991.4528, "atk": 27.1852, "def": 62.2232 },
     "curves": {
       "hp": [
@@ -4536,6 +4563,7 @@
   },
   "ningguang": {
     "id": 10000027,
+    "weaponType": "catalyst",
     "base": { "hp": 820.6119, "atk": 17.808, "def": 48.069 },
     "curves": {
       "hp": [
@@ -4683,6 +4711,7 @@
   },
   "klee": {
     "id": 10000029,
+    "weaponType": "catalyst",
     "base": { "hp": 800.7888, "atk": 24.206, "def": 47.864 },
     "curves": {
       "hp": [
@@ -4845,6 +4874,7 @@
   },
   "zhongli": {
     "id": 10000030,
+    "weaponType": "polearm",
     "base": { "hp": 1143.984, "atk": 19.551, "def": 57.4368 },
     "curves": {
       "hp": [
@@ -5016,6 +5046,7 @@
   },
   "fischl": {
     "id": 10000031,
+    "weaponType": "bow",
     "base": { "hp": 770.4634, "atk": 20.4792, "def": 49.78575 },
     "curves": {
       "hp": [
@@ -5181,6 +5212,7 @@
   },
   "bennett": {
     "id": 10000032,
+    "weaponType": "sword",
     "base": { "hp": 1039.4418, "atk": 16.0272, "def": 64.66425 },
     "curves": {
       "hp": [
@@ -5371,6 +5403,7 @@
   },
   "tartaglia": {
     "id": 10000033,
+    "weaponType": "bow",
     "base": { "hp": 1020.0524, "atk": 23.4612, "def": 63.4198 },
     "curves": {
       "hp": [
@@ -5588,6 +5621,7 @@
   },
   "noelle": {
     "id": 10000034,
+    "weaponType": "claymore",
     "base": { "hp": 1012.088, "atk": 16.0272, "def": 66.95325 },
     "curves": {
       "hp": [
@@ -5758,6 +5792,7 @@
   },
   "qiqi": {
     "id": 10000035,
+    "weaponType": "sword",
     "base": { "hp": 962.8532, "atk": 22.344, "def": 71.796 },
     "curves": {
       "hp": [
@@ -5950,6 +5985,7 @@
   },
   "chongyun": {
     "id": 10000036,
+    "weaponType": "claymore",
     "base": { "hp": 920.90894, "atk": 18.6984, "def": 54.36375 },
     "curves": {
       "hp": [
@@ -6104,6 +6140,7 @@
   },
   "ganyu": {
     "id": 10000037,
+    "weaponType": "bow",
     "base": { "hp": 762.656, "atk": 26.068, "def": 49.0606 },
     "curves": {
       "hp": [
@@ -6273,6 +6310,7 @@
   },
   "albedo": {
     "id": 10000038,
+    "weaponType": "sword",
     "base": { "hp": 1029.5856, "atk": 19.551, "def": 68.2062 },
     "curves": {
       "hp": [
@@ -6438,6 +6476,7 @@
   },
   "diona": {
     "id": 10000039,
+    "weaponType": "bow",
     "base": { "hp": 802.3761, "atk": 17.808, "def": 50.358 },
     "curves": {
       "hp": [
@@ -6614,6 +6653,7 @@
   },
   "mona": {
     "id": 10000041,
+    "weaponType": "catalyst",
     "base": { "hp": 810.322, "atk": 22.344, "def": 50.8555 },
     "curves": {
       "hp": [
@@ -6782,6 +6822,7 @@
   },
   "keqing": {
     "id": 10000042,
+    "weaponType": "sword",
     "base": { "hp": 1020.0524, "atk": 25.137, "def": 62.2232 },
     "curves": {
       "hp": [
@@ -6954,6 +6995,7 @@
   },
   "sucrose": {
     "id": 10000043,
+    "weaponType": "catalyst",
     "base": { "hp": 775.02234, "atk": 14.2464, "def": 58.94175 },
     "curves": {
       "hp": [
@@ -7107,6 +7149,7 @@
   },
   "xinyan": {
     "id": 10000044,
+    "weaponType": "claymore",
     "base": { "hp": 939.1447, "atk": 20.83536, "def": 66.95325 },
     "curves": {
       "hp": [
@@ -7290,6 +7333,7 @@
   },
   "rosaria": {
     "id": 10000045,
+    "weaponType": "polearm",
     "base": { "hp": 1030.3239, "atk": 20.12304, "def": 59.514 },
     "curves": {
       "hp": [
@@ -7458,6 +7502,7 @@
   },
   "huTao": {
     "id": 10000046,
+    "weaponType": "polearm",
     "base": { "hp": 1210.7164, "atk": 8.2859, "def": 68.2062 },
     "curves": {
       "hp": [
@@ -7638,6 +7683,7 @@
   },
   "kaedeharaKazuha": {
     "id": 10000047,
+    "weaponType": "sword",
     "base": { "hp": 1039.1188, "atk": 23.0888, "def": 62.8215 },
     "curves": {
       "hp": [
@@ -7808,6 +7854,7 @@
   },
   "yanfei": {
     "id": 10000048,
+    "weaponType": "catalyst",
     "base": { "hp": 784.14026, "atk": 20.12304, "def": 49.2135 },
     "curves": {
       "hp": [
@@ -7984,6 +8031,7 @@
   },
   "yoimiya": {
     "id": 10000049,
+    "weaponType": "bow",
     "base": { "hp": 791.2556, "atk": 25.137, "def": 47.864 },
     "curves": {
       "hp": [
@@ -8153,6 +8201,7 @@
   },
   "thoma": {
     "id": 10000050,
+    "weaponType": "polearm",
     "base": { "hp": 866.2015, "atk": 16.9176, "def": 62.9475 },
     "curves": {
       "hp": [
@@ -8332,6 +8381,7 @@
   },
   "eula": {
     "id": 10000051,
+    "weaponType": "claymore",
     "base": { "hp": 1029.5856, "atk": 26.6266, "def": 58.45391 },
     "curves": {
       "hp": [
@@ -8526,6 +8576,7 @@
   },
   "raidenShogun": {
     "id": 10000052,
+    "weaponType": "polearm",
     "base": { "hp": 1004.79926, "atk": 26.2542, "def": 61.44541 },
     "curves": {
       "hp": [
@@ -8746,6 +8797,7 @@
   },
   "sayu": {
     "id": 10000053,
+    "weaponType": "claymore",
     "base": { "hp": 993.8522, "atk": 20.4792, "def": 62.432476 },
     "curves": {
       "hp": [
@@ -8941,6 +8993,7 @@
   },
   "sangonomiyaKokomi": {
     "id": 10000054,
+    "weaponType": "catalyst",
     "base": { "hp": 1048.652, "atk": 18.2476, "def": 51.15465 },
     "curves": {
       "hp": [
@@ -9114,6 +9167,7 @@
   },
   "gorou": {
     "id": 10000055,
+    "weaponType": "bow",
     "base": { "hp": 802.3761, "atk": 15.31488, "def": 54.36375 },
     "curves": {
       "hp": [
@@ -9278,6 +9332,7 @@
   },
   "kujouSara": {
     "id": 10000056,
+    "weaponType": "bow",
     "base": { "hp": 802.3761, "atk": 16.38336, "def": 52.647 },
     "curves": {
       "hp": [
@@ -9441,6 +9496,7 @@
   },
   "aratakiItto": {
     "id": 10000057,
+    "weaponType": "claymore",
     "base": { "hp": 1000.986, "atk": 17.689, "def": 74.66784 },
     "curves": {
       "hp": [
@@ -9603,6 +9659,7 @@
   },
   "yaeMiko": {
     "id": 10000058,
+    "weaponType": "catalyst",
     "base": { "hp": 807.46204, "atk": 26.4404, "def": 44.2742 },
     "curves": {
       "hp": [
@@ -9764,6 +9821,7 @@
   },
   "shikanoinHeizou": {
     "id": 10000059,
+    "weaponType": "catalyst",
     "base": { "hp": 893.5552, "atk": 18.87648, "def": 57.33945 },
     "curves": {
       "hp": [
@@ -9936,6 +9994,7 @@
   },
   "yelan": {
     "id": 10000060,
+    "weaponType": "bow",
     "base": { "hp": 1124.9176, "atk": 18.9924, "def": 42.65879 },
     "curves": {
       "hp": [
@@ -10100,6 +10159,7 @@
   },
   "kirara": {
     "id": 10000061,
+    "weaponType": "sword",
     "base": { "hp": 1021.20593, "atk": 18.6984, "def": 45.78 },
     "curves": {
       "hp": [
@@ -10291,6 +10351,7 @@
   },
   "aloy": {
     "id": 10000062,
+    "weaponType": "bow",
     "base": { "hp": 848.4548, "atk": 18.21036, "def": 52.6504 },
     "curves": {
       "hp": [
@@ -10468,6 +10529,7 @@
   },
   "shenhe": {
     "id": 10000063,
+    "weaponType": "polearm",
     "base": { "hp": 1011.47253, "atk": 23.6474, "def": 64.6164 },
     "curves": {
       "hp": [
@@ -10645,6 +10707,7 @@
   },
   "yunJin": {
     "id": 10000064,
+    "weaponType": "polearm",
     "base": { "hp": 893.5552, "atk": 16.0272, "def": 61.5741 },
     "curves": {
       "hp": [
@@ -10826,6 +10889,7 @@
   },
   "kukiShinobu": {
     "id": 10000065,
+    "weaponType": "sword",
     "base": { "hp": 1030.3239, "atk": 17.808, "def": 62.9475 },
     "curves": {
       "hp": [
@@ -11001,6 +11065,7 @@
   },
   "kamisatoAyato": {
     "id": 10000066,
+    "weaponType": "sword",
     "base": { "hp": 1067.7184, "atk": 23.275, "def": 59.83 },
     "curves": {
       "hp": [
@@ -11172,6 +11237,7 @@
   },
   "collei": {
     "id": 10000067,
+    "weaponType": "bow",
     "base": { "hp": 820.6119, "atk": 16.73952, "def": 50.358 },
     "curves": {
       "hp": [
@@ -11327,6 +11393,7 @@
   },
   "dori": {
     "id": 10000068,
+    "weaponType": "claymore",
     "base": { "hp": 1039.4418, "atk": 18.6984, "def": 60.6585 },
     "curves": {
       "hp": [
@@ -11493,6 +11560,7 @@
   },
   "tighnari": {
     "id": 10000069,
+    "weaponType": "bow",
     "base": { "hp": 844.64154, "atk": 20.8544, "def": 49.0606 },
     "curves": {
       "hp": [
@@ -11657,6 +11725,7 @@
   },
   "nilou": {
     "id": 10000070,
+    "weaponType": "sword",
     "base": { "hp": 1182.1168, "atk": 17.8752, "def": 56.71884 },
     "curves": {
       "hp": [
@@ -11835,6 +11904,7 @@
   },
   "cyno": {
     "id": 10000071,
+    "weaponType": "polearm",
     "base": { "hp": 972.3864, "atk": 24.7646, "def": 66.88994 },
     "curves": {
       "hp": [
@@ -12032,6 +12102,7 @@
   },
   "candace": {
     "id": 10000072,
+    "weaponType": "polearm",
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
     "curves": {
       "hp": [
@@ -12203,6 +12274,7 @@
   },
   "nahida": {
     "id": 10000073,
+    "weaponType": "catalyst",
     "base": { "hp": 806.5087, "atk": 23.275, "def": 49.0606 },
     "curves": {
       "hp": [
@@ -12389,6 +12461,7 @@
   },
   "layla": {
     "id": 10000074,
+    "weaponType": "sword",
     "base": { "hp": 930.0268, "atk": 18.16416, "def": 54.936 },
     "curves": {
       "hp": [
@@ -12550,6 +12623,7 @@
   },
   "wanderer": {
     "id": 10000075,
+    "weaponType": "catalyst",
     "base": { "hp": 791.2556, "atk": 25.5094, "def": 47.2657 },
     "curves": {
       "hp": [
@@ -12715,6 +12789,7 @@
   },
   "faruzan": {
     "id": 10000076,
+    "weaponType": "bow",
     "base": { "hp": 802.3761, "atk": 16.4724, "def": 52.647 },
     "curves": {
       "hp": [
@@ -12880,6 +12955,7 @@
   },
   "yaoyao": {
     "id": 10000077,
+    "weaponType": "polearm",
     "base": { "hp": 1030.3239, "atk": 17.808, "def": 62.9475 },
     "curves": {
       "hp": [
@@ -13055,6 +13131,7 @@
   },
   "alhaitham": {
     "id": 10000078,
+    "weaponType": "sword",
     "base": { "hp": 1039.1188, "atk": 24.3922, "def": 60.84711 },
     "curves": {
       "hp": [
@@ -13252,6 +13329,7 @@
   },
   "dehya": {
     "id": 10000079,
+    "weaponType": "claymore",
     "base": { "hp": 1220.2496, "atk": 20.6682, "def": 48.88111 },
     "curves": {
       "hp": [
@@ -13434,6 +13512,7 @@
   },
   "mika": {
     "id": 10000080,
+    "weaponType": "polearm",
     "base": { "hp": 1048.5597, "atk": 18.6984, "def": 59.800125 },
     "curves": {
       "hp": [
@@ -13616,6 +13695,7 @@
   },
   "kaveh": {
     "id": 10000081,
+    "weaponType": "claymore",
     "base": { "hp": 1002.9701, "atk": 19.5888, "def": 62.9475 },
     "curves": {
       "hp": [
@@ -13770,6 +13850,7 @@
   },
   "baizhu": {
     "id": 10000082,
+    "weaponType": "catalyst",
     "base": { "hp": 1039.1188, "atk": 14.9891, "def": 38.8895 },
     "curves": {
       "hp": [
@@ -13944,6 +14025,7 @@
   },
   "lynette": {
     "id": 10000083,
+    "weaponType": "sword",
     "base": { "hp": 1039.4418, "atk": 19.41072, "def": 59.685677 },
     "curves": {
       "hp": [
@@ -14127,6 +14209,7 @@
   },
   "lyney": {
     "id": 10000084,
+    "weaponType": "bow",
     "base": { "hp": 857.988, "atk": 24.7646, "def": 41.881 },
     "curves": {
       "hp": [
@@ -14314,6 +14397,7 @@
   },
   "freminet": {
     "id": 10000085,
+    "weaponType": "claymore",
     "base": { "hp": 1012.088, "atk": 21.3696, "def": 59.39955 },
     "curves": {
       "hp": [
@@ -14508,6 +14592,7 @@
   },
   "wriothesley": {
     "id": 10000086,
+    "weaponType": "catalyst",
     "base": { "hp": 1058.1852, "atk": 24.206, "def": 59.41119 },
     "curves": {
       "hp": [
@@ -14681,6 +14766,7 @@
   },
   "neuvillette": {
     "id": 10000087,
+    "weaponType": "catalyst",
     "base": { "hp": 1143.984, "atk": 16.21802, "def": 44.8725 },
     "curves": {
       "hp": [
@@ -14848,6 +14934,7 @@
   },
   "charlotte": {
     "id": 10000088,
+    "weaponType": "catalyst",
     "base": { "hp": 902.6731, "atk": 14.51352, "def": 45.78 },
     "curves": {
       "hp": [
@@ -15034,6 +15121,7 @@
   },
   "furina": {
     "id": 10000089,
+    "weaponType": "sword",
     "base": { "hp": 1191.65, "atk": 18.9924, "def": 54.14615 },
     "curves": {
       "hp": [
@@ -15234,6 +15322,7 @@
   },
   "chevreuse": {
     "id": 10000090,
+    "weaponType": "polearm",
     "base": { "hp": 1002.9701, "atk": 16.20528, "def": 50.70135 },
     "curves": {
       "hp": [
@@ -15411,6 +15500,7 @@
   },
   "navia": {
     "id": 10000091,
+    "weaponType": "claymore",
     "base": { "hp": 984.77954, "atk": 27.3714, "def": 61.74456 },
     "curves": {
       "hp": [
@@ -15579,6 +15669,7 @@
   },
   "gaming": {
     "id": 10000092,
+    "weaponType": "claymore",
     "base": { "hp": 957.38055, "atk": 25.28736, "def": 58.94175 },
     "curves": {
       "hp": [
@@ -15737,6 +15828,7 @@
   },
   "xianyun": {
     "id": 10000093,
+    "weaponType": "catalyst",
     "base": { "hp": 810.322, "atk": 26.068, "def": 44.57335 },
     "curves": {
       "hp": [
@@ -15919,6 +16011,7 @@
   },
   "chiori": {
     "id": 10000094,
+    "weaponType": "sword",
     "base": { "hp": 890.4009, "atk": 25.137, "def": 74.1892 },
     "curves": {
       "hp": [
@@ -16095,6 +16188,7 @@
   },
   "sigewinne": {
     "id": 10000095,
+    "weaponType": "bow",
     "base": { "hp": 1039.1188, "atk": 14.9891, "def": 38.8895 },
     "curves": {
       "hp": [
@@ -16267,6 +16361,7 @@
   },
   "arlecchino": {
     "id": 10000096,
+    "weaponType": "polearm",
     "base": { "hp": 1020.0524, "atk": 26.6266, "def": 59.53085 },
     "curves": {
       "hp": [
@@ -16452,6 +16547,7 @@
   },
   "sethos": {
     "id": 10000097,
+    "weaponType": "bow",
     "base": { "hp": 820.6119, "atk": 19.05456, "def": 46.9245 },
     "curves": {
       "hp": [
@@ -16612,6 +16708,7 @@
   },
   "clorinde": {
     "id": 10000098,
+    "weaponType": "sword",
     "base": { "hp": 1008.61255, "atk": 26.2542, "def": 61.0266 },
     "curves": {
       "hp": [
@@ -16810,6 +16907,7 @@
   },
   "emilie": {
     "id": 10000099,
+    "weaponType": "polearm",
     "base": { "hp": 1056.2786, "atk": 26.068, "def": 56.8385 },
     "curves": {
       "hp": [
@@ -16975,6 +17073,7 @@
   },
   "kachina": {
     "id": 10000100,
+    "weaponType": "polearm",
     "base": { "hp": 989.2932, "atk": 18.16416, "def": 66.438225 },
     "curves": {
       "hp": [
@@ -17132,6 +17231,7 @@
   },
   "kinich": {
     "id": 10000101,
+    "weaponType": "claymore",
     "base": { "hp": 1000.986, "atk": 25.8818, "def": 62.40269 },
     "curves": {
       "hp": [
@@ -17289,6 +17389,7 @@
   },
   "mualani": {
     "id": 10000102,
+    "weaponType": "catalyst",
     "base": { "hp": 1182.1168, "atk": 14.1512, "def": 44.39386 },
     "curves": {
       "hp": [
@@ -17442,6 +17543,7 @@
   },
   "xilonen": {
     "id": 10000103,
+    "weaponType": "sword",
     "base": { "hp": 965.71313, "atk": 21.413, "def": 72.3943 },
     "curves": {
       "hp": [
@@ -17625,6 +17727,7 @@
   },
   "chasca": {
     "id": 10000104,
+    "weaponType": "bow",
     "base": { "hp": 762.656, "atk": 26.999, "def": 47.864 },
     "curves": {
       "hp": [
@@ -17796,6 +17899,7 @@
   },
   "ororon": {
     "id": 10000105,
+    "weaponType": "bow",
     "base": { "hp": 775.02234, "atk": 20.4792, "def": 49.2135 },
     "curves": {
       "hp": [
@@ -17947,6 +18051,7 @@
   },
   "mavuika": {
     "id": 10000106,
+    "weaponType": "claymore",
     "base": { "hp": 977.153, "atk": 27.93, "def": 61.6249 },
     "curves": {
       "hp": [
@@ -18151,6 +18256,7 @@
   },
   "citlali": {
     "id": 10000107,
+    "weaponType": "catalyst",
     "base": { "hp": 905.654, "atk": 9.8686, "def": 59.41119 },
     "curves": {
       "hp": [
@@ -18316,6 +18422,7 @@
   },
   "lanYan": {
     "id": 10000108,
+    "weaponType": "catalyst",
     "base": { "hp": 775.02234, "atk": 21.01344, "def": 48.64125 },
     "curves": {
       "hp": [
@@ -18483,6 +18590,7 @@
   },
   "yumemizukiMizuki": {
     "id": 10000109,
+    "weaponType": "catalyst",
     "base": { "hp": 991.4528, "atk": 16.758, "def": 58.93255 },
     "curves": {
       "hp": [
@@ -18652,6 +18760,7 @@
   },
   "iansan": {
     "id": 10000110,
+    "weaponType": "polearm",
     "base": { "hp": 893.5552, "atk": 21.54768, "def": 53.505375 },
     "curves": {
       "hp": [
@@ -18811,6 +18920,7 @@
   },
   "varesa": {
     "id": 10000111,
+    "weaponType": "catalyst",
     "base": { "hp": 988.59283, "atk": 27.7438, "def": 60.84711 },
     "curves": {
       "hp": [
@@ -18998,6 +19108,7 @@
   },
   "escoffier": {
     "id": 10000112,
+    "weaponType": "polearm",
     "base": { "hp": 1039.1188, "atk": 26.999, "def": 56.95816 },
     "curves": {
       "hp": [
@@ -19161,6 +19272,7 @@
   },
   "ifa": {
     "id": 10000113,
+    "weaponType": "catalyst",
     "base": { "hp": 845.2303, "atk": 14.95872, "def": 50.758575 },
     "curves": {
       "hp": [
@@ -19317,6 +19429,7 @@
   },
   "skirk": {
     "id": 10000114,
+    "weaponType": "sword",
     "base": { "hp": 966.6665, "atk": 27.93, "def": 62.76167 },
     "curves": {
       "hp": [
@@ -19541,6 +19654,7 @@
   },
   "dahlia": {
     "id": 10000115,
+    "weaponType": "sword",
     "base": { "hp": 1048.5597, "atk": 15.84912, "def": 46.9245 },
     "curves": {
       "hp": [
@@ -19705,6 +19819,7 @@
   },
   "ineffa": {
     "id": 10000116,
+    "weaponType": "polearm",
     "base": { "hp": 981.9196, "atk": 25.6956, "def": 64.43691 },
     "curves": {
       "hp": [
@@ -19870,6 +19985,7 @@
   },
   "lauma": {
     "id": 10000119,
+    "weaponType": "catalyst",
     "base": { "hp": 829.3884, "atk": 19.84892, "def": 52.0521 },
     "curves": {
       "hp": [
@@ -20047,6 +20163,7 @@
   },
   "flins": {
     "id": 10000120,
+    "weaponType": "polearm",
     "base": { "hp": 972.3864, "atk": 27.3714, "def": 62.94116 },
     "curves": {
       "hp": [
@@ -20241,6 +20358,7 @@
   },
   "aino": {
     "id": 10000121,
+    "weaponType": "claymore",
     "base": { "hp": 939.1447, "atk": 20.30112, "def": 50.93025 },
     "curves": {
       "hp": [
@@ -20397,6 +20515,7 @@
   },
   "nefer": {
     "id": 10000122,
+    "weaponType": "catalyst",
     "base": { "hp": 988.9742, "atk": 26.8128, "def": 62.2232 },
     "curves": {
       "hp": [
@@ -20599,6 +20718,7 @@
   },
   "durin": {
     "id": 10000123,
+    "weaponType": "sword",
     "base": { "hp": 967.6198, "atk": 26.999, "def": 64.0181 },
     "curves": {
       "hp": [
@@ -20794,6 +20914,7 @@
   },
   "jahoda": {
     "id": 10000124,
+    "weaponType": "bow",
     "base": { "hp": 808.7586, "atk": 18.6984, "def": 48.64125 },
     "curves": {
       "hp": [
@@ -20983,6 +21104,7 @@
   },
   "columbina": {
     "id": 10000125,
+    "weaponType": "catalyst",
     "base": { "hp": 1143.984, "atk": 7.448, "def": 40.0861 },
     "curves": {
       "hp": [
@@ -21155,6 +21277,7 @@
   },
   "zibai": {
     "id": 10000126,
+    "weaponType": "sword",
     "base": { "hp": 1005.7526, "atk": 17.5028, "def": 74.48835 },
     "curves": {
       "hp": [
@@ -21351,6 +21474,7 @@
   },
   "illuga": {
     "id": 10000127,
+    "weaponType": "polearm",
     "base": { "hp": 1002.9701, "atk": 16.0272, "def": 68.2122 },
     "curves": {
       "hp": [
@@ -21529,6 +21653,7 @@
   },
   "varka": {
     "id": 10000128,
+    "weaponType": "claymore",
     "base": { "hp": 981.9196, "atk": 27.4645, "def": 61.92405 },
     "curves": {
       "hp": [
@@ -21768,6 +21893,7 @@
   },
   "lohen": {
     "id": 10000129,
+    "weaponType": "polearm",
     "base": { "hp": 1000.986, "atk": 26.8128, "def": 61.0266 },
     "curves": {
       "hp": [
@@ -21978,6 +22104,7 @@
   },
   "linnea": {
     "id": 10000130,
+    "weaponType": "bow",
     "base": { "hp": 770.28253, "atk": 11.172, "def": 70.5994 },
     "curves": {
       "hp": [
@@ -22137,6 +22264,7 @@
   },
   "nicole": {
     "id": 10000131,
+    "weaponType": "catalyst",
     "base": { "hp": 810.322, "atk": 26.6266, "def": 43.79556 },
     "curves": {
       "hp": [
@@ -22302,6 +22430,7 @@
   },
   "prune": {
     "id": 10000132,
+    "weaponType": "catalyst",
     "base": { "hp": 811.494, "atk": 18.52032, "def": 48.64125 },
     "curves": {
       "hp": [
@@ -22455,6 +22584,7 @@
   },
   "sandrone": {
     "id": 10000133,
+    "weaponType": "claymore",
     "base": { "hp": 1029.5856, "atk": 26.6266, "def": 58.57357 },
     "curves": {
       "hp": [
@@ -22633,6 +22763,7 @@
   },
   "alyosha": {
     "id": 10000148,
+    "weaponType": "polearm",
     "base": { "hp": 1002.9701, "atk": 22.26, "def": 58.94175 },
     "curves": {
       "hp": [
@@ -22799,6 +22930,7 @@
   },
   "odette": {
     "id": 10000150,
+    "weaponType": "sword",
     "base": { "hp": 1010.5192, "atk": 26.068, "def": 61.26592 },
     "curves": {
       "hp": [

@@ -11,7 +11,6 @@ const pyronado: Attack = {
     damageFormula: { type: "standard" },
     baseDamageScalings: [{ stat: "atk", multiplier: { type: "constant", value: 1.8 } }],
   },
-  element: "pyro",
   inputs: {},
 };
 

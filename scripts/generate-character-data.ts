@@ -12,6 +12,7 @@ import type {
   GeneratedCharacterTextDatabase,
   GeneratedTalentText,
 } from "@/engine/types/character-text";
+import type { WeaponType } from "@/engine/types/core";
 
 import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map";
 import {
@@ -75,6 +76,7 @@ type TravelerElement = keyof typeof TRAVELER_DEPOT_INDEX;
 type RawCharacter = {
   id: number;
   nameTextMapHash: number;
+  weaponType: string;
 
   avatarPromoteId: number;
 
@@ -94,6 +96,14 @@ type RawCharacter = {
     type: string;
     growCurve: string;
   }[];
+};
+
+const WEAPON_TYPE_MAP: Record<string, WeaponType> = {
+  WEAPON_SWORD_ONE_HAND: "sword",
+  WEAPON_CLAYMORE: "claymore",
+  WEAPON_POLE: "polearm",
+  WEAPON_BOW: "bow",
+  WEAPON_CATALYST: "catalyst",
 };
 
 type RawPromotion = {
@@ -309,6 +319,7 @@ function generateCharacterData(
 
   return {
     id: character.id,
+    weaponType: WEAPON_TYPE_MAP[character.weaponType]!,
 
     base: {
       hp: character.hpBase,

@@ -14,6 +14,7 @@ export type Hit = {
   ownerId: string;
   at: number;
   attack: Attack;
+  elementOverrideEffectId?: string | null;
   snapshotId?: string;
 };
 

@@ -39,6 +39,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
   function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): CharacterState {
     return {
       id: "attacker",
+      weaponType: "sword",
       level: 90,
       constellation: 0,
       talentLevels: {
@@ -509,6 +510,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
   function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): CharacterState {
     return {
       id: "attacker",
+      weaponType: "sword",
       level: 90,
       constellation: 0,
       talentLevels: {
@@ -889,6 +891,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
   ): CharacterState {
     return {
       id,
+      weaponType: "sword",
       level: 90,
       constellation: 0,
       talentLevels: {

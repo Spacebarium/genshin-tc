@@ -7,7 +7,7 @@ import type { Attack, EffectDefinition } from "@/engine/types/core";
 import {
   calculateScenario,
   resolveEffectApplicationTimes,
-  resolveAvailableEffectsAt,
+  resolveActiveEffectPeriodsAt,
   resolveOnFieldCharacterAt,
   resolveScenarioStateAt,
 } from "./scenario-calculation";
@@ -22,7 +22,6 @@ const pyroAttack: Attack = {
     damageFormula: { type: "standard" },
     baseDamageScalings: [{ stat: "atk", multiplier: { type: "constant", value: 1 } }],
   },
-  element: "pyro",
   inputs: {},
 };
 
@@ -97,7 +96,7 @@ describe("effect definition metadata", () => {
       effects: [period("long-period", definition, "bennett", 0, 10)],
     });
 
-    expect(resolveAvailableEffectsAt(testScenario, 9)).toHaveLength(1);
+    expect(resolveActiveEffectPeriodsAt(testScenario, 9)).toHaveLength(1);
   });
 
   it("excludes a whole effect below its constellation requirement", () => {
@@ -107,11 +106,11 @@ describe("effect definition metadata", () => {
     };
     const effect = period("c2-period", definition, "bennett");
 
-    expect(resolveAvailableEffectsAt(scenario({ effects: [effect] }), 1)).toHaveLength(0);
+    expect(resolveActiveEffectPeriodsAt(scenario({ effects: [effect] }), 1)).toHaveLength(0);
 
     const bennettC2 = { ...makeCharacter("bennett"), constellation: 2 };
     expect(
-      resolveAvailableEffectsAt(
+      resolveActiveEffectPeriodsAt(
         scenario({
           characters: [bennettC2],
           effects: [effect],
@@ -279,8 +278,8 @@ describe("scenario effect availability", () => {
       ],
     });
 
-    expect(resolveAvailableEffectsAt(testScenario, 5)).toEqual([bennett]);
-    expect(resolveAvailableEffectsAt(testScenario, 1)).toEqual([]);
+    expect(resolveActiveEffectPeriodsAt(testScenario, 5)).toEqual([bennett]);
+    expect(resolveActiveEffectPeriodsAt(testScenario, 1)).toEqual([]);
     expect(activeEffectsFor(testScenario, 5, "xiangling")).toHaveLength(1);
     expect(activeEffectsFor(testScenario, 5, "bennett")).toEqual([]);
     expect(activeEffectsFor(testScenario, 9, "xiangling")).toEqual([]);
@@ -381,7 +380,7 @@ describe("captured recipient grants", () => {
     const laterSwap = [...swaps, { from: 8.2, characterId: "shenhe" }] as const;
     const testScenario = scenario({ effects: [bennettPeriod], onField: laterSwap });
 
-    expect(resolveAvailableEffectsAt(testScenario, 8.1)).toEqual([]);
+    expect(resolveActiveEffectPeriodsAt(testScenario, 8.1)).toEqual([]);
     expect(activeEffectsFor(testScenario, 8.5, "xingqiu")).toHaveLength(1);
     expect(activeEffectsFor(testScenario, 8.5, "shenhe")).toEqual([]);
   });
@@ -428,7 +427,6 @@ describe("nested provider stats and applicability", () => {
   const cryoAttack: Attack = {
     ...pyroAttack,
     definition: { ...pyroAttack.definition, id: "cryo-hit", element: "cryo" },
-    element: "cryo",
   };
 
   it("lets Quill read Shenhe's current party-buffed ATK", () => {

@@ -132,9 +132,8 @@ const effects = [
       },
     ],
 
-    properties: [
+    elementOverrides: [
       {
-        type: "infusion",
         element: "pyro",
         minConstellation: 6,
       },

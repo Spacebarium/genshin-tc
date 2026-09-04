@@ -13,6 +13,7 @@ import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 function makeCharacter(): CharacterState {
   return {
     id: "attacker",
+    weaponType: "sword",
     level: 90,
     constellation: 0,
     talentLevels: {

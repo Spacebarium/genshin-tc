@@ -1,4 +1,4 @@
-import type { BaseStatKey, CharacterPropertyKey } from "@/engine/types/core";
+import type { BaseStatKey, CharacterPropertyKey, WeaponType } from "@/engine/types/core";
 
 export type CharacterAscensionBonus = {
   property: CharacterPropertyKey;
@@ -30,6 +30,7 @@ export type GeneratedCharacterParams = {
 
 export type GeneratedCharacterData = {
   id: number;
+  weaponType: WeaponType;
   base: Record<BaseStatKey, number>;
   curves: Record<BaseStatKey, number[]>;
 
