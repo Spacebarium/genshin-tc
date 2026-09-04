@@ -24,7 +24,7 @@ const normal: Attack = {
 
 function effect(id: string, property: EffectProperty): ResolvedEffect {
   return {
-    definition: { id, name: id, application: "owner", properties: [property] },
+    definition: { id, name: id, recipient: "owner", properties: [property] },
     inputs: {},
     providerId: "owner",
   };

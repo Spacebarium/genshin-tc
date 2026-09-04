@@ -72,7 +72,7 @@ import { findEffectProvider } from "./util/effect-resolution-helpers";
       definition: {
         id: "test-effect",
         name: "Test Effect",
-        application: "selected",
+        recipient: "onfield",
         contributions,
       },
 
@@ -367,7 +367,7 @@ import { findEffectProvider } from "./util/effect-resolution-helpers";
       definition: {
         id: "test-effect",
         name: "Test Effect",
-        application: "selected",
+        recipient: "onfield",
       },
       inputs: {},
       providerId,

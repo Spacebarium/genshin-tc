@@ -10,7 +10,7 @@ function makeEffect(contributions: Effect["definition"]["contributions"]): Effec
     definition: {
       id: "test-effect",
       name: "Test Effect",
-      application: "party",
+      recipient: "party",
       contributions,
     },
     inputs: {},
@@ -217,7 +217,7 @@ describe("StatResolver", () => {
       definition: {
         id: "conditional-effect",
         name: "Conditional Effect",
-        application: "party",
+        recipient: "party",
         contributions: [
           {
             target: "flatAtk",

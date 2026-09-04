@@ -15,13 +15,11 @@ export type Hit = {
   at: number;
   attack: Attack;
   snapshotId?: string;
-  selectedEffectIds: readonly string[];
 };
 
 export type Snapshot = {
   id: string;
   at: number;
-  selectedEffectIds: readonly string[];
 };
 
 export type EffectPeriod = {
@@ -39,7 +37,6 @@ export type TransformativeReactionHit = {
   at: number;
   reaction: TransformativeReaction;
   element: DamageElement;
-  selectedEffectIds: readonly string[];
 };
 
 export type IndirectSpecialReactionHit = {
@@ -48,7 +45,6 @@ export type IndirectSpecialReactionHit = {
   reaction: SpecialReactionProc;
   element: DamageElement;
   contributorIds: readonly string[];
-  selectedEffectIds: readonly string[];
 };
 
 export type OnField = {

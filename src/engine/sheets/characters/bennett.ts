@@ -107,7 +107,7 @@ const effects = [
   {
     id: id("burst_field"),
     name: "Inspiration Field",
-    application: "selected",
+    recipient: "onfield",
     duration: data.params.burst[4][1],
     contributions: [
       {
@@ -141,13 +141,14 @@ const effects = [
     ],
     timing: {
       applicationInterval: 1,
+      applicationOffset: 0,
       grantDuration: 2.1,
     },
   },
   {
     id: id("c2_er"),
     name: text.c2.name,
-    application: "owner",
+    recipient: "owner",
     minConstellation: 2,
     contributions: [
       {

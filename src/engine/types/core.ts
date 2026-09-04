@@ -387,7 +387,7 @@ export type EffectProperty = InfusionProperty | ConversionProperty;
 // 10. Effects
 // ============================================================================
 
-export type EffectApplication = "owner" | "party" | "selected";
+export type EffectRecipient = "owner" | "party" | "party-except-owner" | "onfield";
 
 // this exists because of deployable fields like Bennett Q, Gorou Q, which instead apply effects throughout the field's lifetime
 export type EffectTiming = {
@@ -418,7 +418,7 @@ export type EffectInputDefinition = ToggleInputDefinition | NumericInputDefiniti
 export type EffectDefinition = {
   id: string;
   name: string;
-  application: EffectApplication;
+  recipient: EffectRecipient;
   inputs?: readonly EffectInputDefinition[];
   contributions?: readonly Contribution[];
   properties?: readonly EffectProperty[];

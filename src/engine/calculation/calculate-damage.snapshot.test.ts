@@ -79,7 +79,7 @@ function bennettEffect(multiplier = 1): Effect {
     definition: {
       id: "bennett-inspiration-field",
       name: "Bennett Inspiration Field",
-      application: "party",
+      recipient: "party",
       contributions: [
         {
           target: "flatAtk",
@@ -102,7 +102,7 @@ function quillEffect(multiplier = 1): Effect {
     definition: {
       id: "shenhe-icy-quill",
       name: "Shenhe Icy Quill",
-      application: "party",
+      recipient: "party",
       contributions: [
         {
           target: "additiveBaseDamage",

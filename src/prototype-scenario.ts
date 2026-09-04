@@ -22,7 +22,6 @@ function pyronadoHit(at: number): Hit {
     at,
     attack: pyronado,
     snapshotId: "pyronado-cast",
-    selectedEffectIds: at === 6 ? ["bennett-field-period"] : [],
   };
 }
 
@@ -45,7 +44,7 @@ export const prototypeScenario: Scenario = {
   ],
   onField: [{ from: 0, characterId: "xiangling" }],
   hits: [pyronadoHit(6), pyronadoHit(9), pyronadoHit(12)],
-  snapshots: [{ id: "pyronado-cast", at: 5, selectedEffectIds: ["bennett-field-period"] }],
+  snapshots: [{ id: "pyronado-cast", at: 5 }],
   effects: [
     {
       id: "bennett-field-period",
@@ -55,7 +54,7 @@ export const prototypeScenario: Scenario = {
       definition: {
         id: "prototype-bennett-field",
         name: "Inspiration Field",
-        application: "selected",
+        recipient: "onfield",
         contributions: [
           {
             label: "Inspiration Field",
@@ -69,6 +68,11 @@ export const prototypeScenario: Scenario = {
             },
           },
         ],
+        timing: {
+          applicationInterval: 1,
+          applicationOffset: 0,
+          grantDuration: 2.1,
+        },
       },
       inputs: {},
     },

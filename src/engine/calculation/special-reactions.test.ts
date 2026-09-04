@@ -993,7 +993,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
           definition: {
             id: "test-bonus",
             name: "Test Bonus",
-            application: "owner",
+            recipient: "owner",
             contributions: [
               {
                 target: "reactionBonus",

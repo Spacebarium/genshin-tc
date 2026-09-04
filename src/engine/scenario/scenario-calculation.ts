@@ -1,7 +1,5 @@
 import { calculateAttackDamage, calculateDamage } from "@/engine/calculation/calculate-damage";
-import { matchesApplicability } from "@/engine/calculation/matches-applicability";
 import { meetsConstellationRequirement } from "@/engine/calculation/meets-constellation-requirement";
-import { isAttackAvailable } from "@/engine/calculation/attack-element";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
 import type {
   AttackDamageInstance,
@@ -67,38 +65,6 @@ export function resolveOnFieldCharacterAt(scenario: Scenario, time: number): Cha
   throw new Error(`No on-field character was found at ${time}`);
 }
 
-export function resolveSelectableEffectsForHit(
-  scenario: Scenario,
-  hit: Hit,
-): readonly EffectPeriod[] {
-  const owner = scenario.characters.find((character) => character.id === hit.ownerId);
-
-  if (!owner) {
-    throw new Error(`Character "${hit.ownerId}" was not found in scenario`);
-  }
-
-  const ownerState = { ...owner, activeEffects: [] };
-  if (!isAttackAvailable(hit.attack, ownerState)) {
-    throw new Error(
-      `Attack "${hit.attack.definition.id}" requires constellation ${hit.attack.definition.minConstellation}`,
-    );
-  }
-
-  const instance: AttackDamageInstance = {
-    type: "attack",
-    owner: ownerState,
-    ...hit.attack,
-  };
-
-  return resolveAvailableEffectsAt(scenario, hit.at).filter(
-    (period) =>
-      period.definition.application === "selected" &&
-      (period.definition.contributions ?? []).some((contribution) =>
-        matchesApplicability(contribution.appliesTo, instance),
-      ),
-  );
-}
-
 function findCharacter(state: StatResolutionContext, characterId: string): CharacterState {
   const character = state.party.find((partyMember) => partyMember.id === characterId);
 
@@ -109,45 +75,6 @@ function findCharacter(state: StatResolutionContext, characterId: string): Chara
   return character;
 }
 
-function resolveSelectedEffectPeriods(
-  scenario: Scenario,
-  time: number,
-  selectedEffectIds: readonly string[],
-): readonly EffectPeriod[] {
-  if (new Set(selectedEffectIds).size !== selectedEffectIds.length) {
-    throw new Error("Selected effect period IDs must be unique");
-  }
-
-  return selectedEffectIds.map((id) => {
-    const period = scenario.effects.find((candidate) => candidate.id === id);
-
-    if (!period) {
-      throw new Error(`Selected effect period "${id}" was not found`);
-    }
-
-    if (!isActive(period, time)) {
-      throw new Error(`Selected effect period "${id}" is not active at ${time}`);
-    }
-
-    if (period.definition.application !== "selected") {
-      throw new Error(`Effect period "${id}" is automatic and must not be selected`);
-    }
-
-    if (
-      !meetsConstellationRequirement(
-        period.definition.minConstellation,
-        findPeriodProvider(scenario, period),
-      )
-    ) {
-      throw new Error(
-        `Effect period "${id}" requires constellation ${period.definition.minConstellation}`,
-      );
-    }
-
-    return period;
-  });
-}
-
 function resolveEffectPeriod(period: EffectPeriod): ResolvedEffect {
   return {
     definition: period.definition,
@@ -156,46 +83,88 @@ function resolveEffectPeriod(period: EffectPeriod): ResolvedEffect {
   };
 }
 
-export function resolveScenarioStateAt(
+function onFieldCharacterIdAt(scenario: Scenario, at: number): string {
+  for (let index = scenario.onField.length - 1; index >= 0; index -= 1) {
+    const entry = scenario.onField[index];
+    if (entry.from <= at) return entry.characterId;
+  }
+  throw new Error(`No on-field character was found at ${at}`);
+}
+
+function receivesRecipient(
   scenario: Scenario,
-  time: number,
-  selectedForCharacterId?: string,
-  selectedEffectIds: readonly string[] = [],
-): StatResolutionContext {
-  const activePeriods = resolveAvailableEffectsAt(scenario, time);
+  period: EffectPeriod,
+  characterId: string,
+  at: number,
+): boolean {
+  switch (period.definition.recipient) {
+    case "party":
+      return true;
+    case "onfield":
+      return onFieldCharacterIdAt(scenario, at) === characterId;
+    case "owner":
+    case "party-except-owner": {
+      const provider = findPeriodProvider(scenario, period);
+      if (provider === undefined) {
+        throw new Error(
+          `${period.definition.recipient} effect period "${period.id}" requires a provider`,
+        );
+      }
+      return period.definition.recipient === "owner"
+        ? provider.id === characterId
+        : provider.id !== characterId;
+    }
+  }
+}
 
-  const selectedPeriods = resolveSelectedEffectPeriods(scenario, time, selectedEffectIds);
+export function resolveEffectApplicationTimes(period: EffectPeriod): readonly number[] {
+  const timing = period.definition.timing;
+  if (timing === undefined) return [];
 
-  if (selectedPeriods.length > 0 && selectedForCharacterId === undefined) {
-    throw new Error("Selected effects require a recipient character");
+  const first = period.startsAt + (timing.applicationOffset ?? 0);
+  if (timing.applicationInterval === undefined) {
+    return first < period.endsAt ? [first] : [];
+  }
+  if (!(timing.applicationInterval > 0)) {
+    throw new Error(`Effect period "${period.id}" application interval must be greater than 0`);
   }
 
+  const times: number[] = [];
+  for (let at = first; at < period.endsAt; at += timing.applicationInterval) times.push(at);
+  return times;
+}
+
+function receivesEffect(
+  scenario: Scenario,
+  period: EffectPeriod,
+  characterId: string,
+  at: number,
+): boolean {
+  const provider = findPeriodProvider(scenario, period);
+  if (!meetsConstellationRequirement(period.definition.minConstellation, provider)) return false;
+
+  const timing = period.definition.timing;
+  if (timing === undefined) {
+    return isActive(period, at) && receivesRecipient(scenario, period, characterId, at);
+  }
+
+  return resolveEffectApplicationTimes(period).some(
+    (applicationAt) =>
+      applicationAt <= at &&
+      at < applicationAt + timing.grantDuration &&
+      receivesRecipient(scenario, period, characterId, applicationAt),
+  );
+}
+
+export function resolveScenarioStateAt(scenario: Scenario, time: number): StatResolutionContext {
   const party = scenario.characters.map<CharacterState>((character) => {
-    const automaticEffects = activePeriods
-      .filter((period) => {
-        switch (period.definition.application) {
-          case "party":
-            return true;
-
-          case "owner":
-            if (period.providerId === undefined) {
-              throw new Error(`Owner effect period "${period.id}" requires a provider`);
-            }
-
-            return period.providerId === character.id;
-
-          case "selected":
-            return false;
-        }
-      })
+    const activeEffects = scenario.effects
+      .filter((period) => receivesEffect(scenario, period, character.id, time))
       .map(resolveEffectPeriod);
-
-    const selectedEffects =
-      character.id === selectedForCharacterId ? selectedPeriods.map(resolveEffectPeriod) : [];
 
     return {
       ...character,
-      activeEffects: [...automaticEffects, ...selectedEffects],
+      activeEffects,
     };
   });
 
@@ -285,17 +254,13 @@ export function calculateScenario(scenario: Scenario) {
   const stateCache = new Map<string, StatResolutionContext>();
   const snapshotResolverCache = new Map<string, StatResolver>();
 
-  function stateAt(
-    time: number,
-    characterId?: string,
-    selectedEffectIds: readonly string[] = [],
-  ): StatResolutionContext {
-    const key = JSON.stringify([time, characterId ?? null, [...selectedEffectIds].sort()]);
+  function stateAt(time: number): StatResolutionContext {
+    const key = String(time);
 
     const cached = stateCache.get(key);
     if (cached) return cached;
 
-    const state = resolveScenarioStateAt(scenario, time, characterId, selectedEffectIds);
+    const state = resolveScenarioStateAt(scenario, time);
 
     stateCache.set(key, state);
 
@@ -303,7 +268,7 @@ export function calculateScenario(scenario: Scenario) {
   }
 
   function calculateHit(hit: Hit): DamageResult {
-    const hitState = stateAt(hit.at, hit.ownerId, hit.selectedEffectIds);
+    const hitState = stateAt(hit.at);
     const owner = findCharacter(hitState, hit.ownerId);
 
     const instance: AttackDamageInstance = {
@@ -331,7 +296,7 @@ export function calculateScenario(scenario: Scenario) {
         throw new Error(`Snapshot "${hit.snapshotId}" was not found`);
       }
 
-      const snapshotState = stateAt(snapshot.at, hit.ownerId, snapshot.selectedEffectIds);
+      const snapshotState = stateAt(snapshot.at);
       const snapshotOwner = findCharacter(snapshotState, hit.ownerId);
 
       attackStatResolver = createStatResolver(snapshotState, snapshotOwner);
@@ -343,7 +308,7 @@ export function calculateScenario(scenario: Scenario) {
   }
 
   function calculateTransformativeReaction(reaction: TransformativeReactionHit): DamageResult {
-    const state = stateAt(reaction.at, reaction.ownerId, reaction.selectedEffectIds);
+    const state = stateAt(reaction.at);
 
     const instance: TransformativeReactionDamageInstance = {
       type: "transformative-reaction",
@@ -368,13 +333,7 @@ export function calculateScenario(scenario: Scenario) {
       throw new Error("Special reaction proc contributor IDs must be unique");
     }
 
-    if (proc.selectedEffectIds.length > 0 && proc.contributorIds.length !== 1) {
-      throw new Error("Selected special reaction proc effects require exactly one contributor");
-    }
-
-    const selectedRecipient = proc.contributorIds.length === 1 ? proc.contributorIds[0] : undefined;
-
-    const state = stateAt(proc.at, selectedRecipient, proc.selectedEffectIds);
+    const state = stateAt(proc.at);
 
     const instance: SpecialReactionProcDamageInstance = {
       type: "special-reaction-proc",

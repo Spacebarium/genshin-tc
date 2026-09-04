@@ -6,15 +6,10 @@ import { calculateScenario, resolveScenarioStateAt } from "@/engine/scenario/sce
 import { prototypeScenario } from "./prototype-scenario";
 
 describe("Bennett and Xiangling prototype scenario", () => {
-  it("shares one selected snapshot while Bennett expires from live hit state", () => {
+  it("shares one snapshot while Bennett grants expire from live hit state", () => {
     const results = calculateScenario(prototypeScenario).hits;
     const snapshot = prototypeScenario.snapshots[0];
-    const captureState = resolveScenarioStateAt(
-      prototypeScenario,
-      snapshot.at,
-      "xiangling",
-      snapshot.selectedEffectIds,
-    );
+    const captureState = resolveScenarioStateAt(prototypeScenario, snapshot.at);
     const xiangling = captureState.party.find(({ id }) => id === "xiangling")!;
     const statResolver = createStatResolver(captureState, xiangling);
 
@@ -34,16 +29,11 @@ describe("Bennett and Xiangling prototype scenario", () => {
     ]);
 
     const liveEffects = prototypeScenario.hits.map((hit) => {
-      const state = resolveScenarioStateAt(
-        prototypeScenario,
-        hit.at,
-        hit.ownerId,
-        hit.selectedEffectIds,
-      );
+      const state = resolveScenarioStateAt(prototypeScenario, hit.at);
       return state.party
         .find(({ id }) => id === hit.ownerId)!
         .activeEffects.map((effect) => effect.definition.name);
     });
-    expect(liveEffects).toEqual([["Inspiration Field"], [], []]);
+    expect(liveEffects).toEqual([["Inspiration Field"], ["Inspiration Field"], []]);
   });
 });
