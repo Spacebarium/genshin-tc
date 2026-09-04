@@ -8,10 +8,11 @@ import type {
 
 import type { StatResolver } from "./stat-resolver";
 import { matchesApplicability } from "./matches-applicability";
-import { matchesCondition } from "./matches-condition";
 import { resolveValue } from "./resolve-value";
-import { getContributionResolutionKind } from "./util/effect-resolution-helpers";
-import { meetsConstellationRequirement } from "./meets-constellation-requirement";
+import {
+  getContributionResolutionKind,
+  meetsContributionRequirements,
+} from "./util/effect-resolution-helpers";
 
 type EffectContributionResolutionContext = {
   instance: DamageInstance;
@@ -33,13 +34,10 @@ export function resolveEffectContributions(
     stats: statResolver,
   };
 
-  if (!meetsConstellationRequirement(effect.definition.minConstellation, effectOwner)) return [];
-
   const resolved: ResolvedContribution[] = [];
   for (const contribution of effect.definition.contributions ?? []) {
-    if (!meetsConstellationRequirement(contribution.minConstellation, effectOwner)) continue;
     if (getContributionResolutionKind(contribution) !== "contextual") continue;
-    if (!matchesCondition(contribution.condition, effect.inputs)) continue;
+    if (!meetsContributionRequirements(contribution, effect, effectOwner)) continue;
     if (!matchesApplicability(contribution.appliesTo, context.instance)) continue;
 
     resolved.push({

@@ -455,6 +455,7 @@ export type CharacterBuild = {
 };
 
 export type CharacterState = CharacterBuild & {
+  /** Effects whose timing, recipient, and effect-level requirements are already resolved. */
   activeEffects: readonly ResolvedEffect[];
 };
 

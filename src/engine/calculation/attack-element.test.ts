@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { isInfusibleAttack, matchesAttackApplicability } from "./attack-element";
+import { isInfusibleAttack } from "./attack-element";
+import { matchesAttackApplicability } from "./matches-applicability";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type { AttackDefinition, WeaponType } from "@/engine/types/core";
 

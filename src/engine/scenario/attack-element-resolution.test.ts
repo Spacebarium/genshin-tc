@@ -58,12 +58,12 @@ function setup(effects: readonly EffectPeriod[], selection?: string | null) {
   };
   const context = resolveScenarioStateAt(scenario, hit.at);
   const state = context.party.find(({ id }) => id === owner.id)! as CharacterState;
-  return { scenario, hit, state, context };
+  return { scenario, hit, state };
 }
 
 function resolve(effects: readonly EffectPeriod[], selection?: string | null) {
-  const { scenario, hit, state, context } = setup(effects, selection);
-  return resolveAttackElement(scenario, hit, state, state, context);
+  const { scenario, hit, state } = setup(effects, selection);
+  return resolveAttackElement(scenario, hit, state);
 }
 
 describe("scenario attack element resolution", () => {

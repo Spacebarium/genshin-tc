@@ -2,9 +2,12 @@ import type {
   CharacterPropertyKey,
   CharacterState,
   Contribution,
+  Effect,
   ResolvedEffect,
   StatResolutionContext,
 } from "@/engine/types/core";
+import { matchesCondition } from "../matches-condition";
+import { meetsConstellationRequirement } from "../meets-constellation-requirement";
 
 const CHARACTER_PROPERTY_TARGETS = new Set<CharacterPropertyKey>([
   "baseHp",
@@ -60,6 +63,17 @@ export function getContributionResolutionKind(
   }
 
   return "contextual";
+}
+
+export function meetsContributionRequirements(
+  contribution: Contribution,
+  effect: Effect,
+  provider: CharacterState | undefined,
+): boolean {
+  return (
+    meetsConstellationRequirement(contribution.minConstellation, provider) &&
+    matchesCondition(contribution.condition, effect.inputs)
+  );
 }
 
 export function findEffectProvider(

@@ -1,5 +1,11 @@
 import type { DamageElement } from "@/engine/constants/elements";
-import type { Applicability, DamageInstance, Reaction } from "@/engine/types/core";
+import type {
+  Applicability,
+  AttackApplicability,
+  AttackDefinition,
+  DamageInstance,
+  Reaction,
+} from "@/engine/types/core";
 
 function matchesElements(
   elements: readonly DamageElement[] | undefined,
@@ -8,31 +14,37 @@ function matchesElements(
   return elements === undefined || elements.includes(instance.element);
 }
 
-function matchesAttack(applicability: Applicability["attack"], instance: DamageInstance): boolean {
+export function matchesAttackApplicability(
+  applicability: AttackApplicability | undefined,
+  definition: AttackDefinition,
+): boolean {
   if (applicability === undefined) return true;
-  if (instance.type !== "attack") return false;
-
-  const attack = instance.definition;
-
-  if (applicability.attackIds !== undefined && !applicability.attackIds.includes(attack.id)) {
+  if (applicability.attackIds !== undefined && !applicability.attackIds.includes(definition.id)) {
     return false;
   }
 
   if (
     applicability.categories !== undefined &&
-    (attack.category === null || !applicability.categories.includes(attack.category))
+    (definition.category === null || !applicability.categories.includes(definition.category))
   ) {
     return false;
   }
 
   if (
     applicability.formulas !== undefined &&
-    !applicability.formulas.includes(attack.damageFormula.type)
+    !applicability.formulas.includes(definition.damageFormula.type)
   ) {
     return false;
   }
 
   return true;
+}
+
+function matchesAttack(applicability: Applicability["attack"], instance: DamageInstance): boolean {
+  if (applicability === undefined) return true;
+  return instance.type === "attack"
+    ? matchesAttackApplicability(applicability, instance.definition)
+    : false;
 }
 
 function matchesReactions(

@@ -1,5 +1,6 @@
 import { calculateAttackDamage, calculateDamage } from "@/engine/calculation/calculate-damage";
-import { isInfusibleAttack, matchesAttackApplicability } from "@/engine/calculation/attack-element";
+import { isInfusibleAttack } from "@/engine/calculation/attack-element";
+import { matchesAttackApplicability } from "@/engine/calculation/matches-applicability";
 import { matchesCondition } from "@/engine/calculation/matches-condition";
 import type { DamageElement } from "@/engine/constants/elements";
 import { meetsConstellationRequirement } from "@/engine/calculation/meets-constellation-requirement";
@@ -98,6 +99,7 @@ function onFieldCharacterIdAt(scenario: Scenario, at: number): string {
 function receivesRecipient(
   scenario: Scenario,
   period: EffectPeriod,
+  provider: CharacterBuild | undefined,
   characterId: string,
   at: number,
 ): boolean {
@@ -108,7 +110,6 @@ function receivesRecipient(
       return onFieldCharacterIdAt(scenario, at) === characterId;
     case "owner":
     case "party-except-owner": {
-      const provider = findPeriodProvider(scenario, period);
       if (provider === undefined) {
         throw new Error(
           `${period.definition.recipient} effect period "${period.id}" requires a provider`,
@@ -143,20 +144,20 @@ function receivesEffect(
   period: EffectPeriod,
   characterId: string,
   at: number,
+  provider: CharacterBuild | undefined = findPeriodProvider(scenario, period),
 ): boolean {
-  const provider = findPeriodProvider(scenario, period);
   if (!meetsConstellationRequirement(period.definition.minConstellation, provider)) return false;
 
   const timing = period.definition.timing;
   if (timing === undefined) {
-    return isActive(period, at) && receivesRecipient(scenario, period, characterId, at);
+    return isActive(period, at) && receivesRecipient(scenario, period, provider, characterId, at);
   }
 
   return resolveEffectApplicationTimes(period).some(
     (applicationAt) =>
       applicationAt <= at &&
       at < applicationAt + timing.grantDuration &&
-      receivesRecipient(scenario, period, characterId, applicationAt),
+      receivesRecipient(scenario, period, provider, characterId, applicationAt),
   );
 }
 
@@ -171,7 +172,7 @@ function isApplicableElementOverride(
   period: EffectPeriod,
   hit: Hit,
   owner: CharacterState,
-  provider: CharacterState | undefined,
+  provider: CharacterBuild | undefined,
 ): boolean {
   return (
     meetsConstellationRequirement(override.minConstellation, provider) &&
@@ -185,15 +186,12 @@ function resolveActiveElementOverrides(
   scenario: Scenario,
   hit: Hit,
   owner: CharacterState,
-  state: CharacterState,
-  context: StatResolutionContext,
 ): readonly ActiveElementOverride[] {
   const active: ActiveElementOverride[] = [];
 
   for (const period of scenario.effects) {
-    if (!receivesEffect(scenario, period, state.id, hit.at)) continue;
-    const providerBuild = findPeriodProvider(scenario, period);
-    const provider = providerBuild && findCharacter(context, providerBuild.id);
+    const provider = findPeriodProvider(scenario, period);
+    if (!receivesEffect(scenario, period, owner.id, hit.at, provider)) continue;
     const periodElements = new Set<DamageElement>();
 
     for (const override of period.definition.elementOverrides ?? []) {
@@ -221,10 +219,8 @@ export function resolveAttackElement(
   scenario: Scenario,
   hit: Hit,
   owner: CharacterState,
-  state: CharacterState,
-  context: StatResolutionContext,
 ): DamageElement {
-  const overrides = resolveActiveElementOverrides(scenario, hit, owner, state, context);
+  const overrides = resolveActiveElementOverrides(scenario, hit, owner);
   const forced = overrides.filter(({ nonOverridable }) => nonOverridable);
   const forcedElements = [...new Set(forced.map(({ element }) => element))];
   if (forcedElements.length > 1) {
@@ -362,7 +358,7 @@ export function calculateScenario(scenario: Scenario) {
   function calculateHit(hit: Hit): DamageResult {
     const hitState = stateAt(hit.at);
     const owner = findCharacter(hitState, hit.ownerId);
-    const element = resolveAttackElement(scenario, hit, owner, owner, hitState);
+    const element = resolveAttackElement(scenario, hit, owner);
 
     const instance: AttackDamageInstance = {
       type: "attack",
