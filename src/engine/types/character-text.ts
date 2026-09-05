@@ -2,11 +2,6 @@ export type GeneratedNamedText = {
   name: string;
 };
 
-export type GeneratedPassiveText = {
-  /** Hidden internal Proud Skills do not always have localized names. */
-  name: string | null;
-};
-
 export type GeneratedTalentText = GeneratedNamedText & {
   /**
    * Indexed like the corresponding numeric generated talent parameters.
@@ -24,9 +19,9 @@ export type GeneratedCharacterText = {
   burst: GeneratedTalentText;
   sprint?: GeneratedTalentText;
 
-  passive1?: GeneratedPassiveText;
-  passive2?: GeneratedPassiveText;
-  passive3?: GeneratedPassiveText;
+  passive1?: GeneratedNamedText;
+  passive2?: GeneratedNamedText;
+  passive3?: GeneratedNamedText;
   specialPassive?: GeneratedNamedText;
 
   c1: GeneratedNamedText;

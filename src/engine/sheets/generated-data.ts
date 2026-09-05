@@ -8,5 +8,5 @@ import type { GeneratedCharacterTextDatabase } from "@/engine/types/character-te
 
 export type CharacterKey = keyof typeof charactersJson;
 export const characters = charactersJson as GeneratedCharacterDatabase;
-export const characterParams = characterParamsJson as GeneratedCharacterParamsDatabase;
-export const characterText = characterTextJson as GeneratedCharacterTextDatabase;
+export const characterParams = characterParamsJson satisfies GeneratedCharacterParamsDatabase;
+export const characterText = characterTextJson satisfies GeneratedCharacterTextDatabase;

@@ -16,12 +16,7 @@ import {
   getCharacterGenerationEntries,
   type CharacterIdentity,
 } from "./datamine/character-generation";
-import {
-  getOptionalProudSkillName,
-  getProudSkillName,
-  getSkillText,
-  getTalentName,
-} from "./datamine/character-text";
+import { getProudSkillName, getSkillText, getTalentName } from "./datamine/character-text";
 import {
   getInherentProudSkillGroupIds,
   getProudSkillParams,
@@ -109,15 +104,9 @@ function buildCharacterText(
     ...(sprintId && params.sprint
       ? { sprint: buildSkillText(kitDatamine, sprintId, params.sprint.length) }
       : {}),
-    ...(passiveIds[0]
-      ? { passive1: getOptionalProudSkillName(kitDatamine, textMap, passiveIds[0]) }
-      : {}),
-    ...(passiveIds[1]
-      ? { passive2: getOptionalProudSkillName(kitDatamine, textMap, passiveIds[1]) }
-      : {}),
-    ...(passiveIds[2]
-      ? { passive3: getOptionalProudSkillName(kitDatamine, textMap, passiveIds[2]) }
-      : {}),
+    ...(passiveIds[0] ? { passive1: getProudSkillName(kitDatamine, textMap, passiveIds[0]) } : {}),
+    ...(passiveIds[1] ? { passive2: getProudSkillName(kitDatamine, textMap, passiveIds[1]) } : {}),
+    ...(passiveIds[2] ? { passive3: getProudSkillName(kitDatamine, textMap, passiveIds[2]) } : {}),
     ...(specialPassiveIds[0]
       ? { specialPassive: getProudSkillName(kitDatamine, textMap, specialPassiveIds[0]) }
       : {}),

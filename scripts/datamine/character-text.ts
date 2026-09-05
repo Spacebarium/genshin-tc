@@ -1,8 +1,4 @@
-import type {
-  GeneratedNamedText,
-  GeneratedPassiveText,
-  GeneratedTalentText,
-} from "@/engine/types/character-text";
+import type { GeneratedNamedText, GeneratedTalentText } from "@/engine/types/character-text";
 
 import type { CharacterKitDatamine } from "./load-character-kit-data";
 import { getMeaningfulLevelledParamIndices } from "./params";
@@ -146,22 +142,6 @@ export function getProudSkillName(
 
   return {
     name: textMap[row.nameTextMapHash]!,
-  };
-}
-
-export function getOptionalProudSkillName(
-  datamine: CharacterKitDatamine,
-  textMap: Record<number, string | undefined>,
-  proudSkillGroupId: number,
-): GeneratedPassiveText {
-  const row = datamine.proudSkillsByGroup.get(proudSkillGroupId)?.[0];
-
-  if (!row) {
-    throw new Error(`Missing Proud Skill group ${proudSkillGroupId}`);
-  }
-
-  return {
-    name: textMap[row.nameTextMapHash] ?? null,
   };
 }
 

@@ -85,9 +85,9 @@ export function plungeAttacks(
   const [collision, low, high] = params;
 
   return [
-    atk.plunge("plunge", collision!),
-    atk.plunge("plunge_low", low!),
-    atk.plunge("plunge_high", high!),
+    atk.plunge("plunge", collision),
+    atk.plunge("plunge_low", low, { name: "Low Plunge DMG" }),
+    atk.plunge("plunge_high", high, { name: "High Plunge DMG" }),
   ];
 }
 
