@@ -2,12 +2,18 @@ import { constant, prod, stat, talent, talentDamageScaling } from "@/engine/expr
 import type { CharacterSheet } from "@/engine/sheets/types";
 
 import type { AttackCategory, AttackDefinition, TalentKey } from "@/engine/types/core";
-import { characterText, characters, type CharacterKey } from "@/engine/sheets/generated-data";
+import {
+  characterParams,
+  characterText,
+  characters,
+  type CharacterKey,
+} from "@/engine/sheets/generated-data";
 import { makeId } from "@/engine/sheets/id";
 
 const key = "bennett" satisfies CharacterKey;
 const id = makeId(key);
 const data = characters[key];
+const params = characterParams[key];
 const text = characterText[key];
 
 let a = 0,
@@ -16,41 +22,53 @@ let a = 0,
 
 const dm = {
   normal: {
-    dmg1: data.params.normal[a++],
-    dmg2: data.params.normal[a++],
-    dmg3: data.params.normal[a++],
-    dmg4: data.params.normal[a++],
-    dmg5: data.params.normal[a++],
+    dmg1: params.normal[a++],
+    dmg2: params.normal[a++],
+    dmg3: params.normal[a++],
+    dmg4: params.normal[a++],
+    dmg5: params.normal[a++],
   },
   charged: {
-    dmg1: data.params.normal[a++],
-    dmg2: data.params.normal[a++],
-    stamina: data.params.normal[a++],
+    dmg1: params.normal[a++],
+    dmg2: params.normal[a++],
+    stamina: params.normal[a++],
   },
   plunge: {
-    collision: data.params.normal[a++],
-    low: data.params.normal[a++],
-    high: data.params.normal[a],
+    collision: params.normal[a++],
+    low: params.normal[a++],
+    high: params.normal[a],
   },
   skill: {
-    press: data.params.skill[s++],
-    hold1_1: data.params.skill[s++],
-    hold1_2: data.params.skill[s++],
-    hold2_1: data.params.skill[s++],
-    hold2_2: data.params.skill[s++],
-    explosion: data.params.skill[s],
+    press: params.skill[s++],
+    hold1_1: params.skill[s++],
+    hold1_2: params.skill[s++],
+    hold2_1: params.skill[s++],
+    hold2_2: params.skill[s++],
+    explosion: params.skill[s],
     // cd press
     // cd hold1
     // cd hold2
   },
   burst: {
-    dmg: data.params.burst[b++],
-    healMult: data.params.burst[b++],
-    healFlat: data.params.burst[b++],
-    atkBonusMult: data.params.burst[b++],
-    duration: data.params.burst[b++],
-    cd: data.params.burst[b++],
-    cost: data.params.burst[b],
+    dmg: params.burst[b++],
+    healMult: params.burst[b++],
+    healFlat: params.burst[b++],
+    atkBonusMult: params.burst[b++],
+    duration: params.burst[b++],
+    cd: params.burst[b++],
+    cost: params.burst[b],
+  },
+  c1: {
+    addlAtkBonusMult: params.c1[0],
+  },
+  c2: {
+    er: params.c2[1],
+  },
+  c4: {
+    dmg: params.c4[0],
+  },
+  c6: {
+    pyroDmgBonus: params.c6[0],
   },
 } as const;
 
@@ -67,7 +85,7 @@ function atk(
     element: ["normal", "charged", "plunge"].includes(attackCategory) ? "physical" : "pyro",
     category: attackCategory,
     damageFormula: { type: "standard" },
-    baseDamageScalings: [talentDamageScaling("atk", talentKey, data.params[talentKey][param])],
+    baseDamageScalings: [talentDamageScaling("atk", talentKey, params[talentKey][param])],
   };
 }
 
@@ -97,8 +115,8 @@ const attacks = [
     element: "pyro",
     category: "skill",
     damageFormula: { type: "standard" },
-    baseDamageScalings: [talentDamageScaling("atk", "skill", data.params.skill[2])],
-    baseDamageMultiplier: constant(data.params.c4[0]),
+    baseDamageScalings: [talentDamageScaling("atk", "skill", params.skill[2])],
+    baseDamageMultiplier: constant(params.c4[0]),
     minConstellation: 4,
   },
 ] as const satisfies readonly AttackDefinition[];
@@ -108,27 +126,27 @@ const effects = [
     id: id("burst_field"),
     name: "Inspiration Field",
     recipient: "onfield",
-    duration: data.params.burst[4][1],
+    duration: params.burst[4][1],
     contributions: [
       {
         label: "ATK Bonus",
         target: "flatAtk",
         value: prod(
           stat("effect-owner", "baseAtk"),
-          talent("effect-owner", "burst", data.params.burst[3]),
+          talent("effect-owner", "burst", params.burst[3]),
         ),
       },
       {
         minConstellation: 1,
         label: "Additional ATK Bonus",
         target: "flatAtk",
-        value: prod(stat("effect-owner", "baseAtk"), constant(data.params.c1[0])),
+        value: prod(stat("effect-owner", "baseAtk"), constant(params.c1[0])),
       },
       {
         minConstellation: 6,
         label: "Pyro DMG Bonus",
         target: "pyroDamageBonus",
-        value: constant(data.params.c6[0]),
+        value: constant(params.c6[0]),
       },
     ],
 
@@ -153,7 +171,7 @@ const effects = [
       {
         label: "Energy Recharge",
         target: "energyRecharge",
-        value: constant(data.params.c2[1]),
+        value: constant(params.c2[1]),
       },
     ],
   },
@@ -187,6 +205,6 @@ function attack(
         : "pyro",
     category,
     damageFormula: { type: "standard" },
-    baseDamageScalings: [talentDamageScaling("atk", talent, data.params[talent][paramIndex])],
+    baseDamageScalings: [talentDamageScaling("atk", talent, params[talent][paramIndex])],
   };
 }
