@@ -20,13 +20,13 @@ const p = makeTalentParams(params, text);
 const atk = makeAttackHelpers(id, data);
 
 const dm = {
-  normal: p.normal.range(0, 5),
+  normal: p.normal([0, 1, 2, 3, 4]),
   charged: {
     dmg1: p.normal(5),
     dmg2: p.normal(6),
     stamina: p.normal(7).value[0],
   },
-  plunge: p.normal.range(8, 11),
+  plunge: p.normal([8, 9, 10]),
   skill: {
     press: p.skill(0),
     hold1_1: p.skill(1),
@@ -77,7 +77,7 @@ const attacks = [
   atk.skill("skill_explosion", dm.skill.explosion),
 
   atk.burst("burst", dm.burst.dmg),
-  
+
   {
     id: id("c4_dmg"),
     name: `${text.c4.name} DMG`,

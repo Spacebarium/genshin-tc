@@ -10,7 +10,7 @@ export type PlungeParams = readonly TalentParam[];
 
 export type TalentParamReader = {
   (index: number): TalentParam;
-  range(start: number, end: number): readonly TalentParam[];
+  (indices: readonly number[]): readonly TalentParam[];
 };
 
 function makeReader(values: readonly number[][], text: GeneratedTalentText): TalentParamReader {
@@ -23,11 +23,17 @@ function makeReader(values: readonly number[][], text: GeneratedTalentText): Tal
     return { value, name };
   }
 
-  function range(start: number, end: number): readonly TalentParam[] {
-    return Array.from({ length: end - start }, (_, offset) => read(start + offset));
+  function reader(index: number): TalentParam;
+  function reader(indices: readonly number[]): readonly TalentParam[];
+  function reader(
+    indexOrIndices: number | readonly number[],
+  ): TalentParam | readonly TalentParam[] {
+    return typeof indexOrIndices === "number"
+      ? read(indexOrIndices)
+      : indexOrIndices.map((index) => read(index));
   }
 
-  return Object.assign(read, { range });
+  return reader;
 }
 
 export function makeTalentParams(
