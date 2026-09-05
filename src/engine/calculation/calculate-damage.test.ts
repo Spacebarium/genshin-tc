@@ -14,6 +14,7 @@ function makeCharacter(): CharacterState {
   return {
     id: "attacker",
     weaponType: "sword",
+    characterGroups: [],
     level: 90,
     constellation: 0,
     talentLevels: {

@@ -6,7 +6,7 @@ import type {
   GeneratedCharacterData,
   GeneratedCharacterDatabase,
 } from "@/engine/types/character-data";
-import type { WeaponType } from "@/engine/types/core";
+import type { CharacterGroup, WeaponType } from "@/engine/types/core";
 
 import {
   getCharacterGenerationEntries,
@@ -20,6 +20,7 @@ import { loadTextMap } from "./load-text-map";
 type RawCharacter = CharacterIdentity & {
   avatarPromoteId: number;
   weaponType: string;
+  tags?: string[];
   hpBase: number;
   attackBase: number;
   defenseBase: number;
@@ -43,6 +44,11 @@ const WEAPON_TYPE_MAP: Record<string, WeaponType> = {
   WEAPON_POLE: "polearm",
   WEAPON_BOW: "bow",
   WEAPON_CATALYST: "catalyst",
+};
+
+const CHARACTER_GROUP_TAG_MAP: Readonly<Record<string, CharacterGroup>> = {
+  AVATAR_TAG_HEXENZIRKEL: "hexerei",
+  AVATAR_TAG_MOONPHASE: "moonsign",
 };
 
 const [rawCharacters, promotions, growCurves, textMap] = await Promise.all([
@@ -69,6 +75,10 @@ function generateCharacterData(
   return {
     id: character.id,
     weaponType,
+    characterGroups: (character.tags ?? []).flatMap((tag) => {
+      const group = CHARACTER_GROUP_TAG_MAP[tag];
+      return group === undefined ? [] : [group];
+    }),
     base: { hp: character.hpBase, atk: character.attackBase, def: character.defenseBase },
     curves: {
       hp: curves[character.propGrowCurves[0].growCurve],

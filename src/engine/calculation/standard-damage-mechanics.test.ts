@@ -36,6 +36,7 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
     return {
       id,
       weaponType: "sword",
+      characterGroups: [],
       level: 90,
       constellation: 0,
       talentLevels: {

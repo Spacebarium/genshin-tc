@@ -7,6 +7,7 @@ export function makeCharacter(
   return {
     id: id ?? "test",
     weaponType: "sword",
+    characterGroups: [],
     level: 90,
     constellation: 0,
     talentLevels: {

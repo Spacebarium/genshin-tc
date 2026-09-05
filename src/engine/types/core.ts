@@ -82,6 +82,7 @@ export type MotionValueStatKey = "hp" | "atk" | "def" | "em";
 export type TalentKey = "normal" | "skill" | "burst";
 export type AttackCategory = "normal" | "charged" | "plunge" | "skill" | "burst";
 export type WeaponType = "sword" | "claymore" | "polearm" | "bow" | "catalyst";
+export type CharacterGroup = "hexerei" | "moonsign";
 
 export type AmplifyingReaction = "vaporize" | "melt";
 export type CatalyzeReaction = "aggravate" | "spread";
@@ -313,6 +314,7 @@ export type Applicability = {
    * is not itself part of the calculation channel.
    */
   reactions?: readonly Reaction[];
+  characterGroups?: readonly CharacterGroup[];
 };
 
 // ============================================================================
@@ -445,6 +447,7 @@ export type AttackInputState = InputState;
 export type CharacterBuild = {
   id: string;
   weaponType: WeaponType;
+  characterGroups: readonly CharacterGroup[];
   level: number;
   constellation: number;
   talentLevels: Record<TalentKey, number>;

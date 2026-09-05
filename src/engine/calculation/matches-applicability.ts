@@ -3,6 +3,7 @@ import type {
   Applicability,
   AttackApplicability,
   AttackDefinition,
+  CharacterGroup,
   DamageInstance,
   Reaction,
 } from "@/engine/types/core";
@@ -57,6 +58,17 @@ function matchesReactions(
   return reaction !== undefined && reactions.includes(reaction);
 }
 
+function matchesCharacterGroups(
+  groups: readonly CharacterGroup[] | undefined,
+  instance: DamageInstance,
+): boolean {
+  if (groups === undefined) return true;
+
+  const owners =
+    instance.type === "special-reaction-proc" ? instance.contributors : [instance.owner];
+  return groups.some((group) => owners.some((owner) => owner.characterGroups.includes(group)));
+}
+
 function getDamageReaction(damage: DamageInstance): Reaction | undefined {
   switch (damage.type) {
     case "attack":
@@ -80,6 +92,7 @@ export function matchesApplicability(
   return (
     matchesElements(applicability.elements, instance) &&
     matchesAttack(applicability.attack, instance) &&
-    matchesReactions(applicability.reactions, instance)
+    matchesReactions(applicability.reactions, instance) &&
+    matchesCharacterGroups(applicability.characterGroups, instance)
   );
 }

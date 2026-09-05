@@ -40,6 +40,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
     return {
       id: "attacker",
       weaponType: "sword",
+      characterGroups: [],
       level: 90,
       constellation: 0,
       talentLevels: {
@@ -511,6 +512,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
     return {
       id: "attacker",
       weaponType: "sword",
+      characterGroups: [],
       level: 90,
       constellation: 0,
       talentLevels: {
@@ -892,6 +894,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
     return {
       id,
       weaponType: "sword",
+      characterGroups: [],
       level: 90,
       constellation: 0,
       talentLevels: {

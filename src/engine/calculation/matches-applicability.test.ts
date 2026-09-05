@@ -297,3 +297,25 @@ describe("attack applicability", () => {
     ).toBe(false);
   });
 });
+
+describe("character-group applicability", () => {
+  it("matches everyone when no character groups are specified", () => {
+    expect(matchesApplicability({}, makeContext())).toBe(true);
+  });
+
+  it("matches a member of the required group", () => {
+    const context = makeContext();
+    context.owner = { ...context.owner, characterGroups: ["hexerei"] };
+    expect(matchesApplicability({ characterGroups: ["hexerei"] }, context)).toBe(true);
+  });
+
+  it("rejects a character outside the required group", () => {
+    expect(matchesApplicability({ characterGroups: ["hexerei"] }, makeContext())).toBe(false);
+  });
+
+  it("uses OR semantics for multiple allowed groups", () => {
+    const context = makeContext();
+    context.owner = { ...context.owner, characterGroups: ["moonsign"] };
+    expect(matchesApplicability({ characterGroups: ["hexerei", "moonsign"] }, context)).toBe(true);
+  });
+});

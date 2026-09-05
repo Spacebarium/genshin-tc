@@ -36,6 +36,7 @@ import { calculateTransformativeReactionDamage } from "./calculate-transformativ
     return {
       id,
       weaponType: "sword",
+      characterGroups: [],
       level: 90,
       constellation: 0,
       talentLevels: {
