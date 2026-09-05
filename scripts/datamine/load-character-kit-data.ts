@@ -7,7 +7,6 @@ const SPECIAL_PROUD_SKILL_OPENS_KEY = "MONOHPPNDHN";
 export type RawSkillDepot = {
   id: number;
 
-
   skills: number[]; // [normal, skill, optional extra/sprint, ...]
   energySkill: number; // burst skill id
   talents: number[]; // constellation ids
@@ -29,6 +28,7 @@ export type RawSkill = {
   id: number;
   nameTextMapHash: number;
   proudSkillGroupId?: number;
+  costElemType?: string;
 };
 
 export type RawProudSkill = {

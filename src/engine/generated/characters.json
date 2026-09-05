@@ -1,6 +1,7 @@
 {
   "kamisatoAyaka": {
     "id": 10000002,
+    "element": "cryo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1000.986, "atk": 26.6266, "def": 61.0266 },
@@ -89,6 +90,7 @@
   },
   "jean": {
     "id": 10000003,
+    "element": "anemo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1143.984, "atk": 18.62, "def": 59.83 },
@@ -177,6 +179,7 @@
   },
   "aether-pyro": {
     "id": 10000005,
+    "element": "pyro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -265,6 +268,7 @@
   },
   "aether-hydro": {
     "id": 10000005,
+    "element": "hydro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -353,6 +357,7 @@
   },
   "aether-anemo": {
     "id": 10000005,
+    "element": "anemo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -441,6 +446,7 @@
   },
   "aether-cryo": {
     "id": 10000005,
+    "element": "cryo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -529,6 +535,7 @@
   },
   "aether-geo": {
     "id": 10000005,
+    "element": "geo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -617,6 +624,7 @@
   },
   "aether-electro": {
     "id": 10000005,
+    "element": "electro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -705,6 +713,7 @@
   },
   "aether-dendro": {
     "id": 10000005,
+    "element": "dendro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -793,6 +802,7 @@
   },
   "lisa": {
     "id": 10000006,
+    "element": "electro",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 802.3761, "atk": 19.41072, "def": 48.069 },
@@ -881,6 +891,7 @@
   },
   "lumine-pyro": {
     "id": 10000007,
+    "element": "pyro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -969,6 +980,7 @@
   },
   "lumine-hydro": {
     "id": 10000007,
+    "element": "hydro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -1057,6 +1069,7 @@
   },
   "lumine-anemo": {
     "id": 10000007,
+    "element": "anemo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -1145,6 +1158,7 @@
   },
   "lumine-cryo": {
     "id": 10000007,
+    "element": "cryo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -1233,6 +1247,7 @@
   },
   "lumine-geo": {
     "id": 10000007,
+    "element": "geo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -1321,6 +1336,7 @@
   },
   "lumine-electro": {
     "id": 10000007,
+    "element": "electro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -1409,6 +1425,7 @@
   },
   "lumine-dendro": {
     "id": 10000007,
+    "element": "dendro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -1497,6 +1514,7 @@
   },
   "barbara": {
     "id": 10000014,
+    "element": "hydro",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 820.6119, "atk": 13.356, "def": 56.0805 },
@@ -1585,6 +1603,7 @@
   },
   "kaeya": {
     "id": 10000015,
+    "element": "cryo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 975.6164, "atk": 18.6984, "def": 66.381 },
@@ -1673,6 +1692,7 @@
   },
   "diluc": {
     "id": 10000016,
+    "element": "pyro",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1010.5192, "atk": 26.068, "def": 61.0266 },
@@ -1761,6 +1781,7 @@
   },
   "razor": {
     "id": 10000020,
+    "element": "electro",
     "weaponType": "claymore",
     "characterGroups": ["hexerei"],
     "base": { "hp": 1002.9701, "atk": 19.5888, "def": 62.9475 },
@@ -1849,6 +1870,7 @@
   },
   "amber": {
     "id": 10000021,
+    "element": "pyro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 793.2582, "atk": 18.6984, "def": 50.358 },
@@ -1937,6 +1959,7 @@
   },
   "venti": {
     "id": 10000022,
+    "element": "anemo",
     "weaponType": "bow",
     "characterGroups": ["hexerei"],
     "base": { "hp": 819.8552, "atk": 20.482, "def": 52.0521 },
@@ -2025,6 +2048,7 @@
   },
   "xiangling": {
     "id": 10000023,
+    "element": "pyro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 18.87648, "def": 56.0805 },
@@ -2113,6 +2137,7 @@
   },
   "beidou": {
     "id": 10000024,
+    "element": "electro",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1094.1492, "atk": 18.87648, "def": 54.36375 },
@@ -2201,6 +2226,7 @@
   },
   "xingqiu": {
     "id": 10000025,
+    "element": "hydro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 857.08356, "atk": 16.9176, "def": 63.51975 },
@@ -2289,6 +2315,7 @@
   },
   "xiao": {
     "id": 10000026,
+    "element": "anemo",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 991.4528, "atk": 27.1852, "def": 62.2232 },
@@ -2377,6 +2404,7 @@
   },
   "ningguang": {
     "id": 10000027,
+    "element": "geo",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 820.6119, "atk": 17.808, "def": 48.069 },
@@ -2465,6 +2493,7 @@
   },
   "klee": {
     "id": 10000029,
+    "element": "pyro",
     "weaponType": "catalyst",
     "characterGroups": ["hexerei"],
     "base": { "hp": 800.7888, "atk": 24.206, "def": 47.864 },
@@ -2553,6 +2582,7 @@
   },
   "zhongli": {
     "id": 10000030,
+    "element": "geo",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1143.984, "atk": 19.551, "def": 57.4368 },
@@ -2641,6 +2671,7 @@
   },
   "fischl": {
     "id": 10000031,
+    "element": "electro",
     "weaponType": "bow",
     "characterGroups": ["hexerei"],
     "base": { "hp": 770.4634, "atk": 20.4792, "def": 49.78575 },
@@ -2729,6 +2760,7 @@
   },
   "bennett": {
     "id": 10000032,
+    "element": "pyro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1039.4418, "atk": 16.0272, "def": 64.66425 },
@@ -2817,6 +2849,7 @@
   },
   "tartaglia": {
     "id": 10000033,
+    "element": "hydro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 1020.0524, "atk": 23.4612, "def": 63.4198 },
@@ -2905,6 +2938,7 @@
   },
   "noelle": {
     "id": 10000034,
+    "element": "geo",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1012.088, "atk": 16.0272, "def": 66.95325 },
@@ -2993,6 +3027,7 @@
   },
   "qiqi": {
     "id": 10000035,
+    "element": "cryo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 962.8532, "atk": 22.344, "def": 71.796 },
@@ -3081,6 +3116,7 @@
   },
   "chongyun": {
     "id": 10000036,
+    "element": "cryo",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 920.90894, "atk": 18.6984, "def": 54.36375 },
@@ -3169,6 +3205,7 @@
   },
   "ganyu": {
     "id": 10000037,
+    "element": "cryo",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 762.656, "atk": 26.068, "def": 49.0606 },
@@ -3257,6 +3294,7 @@
   },
   "albedo": {
     "id": 10000038,
+    "element": "geo",
     "weaponType": "sword",
     "characterGroups": ["hexerei"],
     "base": { "hp": 1029.5856, "atk": 19.551, "def": 68.2062 },
@@ -3345,6 +3383,7 @@
   },
   "diona": {
     "id": 10000039,
+    "element": "cryo",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 802.3761, "atk": 17.808, "def": 50.358 },
@@ -3433,6 +3472,7 @@
   },
   "mona": {
     "id": 10000041,
+    "element": "hydro",
     "weaponType": "catalyst",
     "characterGroups": ["hexerei"],
     "base": { "hp": 810.322, "atk": 22.344, "def": 50.8555 },
@@ -3521,6 +3561,7 @@
   },
   "keqing": {
     "id": 10000042,
+    "element": "electro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1020.0524, "atk": 25.137, "def": 62.2232 },
@@ -3609,6 +3650,7 @@
   },
   "sucrose": {
     "id": 10000043,
+    "element": "anemo",
     "weaponType": "catalyst",
     "characterGroups": ["hexerei"],
     "base": { "hp": 775.02234, "atk": 14.2464, "def": 58.94175 },
@@ -3697,6 +3739,7 @@
   },
   "xinyan": {
     "id": 10000044,
+    "element": "pyro",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 939.1447, "atk": 20.83536, "def": 66.95325 },
@@ -3785,6 +3828,7 @@
   },
   "rosaria": {
     "id": 10000045,
+    "element": "cryo",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1030.3239, "atk": 20.12304, "def": 59.514 },
@@ -3873,6 +3917,7 @@
   },
   "huTao": {
     "id": 10000046,
+    "element": "pyro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1210.7164, "atk": 8.2859, "def": 68.2062 },
@@ -3961,6 +4006,7 @@
   },
   "kaedeharaKazuha": {
     "id": 10000047,
+    "element": "anemo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1039.1188, "atk": 23.0888, "def": 62.8215 },
@@ -4049,6 +4095,7 @@
   },
   "yanfei": {
     "id": 10000048,
+    "element": "pyro",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 784.14026, "atk": 20.12304, "def": 49.2135 },
@@ -4137,6 +4184,7 @@
   },
   "yoimiya": {
     "id": 10000049,
+    "element": "pyro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 791.2556, "atk": 25.137, "def": 47.864 },
@@ -4225,6 +4273,7 @@
   },
   "thoma": {
     "id": 10000050,
+    "element": "pyro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 866.2015, "atk": 16.9176, "def": 62.9475 },
@@ -4313,6 +4362,7 @@
   },
   "eula": {
     "id": 10000051,
+    "element": "cryo",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1029.5856, "atk": 26.6266, "def": 58.45391 },
@@ -4401,6 +4451,7 @@
   },
   "raidenShogun": {
     "id": 10000052,
+    "element": "electro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1004.79926, "atk": 26.2542, "def": 61.44541 },
@@ -4489,6 +4540,7 @@
   },
   "sayu": {
     "id": 10000053,
+    "element": "anemo",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 993.8522, "atk": 20.4792, "def": 62.432476 },
@@ -4577,6 +4629,7 @@
   },
   "sangonomiyaKokomi": {
     "id": 10000054,
+    "element": "hydro",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 1048.652, "atk": 18.2476, "def": 51.15465 },
@@ -4665,6 +4718,7 @@
   },
   "gorou": {
     "id": 10000055,
+    "element": "geo",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 802.3761, "atk": 15.31488, "def": 54.36375 },
@@ -4753,6 +4807,7 @@
   },
   "kujouSara": {
     "id": 10000056,
+    "element": "electro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 802.3761, "atk": 16.38336, "def": 52.647 },
@@ -4841,6 +4896,7 @@
   },
   "aratakiItto": {
     "id": 10000057,
+    "element": "geo",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1000.986, "atk": 17.689, "def": 74.66784 },
@@ -4929,6 +4985,7 @@
   },
   "yaeMiko": {
     "id": 10000058,
+    "element": "electro",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 807.46204, "atk": 26.4404, "def": 44.2742 },
@@ -5017,6 +5074,7 @@
   },
   "shikanoinHeizou": {
     "id": 10000059,
+    "element": "anemo",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 893.5552, "atk": 18.87648, "def": 57.33945 },
@@ -5105,6 +5163,7 @@
   },
   "yelan": {
     "id": 10000060,
+    "element": "hydro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 1124.9176, "atk": 18.9924, "def": 42.65879 },
@@ -5193,6 +5252,7 @@
   },
   "kirara": {
     "id": 10000061,
+    "element": "dendro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1021.20593, "atk": 18.6984, "def": 45.78 },
@@ -5281,6 +5341,7 @@
   },
   "aloy": {
     "id": 10000062,
+    "element": "cryo",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 848.4548, "atk": 18.21036, "def": 52.6504 },
@@ -5369,6 +5430,7 @@
   },
   "shenhe": {
     "id": 10000063,
+    "element": "cryo",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1011.47253, "atk": 23.6474, "def": 64.6164 },
@@ -5457,6 +5519,7 @@
   },
   "yunJin": {
     "id": 10000064,
+    "element": "geo",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 893.5552, "atk": 16.0272, "def": 61.5741 },
@@ -5545,6 +5608,7 @@
   },
   "kukiShinobu": {
     "id": 10000065,
+    "element": "electro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1030.3239, "atk": 17.808, "def": 62.9475 },
@@ -5633,6 +5697,7 @@
   },
   "kamisatoAyato": {
     "id": 10000066,
+    "element": "hydro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1067.7184, "atk": 23.275, "def": 59.83 },
@@ -5721,6 +5786,7 @@
   },
   "collei": {
     "id": 10000067,
+    "element": "dendro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 820.6119, "atk": 16.73952, "def": 50.358 },
@@ -5809,6 +5875,7 @@
   },
   "dori": {
     "id": 10000068,
+    "element": "electro",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1039.4418, "atk": 18.6984, "def": 60.6585 },
@@ -5897,6 +5964,7 @@
   },
   "tighnari": {
     "id": 10000069,
+    "element": "dendro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 844.64154, "atk": 20.8544, "def": 49.0606 },
@@ -5985,6 +6053,7 @@
   },
   "nilou": {
     "id": 10000070,
+    "element": "hydro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1182.1168, "atk": 17.8752, "def": 56.71884 },
@@ -6073,6 +6142,7 @@
   },
   "cyno": {
     "id": 10000071,
+    "element": "electro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 972.3864, "atk": 24.7646, "def": 66.88994 },
@@ -6161,6 +6231,7 @@
   },
   "candace": {
     "id": 10000072,
+    "element": "hydro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 911.791, "atk": 17.808, "def": 57.225 },
@@ -6249,6 +6320,7 @@
   },
   "nahida": {
     "id": 10000073,
+    "element": "dendro",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 806.5087, "atk": 23.275, "def": 49.0606 },
@@ -6337,6 +6409,7 @@
   },
   "layla": {
     "id": 10000074,
+    "element": "cryo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 930.0268, "atk": 18.16416, "def": 54.936 },
@@ -6425,6 +6498,7 @@
   },
   "wanderer": {
     "id": 10000075,
+    "element": "anemo",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 791.2556, "atk": 25.5094, "def": 47.2657 },
@@ -6513,6 +6587,7 @@
   },
   "faruzan": {
     "id": 10000076,
+    "element": "anemo",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 802.3761, "atk": 16.4724, "def": 52.647 },
@@ -6601,6 +6676,7 @@
   },
   "yaoyao": {
     "id": 10000077,
+    "element": "dendro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1030.3239, "atk": 17.808, "def": 62.9475 },
@@ -6689,6 +6765,7 @@
   },
   "alhaitham": {
     "id": 10000078,
+    "element": "dendro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1039.1188, "atk": 24.3922, "def": 60.84711 },
@@ -6777,6 +6854,7 @@
   },
   "dehya": {
     "id": 10000079,
+    "element": "pyro",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1220.2496, "atk": 20.6682, "def": 48.88111 },
@@ -6865,6 +6943,7 @@
   },
   "mika": {
     "id": 10000080,
+    "element": "cryo",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1048.5597, "atk": 18.6984, "def": 59.800125 },
@@ -6953,6 +7032,7 @@
   },
   "kaveh": {
     "id": 10000081,
+    "element": "dendro",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1002.9701, "atk": 19.5888, "def": 62.9475 },
@@ -7041,6 +7121,7 @@
   },
   "baizhu": {
     "id": 10000082,
+    "element": "dendro",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 1039.1188, "atk": 14.9891, "def": 38.8895 },
@@ -7129,6 +7210,7 @@
   },
   "lynette": {
     "id": 10000083,
+    "element": "anemo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1039.4418, "atk": 19.41072, "def": 59.685677 },
@@ -7217,6 +7299,7 @@
   },
   "lyney": {
     "id": 10000084,
+    "element": "pyro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 857.988, "atk": 24.7646, "def": 41.881 },
@@ -7305,6 +7388,7 @@
   },
   "freminet": {
     "id": 10000085,
+    "element": "cryo",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1012.088, "atk": 21.3696, "def": 59.39955 },
@@ -7393,6 +7477,7 @@
   },
   "wriothesley": {
     "id": 10000086,
+    "element": "cryo",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 1058.1852, "atk": 24.206, "def": 59.41119 },
@@ -7481,6 +7566,7 @@
   },
   "neuvillette": {
     "id": 10000087,
+    "element": "hydro",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 1143.984, "atk": 16.21802, "def": 44.8725 },
@@ -7569,6 +7655,7 @@
   },
   "charlotte": {
     "id": 10000088,
+    "element": "cryo",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 902.6731, "atk": 14.51352, "def": 45.78 },
@@ -7657,6 +7744,7 @@
   },
   "furina": {
     "id": 10000089,
+    "element": "hydro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1191.65, "atk": 18.9924, "def": 54.14615 },
@@ -7745,6 +7833,7 @@
   },
   "chevreuse": {
     "id": 10000090,
+    "element": "pyro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1002.9701, "atk": 16.20528, "def": 50.70135 },
@@ -7833,6 +7922,7 @@
   },
   "navia": {
     "id": 10000091,
+    "element": "geo",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 984.77954, "atk": 27.3714, "def": 61.74456 },
@@ -7921,6 +8011,7 @@
   },
   "gaming": {
     "id": 10000092,
+    "element": "pyro",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 957.38055, "atk": 25.28736, "def": 58.94175 },
@@ -8009,6 +8100,7 @@
   },
   "xianyun": {
     "id": 10000093,
+    "element": "anemo",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 810.322, "atk": 26.068, "def": 44.57335 },
@@ -8097,6 +8189,7 @@
   },
   "chiori": {
     "id": 10000094,
+    "element": "geo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 890.4009, "atk": 25.137, "def": 74.1892 },
@@ -8185,6 +8278,7 @@
   },
   "sigewinne": {
     "id": 10000095,
+    "element": "hydro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 1039.1188, "atk": 14.9891, "def": 38.8895 },
@@ -8273,6 +8367,7 @@
   },
   "arlecchino": {
     "id": 10000096,
+    "element": "pyro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1020.0524, "atk": 26.6266, "def": 59.53085 },
@@ -8361,6 +8456,7 @@
   },
   "sethos": {
     "id": 10000097,
+    "element": "electro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 820.6119, "atk": 19.05456, "def": 46.9245 },
@@ -8449,6 +8545,7 @@
   },
   "clorinde": {
     "id": 10000098,
+    "element": "electro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1008.61255, "atk": 26.2542, "def": 61.0266 },
@@ -8537,6 +8634,7 @@
   },
   "emilie": {
     "id": 10000099,
+    "element": "dendro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1056.2786, "atk": 26.068, "def": 56.8385 },
@@ -8625,6 +8723,7 @@
   },
   "kachina": {
     "id": 10000100,
+    "element": "geo",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 989.2932, "atk": 18.16416, "def": 66.438225 },
@@ -8713,6 +8812,7 @@
   },
   "kinich": {
     "id": 10000101,
+    "element": "dendro",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1000.986, "atk": 25.8818, "def": 62.40269 },
@@ -8801,6 +8901,7 @@
   },
   "mualani": {
     "id": 10000102,
+    "element": "hydro",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 1182.1168, "atk": 14.1512, "def": 44.39386 },
@@ -8889,6 +8990,7 @@
   },
   "xilonen": {
     "id": 10000103,
+    "element": "geo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 965.71313, "atk": 21.413, "def": 72.3943 },
@@ -8977,6 +9079,7 @@
   },
   "chasca": {
     "id": 10000104,
+    "element": "anemo",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 762.656, "atk": 26.999, "def": 47.864 },
@@ -9065,6 +9168,7 @@
   },
   "ororon": {
     "id": 10000105,
+    "element": "electro",
     "weaponType": "bow",
     "characterGroups": [],
     "base": { "hp": 775.02234, "atk": 20.4792, "def": 49.2135 },
@@ -9153,6 +9257,7 @@
   },
   "mavuika": {
     "id": 10000106,
+    "element": "pyro",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 977.153, "atk": 27.93, "def": 61.6249 },
@@ -9241,6 +9346,7 @@
   },
   "citlali": {
     "id": 10000107,
+    "element": "cryo",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 905.654, "atk": 9.8686, "def": 59.41119 },
@@ -9329,6 +9435,7 @@
   },
   "lanYan": {
     "id": 10000108,
+    "element": "anemo",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 775.02234, "atk": 21.01344, "def": 48.64125 },
@@ -9417,6 +9524,7 @@
   },
   "yumemizukiMizuki": {
     "id": 10000109,
+    "element": "anemo",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 991.4528, "atk": 16.758, "def": 58.93255 },
@@ -9505,6 +9613,7 @@
   },
   "iansan": {
     "id": 10000110,
+    "element": "electro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 893.5552, "atk": 21.54768, "def": 53.505375 },
@@ -9593,6 +9702,7 @@
   },
   "varesa": {
     "id": 10000111,
+    "element": "electro",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 988.59283, "atk": 27.7438, "def": 60.84711 },
@@ -9681,6 +9791,7 @@
   },
   "escoffier": {
     "id": 10000112,
+    "element": "cryo",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1039.1188, "atk": 26.999, "def": 56.95816 },
@@ -9769,6 +9880,7 @@
   },
   "ifa": {
     "id": 10000113,
+    "element": "anemo",
     "weaponType": "catalyst",
     "characterGroups": [],
     "base": { "hp": 845.2303, "atk": 14.95872, "def": 50.758575 },
@@ -9857,6 +9969,7 @@
   },
   "skirk": {
     "id": 10000114,
+    "element": "cryo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 966.6665, "atk": 27.93, "def": 62.76167 },
@@ -9945,6 +10058,7 @@
   },
   "dahlia": {
     "id": 10000115,
+    "element": "hydro",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1048.5597, "atk": 15.84912, "def": 46.9245 },
@@ -10033,6 +10147,7 @@
   },
   "ineffa": {
     "id": 10000116,
+    "element": "electro",
     "weaponType": "polearm",
     "characterGroups": ["moonsign"],
     "base": { "hp": 981.9196, "atk": 25.6956, "def": 64.43691 },
@@ -10121,6 +10236,7 @@
   },
   "lauma": {
     "id": 10000119,
+    "element": "dendro",
     "weaponType": "catalyst",
     "characterGroups": ["moonsign"],
     "base": { "hp": 829.3884, "atk": 19.84892, "def": 52.0521 },
@@ -10209,6 +10325,7 @@
   },
   "flins": {
     "id": 10000120,
+    "element": "electro",
     "weaponType": "polearm",
     "characterGroups": ["moonsign"],
     "base": { "hp": 972.3864, "atk": 27.3714, "def": 62.94116 },
@@ -10297,6 +10414,7 @@
   },
   "aino": {
     "id": 10000121,
+    "element": "hydro",
     "weaponType": "claymore",
     "characterGroups": ["moonsign"],
     "base": { "hp": 939.1447, "atk": 20.30112, "def": 50.93025 },
@@ -10385,6 +10503,7 @@
   },
   "nefer": {
     "id": 10000122,
+    "element": "dendro",
     "weaponType": "catalyst",
     "characterGroups": ["moonsign"],
     "base": { "hp": 988.9742, "atk": 26.8128, "def": 62.2232 },
@@ -10473,6 +10592,7 @@
   },
   "durin": {
     "id": 10000123,
+    "element": "pyro",
     "weaponType": "sword",
     "characterGroups": ["hexerei"],
     "base": { "hp": 967.6198, "atk": 26.999, "def": 64.0181 },
@@ -10561,6 +10681,7 @@
   },
   "jahoda": {
     "id": 10000124,
+    "element": "anemo",
     "weaponType": "bow",
     "characterGroups": ["moonsign"],
     "base": { "hp": 808.7586, "atk": 18.6984, "def": 48.64125 },
@@ -10649,6 +10770,7 @@
   },
   "columbina": {
     "id": 10000125,
+    "element": "hydro",
     "weaponType": "catalyst",
     "characterGroups": ["moonsign"],
     "base": { "hp": 1143.984, "atk": 7.448, "def": 40.0861 },
@@ -10737,6 +10859,7 @@
   },
   "zibai": {
     "id": 10000126,
+    "element": "geo",
     "weaponType": "sword",
     "characterGroups": ["moonsign"],
     "base": { "hp": 1005.7526, "atk": 17.5028, "def": 74.48835 },
@@ -10825,6 +10948,7 @@
   },
   "illuga": {
     "id": 10000127,
+    "element": "geo",
     "weaponType": "polearm",
     "characterGroups": ["moonsign"],
     "base": { "hp": 1002.9701, "atk": 16.0272, "def": 68.2122 },
@@ -10913,6 +11037,7 @@
   },
   "varka": {
     "id": 10000128,
+    "element": "anemo",
     "weaponType": "claymore",
     "characterGroups": ["hexerei"],
     "base": { "hp": 981.9196, "atk": 27.4645, "def": 61.92405 },
@@ -11001,6 +11126,7 @@
   },
   "lohen": {
     "id": 10000129,
+    "element": "cryo",
     "weaponType": "polearm",
     "characterGroups": ["hexerei"],
     "base": { "hp": 1000.986, "atk": 26.8128, "def": 61.0266 },
@@ -11089,6 +11215,7 @@
   },
   "linnea": {
     "id": 10000130,
+    "element": "geo",
     "weaponType": "bow",
     "characterGroups": ["moonsign"],
     "base": { "hp": 770.28253, "atk": 11.172, "def": 70.5994 },
@@ -11177,6 +11304,7 @@
   },
   "nicole": {
     "id": 10000131,
+    "element": "pyro",
     "weaponType": "catalyst",
     "characterGroups": ["hexerei"],
     "base": { "hp": 810.322, "atk": 26.6266, "def": 43.79556 },
@@ -11265,6 +11393,7 @@
   },
   "prune": {
     "id": 10000132,
+    "element": "anemo",
     "weaponType": "catalyst",
     "characterGroups": ["hexerei"],
     "base": { "hp": 811.494, "atk": 18.52032, "def": 48.64125 },
@@ -11353,6 +11482,7 @@
   },
   "sandrone": {
     "id": 10000133,
+    "element": "cryo",
     "weaponType": "claymore",
     "characterGroups": [],
     "base": { "hp": 1029.5856, "atk": 26.6266, "def": 58.57357 },
@@ -11441,6 +11571,7 @@
   },
   "alyosha": {
     "id": 10000148,
+    "element": "electro",
     "weaponType": "polearm",
     "characterGroups": [],
     "base": { "hp": 1002.9701, "atk": 22.26, "def": 58.94175 },
@@ -11529,6 +11660,7 @@
   },
   "odette": {
     "id": 10000150,
+    "element": "cryo",
     "weaponType": "sword",
     "characterGroups": [],
     "base": { "hp": 1010.5192, "atk": 26.068, "def": 61.26592 },

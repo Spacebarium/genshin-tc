@@ -7,6 +7,7 @@ import type {
   GeneratedCharacterDatabase,
 } from "@/engine/types/character-data";
 import type { CharacterGroup, WeaponType } from "@/engine/types/core";
+import type { DamageElement } from "@/engine/constants/elements";
 
 import {
   getCharacterGenerationEntries,
@@ -14,6 +15,10 @@ import {
 } from "./datamine/character-generation";
 import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map";
 import { loadAvatarGrowCurves, type GrowCurves } from "./datamine/load-grow-curves";
+import {
+  loadCharacterKitDatamine,
+  type CharacterKitDatamine,
+} from "./datamine/load-character-kit-data";
 import { readJson } from "./datamine/utils";
 import { loadTextMap } from "./load-text-map";
 
@@ -51,21 +56,40 @@ const CHARACTER_GROUP_TAG_MAP: Readonly<Record<string, CharacterGroup>> = {
   AVATAR_TAG_MOONPHASE: "moonsign",
 };
 
-const [rawCharacters, promotions, growCurves, textMap] = await Promise.all([
+const ELEMENT_TYPE_MAP: Readonly<Record<string, DamageElement>> = {
+  Fire: "pyro",
+  Water: "hydro",
+  Electric: "electro",
+  Ice: "cryo",
+  Wind: "anemo",
+  Rock: "geo",
+  Grass: "dendro",
+};
+
+const [rawCharacters, promotions, growCurves, textMap, kitDatamine] = await Promise.all([
   readJson<RawCharacter[]>("AvatarExcelConfigData.json"),
   readJson<RawPromotion[]>("AvatarPromoteExcelConfigData.json"),
   loadAvatarGrowCurves(),
   loadTextMap(),
+  loadCharacterKitDatamine(),
 ]);
 
 function generateCharacterData(
   character: RawCharacter,
   allPromotions: readonly RawPromotion[],
   curves: GrowCurves,
+  depotId: number,
+  datamine: CharacterKitDatamine,
 ): GeneratedCharacterData {
   const weaponType = WEAPON_TYPE_MAP[character.weaponType];
   if (weaponType === undefined) {
     throw new Error(`Unknown weapon type ${character.weaponType} for avatar ${character.id}`);
+  }
+  const depot = datamine.skillDepots.get(depotId);
+  const elementType = depot && datamine.skills.get(depot.energySkill)?.costElemType;
+  const element = elementType === undefined ? undefined : ELEMENT_TYPE_MAP[elementType];
+  if (element === undefined) {
+    throw new Error(`Unknown element type ${elementType} for skill depot ${depotId}`);
   }
 
   const characterPromotions = allPromotions
@@ -74,6 +98,7 @@ function generateCharacterData(
 
   return {
     id: character.id,
+    element,
     weaponType,
     characterGroups: (character.tags ?? []).flatMap((tag) => {
       const group = CHARACTER_GROUP_TAG_MAP[tag];
@@ -111,9 +136,9 @@ function generateCharacterData(
 }
 
 const generatedCharacters: GeneratedCharacterDatabase = Object.fromEntries(
-  getCharacterGenerationEntries(rawCharacters, textMap).map(({ key, character }) => [
+  getCharacterGenerationEntries(rawCharacters, textMap).map(({ key, character, depotId }) => [
     key,
-    generateCharacterData(character, promotions, growCurves),
+    generateCharacterData(character, promotions, growCurves, depotId, kitDatamine),
   ]),
 );
 
