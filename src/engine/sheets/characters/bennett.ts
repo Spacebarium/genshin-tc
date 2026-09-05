@@ -17,7 +17,7 @@ const data = characters[key];
 const params = characterParams[key];
 const text = characterText[key];
 const p = makeTalentParams(params, text);
-const atk = makeAttackHelpers({ id, element: data.element, weaponType: data.weaponType });
+const atk = makeAttackHelpers(id, data);
 
 const dm = {
   normal: p.normal.take(5),

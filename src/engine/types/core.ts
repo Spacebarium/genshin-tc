@@ -265,23 +265,10 @@ export type AttackDefinition = {
   category: AttackCategory | null;
   damageFormula: AttackDamageFormula;
   baseDamageScalings: readonly BaseDamageScaling[];
-
-  /**
-   * Multiplies the MV/stat-derived portion before additive base damage.
-   *
-   * Defaults to 1.
-   */
   baseDamageMultiplier?: ValueExpression;
-
-  /**
-   * Flat amount intrinsic to this attack's base calculation.
-   *
-   * For a standard attack this participates as ordinary additive base damage.
-   * For a direct special reaction this participates as direct
-   * Reaction Additive Base DMG.
-   */
   additiveBaseDamage?: ValueExpression;
   minConstellation?: number;
+  hitOffsets?: readonly number[];
 };
 
 // ============================================================================

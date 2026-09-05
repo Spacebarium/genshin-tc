@@ -1,12 +1,12 @@
 import { talentDamageScaling } from "@/engine/expression";
 import type { DamageElement } from "@/engine/constants/elements";
+import type { GeneratedCharacterData } from "@/engine/types/character-data";
 import type {
   AttackCategory,
   AttackDamageFormula,
   AttackDefinition,
   TalentKey,
   ValueExpression,
-  WeaponType,
 } from "@/engine/types/core";
 
 import type { PlungeParams, TalentParam } from "./talent-params";
@@ -19,6 +19,7 @@ export type AttackOptions = {
   baseDamageMultiplier?: ValueExpression;
   additiveBaseDamage?: ValueExpression;
   minConstellation?: number;
+  hitOffsets?: readonly number[];
 };
 
 type AttackMethod = (id: string, param: TalentParam, options?: AttackOptions) => AttackDefinition;
@@ -31,42 +32,30 @@ export type AttackHelpers = {
   burst: AttackMethod;
 };
 
-type AttackHelperConfig = {
-  id(id: string): string;
-  element: DamageElement;
-  weaponType: WeaponType;
-};
-
 function ordinaryAttackElement(
-  weaponType: WeaponType,
-  characterElement: DamageElement,
+  data: Pick<GeneratedCharacterData, "element" | "weaponType">,
 ): DamageElement {
-  return weaponType === "catalyst" ? characterElement : "physical";
+  return data.weaponType === "catalyst" ? data.element : "physical";
 }
 
-export function makeAttackHelpers(config: AttackHelperConfig): AttackHelpers {
+export function makeAttackHelpers(
+  id: (attackId: string) => string,
+  data: Pick<GeneratedCharacterData, "element" | "weaponType">,
+): AttackHelpers {
   function method(talent: TalentKey, defaultCategory: AttackCategory): AttackMethod {
-    return (attackId, param, options = {}) => ({
-      id: config.id(attackId),
-      name: options.name ?? param.name,
-      element:
-        options.element ??
-        (talent === "normal"
-          ? ordinaryAttackElement(config.weaponType, config.element)
-          : config.element),
-      category: options.category ?? defaultCategory,
-      damageFormula: options.damageFormula ?? { type: "standard" },
-      baseDamageScalings: [talentDamageScaling("atk", talent, param.value)],
-      ...(options.baseDamageMultiplier === undefined
-        ? {}
-        : { baseDamageMultiplier: options.baseDamageMultiplier }),
-      ...(options.additiveBaseDamage === undefined
-        ? {}
-        : { additiveBaseDamage: options.additiveBaseDamage }),
-      ...(options.minConstellation === undefined
-        ? {}
-        : { minConstellation: options.minConstellation }),
-    });
+    return (attackId, param, options = {}) => {
+      const { name, category, element, damageFormula, ...optionalFields } = options;
+
+      return {
+        id: id(attackId),
+        name: name ?? param.name,
+        element: element ?? (talent === "normal" ? ordinaryAttackElement(data) : data.element),
+        category: category ?? defaultCategory,
+        damageFormula: damageFormula ?? { type: "standard" },
+        baseDamageScalings: [talentDamageScaling("atk", talent, param.value)],
+        ...optionalFields,
+      };
+    };
   }
 
   return {
@@ -81,8 +70,12 @@ export function makeAttackHelpers(config: AttackHelperConfig): AttackHelpers {
 export function normalAttacks(
   atk: AttackHelpers,
   params: readonly TalentParam[],
+  overrides: Partial<Record<number, AttackOptions>> = {},
 ): readonly AttackDefinition[] {
-  return params.map((param, index) => atk.normal(`n${index + 1}`, param));
+  return params.map((param, index) => {
+    const stage = index + 1;
+    return atk.normal(`n${stage}`, param, overrides[stage]);
+  });
 }
 
 export function plungeAttacks(
@@ -94,4 +87,8 @@ export function plungeAttacks(
     atk.plunge("plunge_low", low),
     atk.plunge("plunge_high", high),
   ];
+}
+
+export function hits(count: number, interval: number): readonly number[] {
+  return Array.from({ length: count }, (_, i) => i * interval);
 }
