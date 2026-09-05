@@ -80,12 +80,14 @@ export function normalAttacks(
 
 export function plungeAttacks(
   atk: AttackHelpers,
-  [collision, low, high]: PlungeParams,
+  params: PlungeParams,
 ): readonly AttackDefinition[] {
+  const [collision, low, high] = params;
+
   return [
-    atk.plunge("plunge", collision),
-    atk.plunge("plunge_low", low),
-    atk.plunge("plunge_high", high),
+    atk.plunge("plunge", collision!),
+    atk.plunge("plunge_low", low!),
+    atk.plunge("plunge_high", high!),
   ];
 }
 

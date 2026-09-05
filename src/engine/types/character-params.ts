@@ -2,7 +2,7 @@ export type GeneratedCharacterParams = {
   normal: number[][];
   skill: number[][];
   burst: number[][];
-  sprint?: number[][];
+  sprint?: number[];
   passive1?: number[];
   passive2?: number[];
   passive3?: number[];

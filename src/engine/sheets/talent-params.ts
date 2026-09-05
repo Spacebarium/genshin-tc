@@ -6,36 +6,28 @@ export type TalentParam = {
   name: string;
 };
 
-export type PlungeParams = readonly [collision: TalentParam, low: TalentParam, high: TalentParam];
+export type PlungeParams = readonly TalentParam[];
 
 export type TalentParamReader = {
-  next(): TalentParam;
-  take(count: number): readonly TalentParam[];
-  takePlunge(): PlungeParams;
+  (index: number): TalentParam;
+  range(start: number, end: number): readonly TalentParam[];
 };
 
 function makeReader(values: readonly number[][], text: GeneratedTalentText): TalentParamReader {
-  let index = 0;
-
-  function next(): TalentParam {
+  function read(index: number): TalentParam {
     const value = values[index];
     const name = text.params[index];
     if (value === undefined || name == null) {
       throw new Error(`Missing generated talent parameter at index ${index} for "${text.name}"`);
     }
-    index += 1;
     return { value, name };
   }
 
-  function take(count: number): readonly TalentParam[] {
-    return Array.from({ length: count }, next);
+  function range(start: number, end: number): readonly TalentParam[] {
+    return Array.from({ length: end - start }, (_, offset) => read(start + offset));
   }
 
-  function takePlunge(): PlungeParams {
-    return [next(), next(), next()];
-  }
-
-  return { next, take, takePlunge };
+  return Object.assign(read, { range });
 }
 
 export function makeTalentParams(

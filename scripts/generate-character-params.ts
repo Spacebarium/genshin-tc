@@ -61,7 +61,7 @@ function buildParams(
     normal: getSkillParams(datamine, normalId),
     skill: getSkillParams(datamine, skillId),
     burst: getSkillParams(datamine, depot.energySkill),
-    ...(sprintId ? { sprint: getSkillParams(datamine, sprintId) } : {}),
+    ...(sprintId ? { sprint: getSkillParams(datamine, sprintId).map((param) => param[1]!) } : {}),
     ...(passiveIds[0] ? { passive1: getProudSkillParams(datamine, passiveIds[0]) } : {}),
     ...(passiveIds[1] ? { passive2: getProudSkillParams(datamine, passiveIds[1]) } : {}),
     ...(passiveIds[2] ? { passive3: getProudSkillParams(datamine, passiveIds[2]) } : {}),

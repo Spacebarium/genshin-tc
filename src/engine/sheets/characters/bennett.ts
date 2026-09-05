@@ -20,32 +20,32 @@ const p = makeTalentParams(params, text);
 const atk = makeAttackHelpers(id, data);
 
 const dm = {
-  normal: p.normal.take(5),
+  normal: p.normal.range(0, 5),
   charged: {
-    dmg1: p.normal.next(),
-    dmg2: p.normal.next(),
-    stamina: p.normal.next().value[0],
+    dmg1: p.normal(5),
+    dmg2: p.normal(6),
+    stamina: p.normal(7).value[0],
   },
-  plunge: p.normal.takePlunge(),
+  plunge: p.normal.range(8, 11),
   skill: {
-    press: p.skill.next(),
-    hold1_1: p.skill.next(),
-    hold1_2: p.skill.next(),
-    hold2_1: p.skill.next(),
-    hold2_2: p.skill.next(),
-    explosion: p.skill.next(),
+    press: p.skill(0),
+    hold1_1: p.skill(1),
+    hold1_2: p.skill(2),
+    hold2_1: p.skill(3),
+    hold2_2: p.skill(4),
+    explosion: p.skill(5),
     // cd press
     // cd hold1
     // cd hold2
   },
   burst: {
-    dmg: p.burst.next(),
-    healMult: p.burst.next().value,
-    healFlat: p.burst.next().value,
-    atkBonusMult: p.burst.next().value,
-    duration: p.burst.next().value[0],
-    cd: p.burst.next().value[0],
-    cost: p.burst.next().value[0],
+    dmg: p.burst(0),
+    healMult: p.burst(1).value,
+    healFlat: p.burst(2).value,
+    atkBonusMult: p.burst(3).value,
+    duration: p.burst(4).value[0],
+    cd: p.burst(5).value[0],
+    cost: p.burst(6).value[0],
   },
   c1: {
     addlAtkBonusMult: params.c1[0],
@@ -77,6 +77,7 @@ const attacks = [
   atk.skill("skill_explosion", dm.skill.explosion),
 
   atk.burst("burst", dm.burst.dmg),
+  
   {
     id: id("c4_dmg"),
     name: `${text.c4.name} DMG`,
