@@ -20,5 +20,5 @@ const p = makeTalentParams(params, text);
 const atk = makeAttackHelpers(id, data);
 
 const dm = {
-  normal: p.normal.take(7),
+  normal: p.normal.take(5),
 } as const;

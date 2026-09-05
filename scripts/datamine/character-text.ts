@@ -5,6 +5,7 @@ import type {
 } from "@/engine/types/character-text";
 
 import type { CharacterKitDatamine } from "./load-character-kit-data";
+import { getMeaningfulLevelledParamIndices } from "./params";
 
 const PARAM_LABEL_OVERRIDES: Readonly<Record<string, string>> = {
   // Citlali's Shield Duration and Itzpapa Duration both reference param4.
@@ -39,9 +40,10 @@ function buildParamLabels(
   proudSkillGroupId: number,
   paramDescList: readonly number[],
   textMap: Record<number, string | undefined>,
-  paramCount: number,
+  paramIndices: readonly number[],
+  sourceParamCount: number,
 ): { params: (string | null)[]; skippedParamReferences: number } {
-  const labels = Array.from({ length: paramCount }, () => new Set<string>());
+  const labels = Array.from({ length: sourceParamCount }, () => new Set<string>());
   let skippedParamReferences = 0;
 
   for (const hash of paramDescList) {
@@ -52,7 +54,7 @@ function buildParamLabels(
     if (!parsed.label) continue;
 
     for (const paramIndex of parsed.paramIndices) {
-      if (paramIndex < 0 || paramIndex >= paramCount) {
+      if (paramIndex < 0 || paramIndex >= sourceParamCount) {
         skippedParamReferences++;
       } else {
         labels[paramIndex].add(parsed.label);
@@ -61,7 +63,9 @@ function buildParamLabels(
   }
 
   return {
-    params: labels.map((values, paramIndex) => {
+    params: paramIndices.map((paramIndex) => {
+      const values = labels[paramIndex];
+
       if (values.size === 0) return null;
       if (values.size === 1) return values.values().next().value!;
 
@@ -102,11 +106,22 @@ export function getSkillText(
     throw new Error(`Missing Proud Skill group ${skill.proudSkillGroupId}`);
   }
 
+  const paramIndices = getMeaningfulLevelledParamIndices(rows);
+
+  if (paramIndices.length !== paramCount) {
+    throw new Error(
+      `Skill ${skillId} has ${paramIndices.length} meaningful params, expected ${paramCount}`,
+    );
+  }
+
+  const sourceParamCount = Math.max(0, ...rows.map((row) => row.paramList.length));
+
   const { params, skippedParamReferences } = buildParamLabels(
     skill.proudSkillGroupId,
     firstRow.paramDescList,
     textMap,
-    paramCount,
+    paramIndices,
+    sourceParamCount,
   );
 
   return {
