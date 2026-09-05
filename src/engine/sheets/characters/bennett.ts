@@ -1,7 +1,7 @@
 import { constant, prod, stat, talent, talentDamageScaling } from "@/engine/expression";
 import type { CharacterSheet } from "@/engine/sheets/types";
 
-import type { AttackCategory, AttackDefinition, TalentKey } from "@/engine/types/core";
+import type { AttackCategory, AttackDefinition, EffectDefinition, TalentKey } from "@/engine/types/core";
 import {
   characterParams,
   characterText,
@@ -54,9 +54,9 @@ const dm = {
     healMult: params.burst[b++],
     healFlat: params.burst[b++],
     atkBonusMult: params.burst[b++],
-    duration: params.burst[b++],
-    cd: params.burst[b++],
-    cost: params.burst[b],
+    duration: params.burst[b++][0],
+    cd: params.burst[b++][0],
+    cost: params.burst[b][0],
   },
   c1: {
     addlAtkBonusMult: params.c1[0],
@@ -115,8 +115,8 @@ const attacks = [
     element: "pyro",
     category: "skill",
     damageFormula: { type: "standard" },
-    baseDamageScalings: [talentDamageScaling("atk", "skill", params.skill[2])],
-    baseDamageMultiplier: constant(params.c4[0]),
+    baseDamageScalings: [talentDamageScaling("atk", "skill", dm.skill.hold1_2)],
+    baseDamageMultiplier: constant(dm.c4.dmg),
     minConstellation: 4,
   },
 ] as const satisfies readonly AttackDefinition[];
@@ -126,27 +126,27 @@ const effects = [
     id: id("burst_field"),
     name: "Inspiration Field",
     recipient: "onfield",
-    duration: params.burst[4][1],
+    duration: dm.burst.duration,
     contributions: [
       {
         label: "ATK Bonus",
         target: "flatAtk",
         value: prod(
           stat("effect-owner", "baseAtk"),
-          talent("effect-owner", "burst", params.burst[3]),
+          talent("effect-owner", "burst", dm.burst.atkBonusMult),
         ),
       },
       {
         minConstellation: 1,
         label: "Additional ATK Bonus",
         target: "flatAtk",
-        value: prod(stat("effect-owner", "baseAtk"), constant(params.c1[0])),
+        value: prod(stat("effect-owner", "baseAtk"), constant(dm.c1.addlAtkBonusMult)),
       },
       {
         minConstellation: 6,
         label: "Pyro DMG Bonus",
         target: "pyroDamageBonus",
-        value: constant(params.c6[0]),
+        value: constant(dm.c6.pyroDmgBonus),
       },
     ],
 
@@ -171,11 +171,11 @@ const effects = [
       {
         label: "Energy Recharge",
         target: "energyRecharge",
-        value: constant(params.c2[1]),
+        value: constant(dm.c2.er),
       },
     ],
   },
-] as const satisfies CharacterSheet["effects"];
+] as const satisfies EffectDefinition[];
 
 export const bennettSheet = {
   key,

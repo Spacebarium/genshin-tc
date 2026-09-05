@@ -7,24 +7,11 @@ const SPECIAL_PROUD_SKILL_OPENS_KEY = "MONOHPPNDHN";
 export type RawSkillDepot = {
   id: number;
 
-  /**
-   * [normal, skill, optional extra/sprint, ...]
-   */
-  skills: number[];
 
-  /**
-   * Burst skill id.
-   */
-  energySkill: number;
+  skills: number[]; // [normal, skill, optional extra/sprint, ...]
+  energySkill: number; // burst skill id
+  talents: number[]; // constellation ids
 
-  /**
-   * C1-C6 talent ids.
-   */
-  talents: number[];
-
-  /**
-   * Raw obfuscated datamine fields.
-   */
   [INHERENT_PROUD_SKILL_OPENS_KEY]?: {
     proudSkillGroupId?: number;
     [key: string]: unknown;
@@ -73,6 +60,13 @@ export async function loadCharacterKitDatamine(): Promise<CharacterKitDatamine> 
     readJson<RawProudSkill[]>("ProudSkillExcelConfigData.json"),
     readJson<RawTalent[]>("AvatarTalentExcelConfigData.json"),
   ]);
+
+  for (const depot of rawSkillDepots) {
+    // thanks raiden
+    if (depot.id !== 5201) continue;
+    const [passive1, passive2, , , passive3] = depot[INHERENT_PROUD_SKILL_OPENS_KEY] ?? [];
+    depot[INHERENT_PROUD_SKILL_OPENS_KEY] = [passive1, passive2, passive3, {}, {}];
+  }
 
   const skillDepots = new Map(rawSkillDepots.map((depot) => [depot.id, depot]));
   const skills = new Map(rawSkills.map((skill) => [skill.id, skill]));

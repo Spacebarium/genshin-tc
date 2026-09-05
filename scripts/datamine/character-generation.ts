@@ -5,7 +5,12 @@ export const TRAVELER_ID_MAP = {
   10000007: "lumine",
 } as const;
 
-export const ID_BLACKLIST = [10000117, 10000118, 10000134, 10000135];
+export const ID_BLACKLIST = [
+  10000117, // manekin
+  10000118,
+  10000134, // tps
+  10000135,
+];
 
 const TRAVELER_DEPOT_INDEX = {
   pyro: 1,
@@ -35,7 +40,7 @@ export function getCharacterGenerationEntries<T extends CharacterIdentity>(
   textMap: Record<number, string | undefined>,
 ): CharacterGenerationEntry<T>[] {
   return characters
-    .filter(({ id }) => id >= 10000002 && id <= 10000899 && !ID_BLACKLIST.includes(id))
+    .filter(({ id }) => id >= 10000002 && id <= 10000899 && !ID_BLACKLIST.includes(id)) // lazy filter
     .flatMap((character) => {
       const travelerName = TRAVELER_ID_MAP[character.id as keyof typeof TRAVELER_ID_MAP];
       const baseKey = travelerName ?? nameToKey(textMap[character.nameTextMapHash]!);
