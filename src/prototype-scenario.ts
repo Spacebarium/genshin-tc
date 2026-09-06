@@ -9,7 +9,7 @@ const pyronado: Attack = {
     element: "pyro",
     category: "burst",
     damageFormula: { type: "standard" },
-    baseDamageScalings: [{ stat: "atk", multiplier: { type: "constant", value: 1.8 } }],
+    baseDamageScalings: [{ stat: "atk", multiplier: 1.8 }],
   },
   inputs: {},
 };
@@ -60,10 +60,7 @@ export const prototypeScenario: Scenario = {
             target: "flatAtk",
             value: {
               type: "product",
-              factors: [
-                { type: "stat", subject: "effect-owner", stat: "baseAtk" },
-                { type: "constant", value: 0.8 },
-              ],
+              values: [{ type: "stat", subject: "effect-owner", stat: "baseAtk" }, 0.8],
             },
           },
         ],

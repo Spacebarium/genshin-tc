@@ -9,10 +9,7 @@ import type {
 import type { StatResolver } from "./stat-resolver";
 import { matchesApplicability } from "./matches-applicability";
 import { resolveValue } from "./resolve-value";
-import {
-  getContributionResolutionKind,
-  meetsContributionRequirements,
-} from "./util/effect-resolution-helpers";
+import { getContributionResolutionKind } from "./util/effect-resolution-helpers";
 
 type EffectContributionResolutionContext = {
   instance: DamageInstance;
@@ -37,7 +34,6 @@ export function resolveEffectContributions(
   const resolved: ResolvedContribution[] = [];
   for (const contribution of effect.definition.contributions ?? []) {
     if (getContributionResolutionKind(contribution) !== "contextual") continue;
-    if (!meetsContributionRequirements(contribution, effect, effectOwner)) continue;
     if (!matchesApplicability(contribution.appliesTo, context.instance)) continue;
 
     resolved.push({

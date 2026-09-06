@@ -4,19 +4,21 @@ export function assertNever(value: never): never {
   throw new Error(`Unexpected value: ${JSON.stringify(value)}`);
 }
 
-export function compare(left: number, operator: ComparisonOperator, right: number): boolean {
-  switch (operator) {
-    case "<":
-      return left < right;
-    case "<=":
-      return left <= right;
-    case "==":
-      return left === right;
-    case ">=":
-      return left >= right;
-    case ">":
-      return left > right;
-  }
+type Comparable = number | boolean | string;
 
-  return assertNever(operator);
+const COMPARATORS: Record<ComparisonOperator, (left: Comparable, right: Comparable) => boolean> = {
+  "<": (left, right) => typeof left === "number" && typeof right === "number" && left < right,
+  "<=": (left, right) => typeof left === "number" && typeof right === "number" && left <= right,
+  "==": (left, right) => left === right,
+  "!=": (left, right) => left !== right,
+  ">=": (left, right) => typeof left === "number" && typeof right === "number" && left >= right,
+  ">": (left, right) => typeof left === "number" && typeof right === "number" && left > right,
+};
+
+export function compare(
+  left: Comparable,
+  operator: ComparisonOperator,
+  right: Comparable,
+): boolean {
+  return COMPARATORS[operator](left, right);
 }

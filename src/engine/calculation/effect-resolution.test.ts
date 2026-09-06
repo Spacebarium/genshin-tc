@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { eq, inputToggle, prod, stat } from "@/engine/expression";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type {
   Effect,
@@ -13,7 +14,6 @@ import type {
 } from "@/engine/types/core";
 import { resolveEffectContributions as resolveEffectContributionsExplicit } from "./resolve-effect-contributions";
 import { createStatResolver } from "./stat-resolver";
-import { matchesCondition } from "./matches-condition";
 import { findEffectProvider } from "./util/effect-resolution-helpers";
 
 {
@@ -88,19 +88,13 @@ import { findEffectProvider } from "./util/effect-resolution-helpers";
         {
           label: "DMG Bonus",
           target: "damageBonus",
-          value: {
-            type: "constant",
-            value: 0.2,
-          },
+          value: 0.2,
         },
 
         {
           label: "ATK Bonus",
           target: "flatAtk",
-          value: {
-            type: "constant",
-            value: 100,
-          },
+          value: 100,
         },
       ]);
 
@@ -120,21 +114,14 @@ import { findEffectProvider } from "./util/effect-resolution-helpers";
       ]);
     });
 
-    it("omits contributions whose condition does not match", () => {
+    it("gates contributions with a numeric branch", () => {
       const character = makeCharacter("character");
 
       const effect = makeEffect(
         [
           {
             target: "damageBonus",
-            value: {
-              type: "constant",
-              value: 0.2,
-            },
-            condition: {
-              type: "input-toggle",
-              key: "enabled",
-            },
+            value: eq(inputToggle("enabled"), true, 0.2),
           },
         ],
         {
@@ -151,7 +138,7 @@ import { findEffectProvider } from "./util/effect-resolution-helpers";
         recipient: evaluation.party[0],
       });
 
-      expect(result).toEqual([]);
+      expect(result).toEqual([{ target: "damageBonus", value: 0.0, label: undefined }]);
     });
 
     it("omits contributions whose applicability does not match", () => {
@@ -160,10 +147,7 @@ import { findEffectProvider } from "./util/effect-resolution-helpers";
       const effect = makeEffect([
         {
           target: "damageBonus",
-          value: {
-            type: "constant",
-            value: 0.2,
-          },
+          value: 0.2,
           appliesTo: {
             attack: {
               categories: ["skill"],
@@ -194,21 +178,7 @@ import { findEffectProvider } from "./util/effect-resolution-helpers";
       const effect = makeEffect([
         {
           target: "damageBonus",
-          value: {
-            type: "product",
-
-            factors: [
-              {
-                type: "stat",
-                subject: "effect-owner",
-                stat: "baseAtk",
-              },
-              {
-                type: "constant",
-                value: 0.9,
-              },
-            ],
-          },
+          value: prod(stat("effect-owner", "baseAtk"), 0.9),
         },
       ]);
 
@@ -225,138 +195,6 @@ import { findEffectProvider } from "./util/effect-resolution-helpers";
       });
 
       expect(result[0]?.value).toBe(720);
-    });
-  });
-}
-
-{
-  describe("matchesCondition", () => {
-    it("matches when there is no condition", () => {
-      expect(matchesCondition(undefined, {})).toBe(true);
-    });
-
-    it("matches when a toggle input is enabled", () => {
-      expect(
-        matchesCondition(
-          {
-            type: "input-toggle",
-            key: "enabled",
-          },
-          {
-            enabled: true,
-          },
-        ),
-      ).toBe(true);
-    });
-
-    it("rejects when a toggle input is disabled", () => {
-      expect(
-        matchesCondition(
-          {
-            type: "input-toggle",
-            key: "enabled",
-          },
-          {
-            enabled: false,
-          },
-        ),
-      ).toBe(false);
-    });
-
-    it("throws when a toggle input is missing", () => {
-      expect(() =>
-        matchesCondition(
-          {
-            type: "input-toggle",
-            key: "enabled",
-          },
-          {},
-        ),
-      ).toThrow("Boolean input not found: enabled");
-    });
-
-    it("matches a numeric input comparison", () => {
-      expect(
-        matchesCondition(
-          {
-            type: "input-comparison",
-            key: "stacks",
-            operator: ">=",
-            value: 2,
-          },
-          {
-            stacks: 3,
-          },
-        ),
-      ).toBe(true);
-    });
-
-    it("rejects a numeric input comparison that does not match", () => {
-      expect(
-        matchesCondition(
-          {
-            type: "input-comparison",
-            key: "stacks",
-            operator: ">=",
-            value: 2,
-          },
-          {
-            stacks: 1,
-          },
-        ),
-      ).toBe(false);
-    });
-
-    it("matches equality", () => {
-      expect(
-        matchesCondition(
-          {
-            type: "input-comparison",
-            key: "stacks",
-            operator: "==",
-            value: 2,
-          },
-          {
-            stacks: 2,
-          },
-        ),
-      ).toBe(true);
-    });
-
-    it("throws for a missing numeric input", () => {
-      expect(() =>
-        matchesCondition(
-          {
-            type: "input-comparison",
-            key: "stacks",
-            operator: ">",
-            value: 0,
-          },
-          {},
-        ),
-      ).toThrow("Numeric input not found: stacks");
-    });
-
-    it("throws for a boolean input used by a numeric comparison", () => {
-      expect(() =>
-        matchesCondition(
-          {
-            type: "input-comparison",
-            key: "stacks",
-            operator: ">",
-            value: 0,
-          },
-          {
-            stacks: true,
-          },
-        ),
-      ).toThrow("Numeric input not found: stacks");
-    });
-
-    it("throws for a numeric input used by a toggle", () => {
-      expect(() =>
-        matchesCondition({ type: "input-toggle", key: "enabled" }, { enabled: 1 }),
-      ).toThrow("Boolean input not found: enabled");
     });
   });
 }

@@ -61,7 +61,7 @@ function makeStandardAttack(): AttackDefinition {
     element: "hydro",
     category: "skill",
     damageFormula: { type: "standard" },
-    baseDamageScalings: [{ stat: "atk", multiplier: { type: "constant", value: 2 } }],
+    baseDamageScalings: [{ stat: "atk", multiplier: 2 }],
   };
 }
 
@@ -72,7 +72,7 @@ function makeDirectSpecialAttack(): AttackDefinition {
     element: "electro",
     category: "skill",
     damageFormula: { type: "direct-special", reaction: "lunar-charged" },
-    baseDamageScalings: [{ stat: "atk", multiplier: { type: "constant", value: 2 } }],
+    baseDamageScalings: [{ stat: "atk", multiplier: 2 }],
   };
 }
 
@@ -204,7 +204,7 @@ describe("calculateDamage routing", () => {
           contributions: [
             {
               target: "damageBonus",
-              value: { type: "constant", value: 0.2 },
+              value: 0.2,
             },
           ],
         },

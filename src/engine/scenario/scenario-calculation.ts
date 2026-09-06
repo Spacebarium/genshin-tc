@@ -1,7 +1,7 @@
 import { calculateAttackDamage, calculateDamage } from "@/engine/calculation/calculate-damage";
 import { isInfusibleAttack } from "@/engine/calculation/attack-element";
 import { matchesAttackApplicability } from "@/engine/calculation/matches-applicability";
-import { matchesCondition } from "@/engine/calculation/matches-condition";
+import { resolveElement } from "@/engine/calculation/resolve-value";
 import type { DamageElement } from "@/engine/constants/elements";
 import { meetsConstellationRequirement } from "@/engine/calculation/meets-constellation-requirement";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
@@ -169,14 +169,10 @@ type ActiveElementOverride = {
 
 function isApplicableElementOverride(
   override: ElementOverride,
-  period: EffectPeriod,
   hit: Hit,
   owner: CharacterState,
-  provider: CharacterBuild | undefined,
 ): boolean {
   return (
-    meetsConstellationRequirement(override.minConstellation, provider) &&
-    matchesCondition(override.condition, period.inputs) &&
     matchesAttackApplicability(override.appliesTo, hit.attack.definition) &&
     (override.nonOverridable === true || isInfusibleAttack(owner, hit.attack.definition))
   );
@@ -188,19 +184,31 @@ function resolveActiveElementOverrides(
   owner: CharacterState,
 ): readonly ActiveElementOverride[] {
   const active: ActiveElementOverride[] = [];
+  const state = resolveScenarioStateAt(scenario, hit.at);
+  const damageOwner = findCharacter(state, owner.id);
+  const stats = createStatResolver(state, damageOwner);
 
   for (const period of scenario.effects) {
     const provider = findPeriodProvider(scenario, period);
     if (!receivesEffect(scenario, period, owner.id, hit.at, provider)) continue;
     const periodElements = new Set<DamageElement>();
+    const effectOwner = provider === undefined ? undefined : findCharacter(state, provider.id);
 
     for (const override of period.definition.elementOverrides ?? []) {
-      if (!isApplicableElementOverride(override, period, hit, owner, provider)) continue;
+      if (!isApplicableElementOverride(override, hit, owner)) continue;
 
-      periodElements.add(override.element);
+      const element = resolveElement(override.element, {
+        effectOwner,
+        damageOwner,
+        inputs: period.inputs,
+        stats,
+      });
+      if (element === undefined) continue;
+
+      periodElements.add(element);
       active.push({
         effectPeriodId: period.id,
-        element: override.element,
+        element,
         nonOverridable: override.nonOverridable === true,
       });
     }

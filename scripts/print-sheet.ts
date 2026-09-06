@@ -2,7 +2,11 @@ import { kamisatoAyakaSheet } from "@/engine/sheets/characters/kamisatoAyaka";
 
 console.log("Attacks");
 console.table(
-  kamisatoAyakaSheet.attacks.map((attack) => ({ id: attack.id, name: attack.name, ele: attack.element })),
+  kamisatoAyakaSheet.attacks.map((attack) => ({
+    id: attack.id,
+    name: attack.name,
+    ele: attack.element,
+  })),
 );
 
 console.log("Effects");

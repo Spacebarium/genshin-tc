@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { constellation, eq, gte, inputToggle } from "@/engine/expression";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type { Attack, CharacterState, EffectDefinition } from "@/engine/types/core";
 
@@ -102,7 +103,7 @@ describe("scenario attack element resolution", () => {
     expect(() => resolve([malformed])).toThrow("produces multiple element overrides");
   });
 
-  it("uses conditions, constellation gates, applicability, and live hit time", () => {
+  it("uses expression gates, applicability, and live hit time", () => {
     const gated = effect("gated", {
       id: "gated-definition",
       name: "gated",
@@ -110,9 +111,12 @@ describe("scenario attack element resolution", () => {
       inputs: [{ type: "toggle", key: "enabled", label: "Enabled" }],
       elementOverrides: [
         {
-          element: "cryo",
-          condition: { type: "input-toggle", key: "enabled" },
-          minConstellation: 6,
+          element: eq(
+            inputToggle("enabled"),
+            true,
+            gte(constellation("effect-owner"), 6, "cryo", undefined),
+            undefined,
+          ),
           appliesTo: { attackIds: ["normal-1"], categories: ["normal"], formulas: ["standard"] },
         },
       ],

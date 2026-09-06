@@ -20,7 +20,7 @@ const pyroAttack: Attack = {
     element: "pyro",
     category: "burst",
     damageFormula: { type: "standard" },
-    baseDamageScalings: [{ stat: "atk", multiplier: { type: "constant", value: 1 } }],
+    baseDamageScalings: [{ stat: "atk", multiplier: 1 }],
   },
   inputs: {},
 };
@@ -35,7 +35,7 @@ function statEffect(
     id,
     name: id,
     recipient,
-    contributions: [{ label: id, target, value: { type: "constant", value } }],
+    contributions: [{ label: id, target, value }],
   };
 }
 
@@ -344,10 +344,7 @@ describe("captured recipient grants", () => {
           target: "flatAtk",
           value: {
             type: "product",
-            factors: [
-              { type: "stat", subject: "effect-owner", stat: "baseAtk" },
-              { type: "constant", value: 1 },
-            ],
+            values: [{ type: "stat", subject: "effect-owner", stat: "baseAtk" }, 1],
           },
         },
       ],
@@ -417,7 +414,7 @@ describe("nested provider stats and applicability", () => {
           appliesTo: { elements: ["cryo"] },
           value: {
             type: "product",
-            factors: [{ type: "stat", subject: "effect-owner", stat: "atk" }],
+            values: [{ type: "stat", subject: "effect-owner", stat: "atk" }],
           },
         },
       ],

@@ -1,4 +1,4 @@
-import { constant } from "@/engine/expression";
+import { constellation, gte } from "@/engine/expression";
 import { characterText, characters, type CharacterKey } from "@/engine/sheets/generated-data";
 import { makeId } from "@/engine/sheets/id";
 import type { CharacterSheet } from "@/engine/sheets/types";
@@ -15,14 +15,12 @@ const effects = [
       {
         label: "C4 CRIT Rate",
         target: "critRate",
-        value: constant(0.15),
-        minConstellation: 4,
+        value: gte(constellation("effect-owner"), 4, 0.15),
       },
       {
         label: "C4 Hexerei CRIT DMG",
         target: "critDamage",
-        value: constant(0.15),
-        minConstellation: 4,
+        value: gte(constellation("effect-owner"), 4, 0.15),
         appliesTo: {
           characterGroups: ["hexerei"],
         },

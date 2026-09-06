@@ -1,4 +1,13 @@
-import { constant, prod, stat, talent, talentDamageScaling } from "@/engine/expression";
+import {
+  at,
+  constellation,
+  gte,
+  prod,
+  stat,
+  sum,
+  talentDamageScaling,
+  talentLevel,
+} from "@/engine/expression";
 import { makeAttackHelpers, normalAttacks, plungeAttacks } from "@/engine/sheets/attack-helpers";
 import {
   characterParams,
@@ -85,7 +94,7 @@ const attacks = [
     category: "skill",
     damageFormula: { type: "standard" },
     baseDamageScalings: [talentDamageScaling("atk", "skill", dm.skill.hold1_2.value)],
-    baseDamageMultiplier: constant(dm.c4.dmgMult),
+    baseDamageMultiplier: dm.c4.dmgMult,
     minConstellation: 4,
   },
 ] as const satisfies readonly AttackDefinition[];
@@ -102,23 +111,23 @@ const effects = [
         target: "flatAtk",
         value: prod(
           stat("effect-owner", "baseAtk"),
-          talent("effect-owner", "burst", dm.burst.atkBonusMult),
+          sum(
+            at(dm.burst.atkBonusMult, talentLevel("effect-owner", "burst")),
+            gte(constellation("effect-owner"), 1, dm.c1.addlAtkBonusMult),
+          ),
         ),
       },
       {
-        minConstellation: 1,
-        label: "Additional ATK Bonus",
-        target: "flatAtk",
-        value: prod(stat("effect-owner", "baseAtk"), constant(dm.c1.addlAtkBonusMult)),
-      },
-      {
-        minConstellation: 6,
         label: "Pyro DMG Bonus",
         target: "pyroDamageBonus",
-        value: constant(dm.c6.pyroDmgBonus),
+        value: gte(constellation("effect-owner"), 6, dm.c6.pyroDmgBonus),
       },
     ],
-    elementOverrides: [{ element: "pyro", minConstellation: 6 }],
+    elementOverrides: [
+      {
+        element: gte(constellation("effect-owner"), 6, "pyro", undefined),
+      },
+    ],
     timing: {
       applicationInterval: 1,
       applicationOffset: 0,
@@ -134,7 +143,7 @@ const effects = [
       {
         label: "Energy Recharge",
         target: "energyRecharge",
-        value: constant(dm.c2.er),
+        value: dm.c2.er,
       },
     ],
   },

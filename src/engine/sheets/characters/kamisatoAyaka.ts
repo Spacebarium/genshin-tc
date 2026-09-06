@@ -1,4 +1,3 @@
-import { constant } from "@/engine/expression";
 import {
   hits,
   makeAttackHelpers,
@@ -86,12 +85,12 @@ const attacks = [
   atk.burst("burst_bloom", dm.burst.bloom),
 
   atk.burst("c2_cutting", dm.burst.cutting, {
-    baseDamageMultiplier: constant(dm.c2.damageMultiplier),
+    baseDamageMultiplier: dm.c2.damageMultiplier,
     minConstellation: 2,
     hitOffsets: burstCutOffsets.flatMap((offset) => [offset, offset]),
   }),
   atk.burst("c2_bloom", dm.burst.bloom, {
-    baseDamageMultiplier: constant(dm.c2.damageMultiplier),
+    baseDamageMultiplier: dm.c2.damageMultiplier,
     minConstellation: 2,
     hitOffsets: [0, 0],
   }),
@@ -118,7 +117,7 @@ const effects = [
     contributions: [
       {
         target: "damageBonus",
-        value: constant(dm.passive1.damageBonus),
+        value: dm.passive1.damageBonus,
         appliesTo: { attack: { categories: ["normal", "charged"] } },
       },
     ],
@@ -131,7 +130,7 @@ const effects = [
     contributions: [
       {
         target: "cryoDamageBonus",
-        value: constant(dm.passive2.cryoDamageBonus),
+        value: dm.passive2.cryoDamageBonus,
       },
     ],
   },
@@ -144,7 +143,7 @@ const effects = [
     contributions: [
       {
         target: "defenseReduction",
-        value: constant(dm.c4.defenseReduction),
+        value: dm.c4.defenseReduction,
       },
     ],
   },
@@ -156,7 +155,7 @@ const effects = [
     contributions: [
       {
         target: "damageBonus",
-        value: constant(dm.c6.chargedDamageBonus),
+        value: dm.c6.chargedDamageBonus,
         appliesTo: { attack: { categories: ["charged"] } },
       },
     ],

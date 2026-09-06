@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { constellation, eq, gte, inputToggle, prod, stat } from "@/engine/expression";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type { CharacterState, Effect, StatResolutionContext } from "@/engine/types/core";
 
@@ -38,8 +39,8 @@ describe("StatResolver", () => {
     const character = makeCharacter("attacker", { baseAtk: 100, flatAtk: 20 });
     const activeEffects = [
       makeEffect([
-        { target: "flatAtk", value: { type: "constant", value: 30 } },
-        { target: "flatAtk", extra: true, value: { type: "constant", value: 10 } },
+        { target: "flatAtk", value: 30 },
+        { target: "flatAtk", extra: true, value: 10 },
       ]),
     ];
     const context = makeContext([character], activeEffects);
@@ -56,13 +57,7 @@ describe("StatResolver", () => {
       {
         target: "flatAtk",
         extra: true,
-        value: {
-          type: "product",
-          factors: [
-            { type: "stat", subject: "effect-owner", stat: "atk", nonExtra: true },
-            { type: "constant", value: 0.1 },
-          ],
-        },
+        value: prod(stat("effect-owner", "atk", { nonExtra: true }), 0.1),
       },
     ]);
     const context = makeContext([character], [effect]);
@@ -76,11 +71,11 @@ describe("StatResolver", () => {
   it("resolves ordinary and extra damage bonus property modifiers", () => {
     const character = makeCharacter("attacker", { pyroDamageBonus: 0.466 });
     const effect = makeEffect([
-      { target: "pyroDamageBonus", value: { type: "constant", value: 0.15 } },
+      { target: "pyroDamageBonus", value: 0.15 },
       {
         target: "pyroDamageBonus",
         extra: true,
-        value: { type: "constant", value: 0.2 },
+        value: 0.2,
       },
     ]);
     const context = makeContext([character], [effect]);
@@ -95,18 +90,7 @@ describe("StatResolver", () => {
     const effect = makeEffect([
       {
         target: "flatAtk",
-        value: {
-          type: "product",
-          factors: [
-            {
-              type: "stat",
-              subject: "effect-owner",
-              stat: "hydroDamageBonus",
-              nonExtra: true,
-            },
-            { type: "constant", value: 100 },
-          ],
-        },
+        value: prod(stat("effect-owner", "hydroDamageBonus", { nonExtra: true }), 100),
       },
     ]);
     const context = makeContext([character], [effect]);
@@ -121,7 +105,7 @@ describe("StatResolver", () => {
       {
         target: "pyroDamageBonus",
         appliesTo: { attack: { categories: ["skill"] } },
-        value: { type: "constant", value: 0.2 },
+        value: 0.2,
       },
     ]);
     const context = makeContext([character], [effect]);
@@ -138,10 +122,7 @@ describe("StatResolver", () => {
     const effect = makeEffect([
       {
         target: "flatAtk",
-        value: {
-          type: "product",
-          factors: [{ type: "stat", subject: "effect-owner", stat: "baseAtk" }],
-        },
+        value: prod(stat("effect-owner", "baseAtk")),
       },
     ]);
     const context = makeContext([owner, attacker], [effect], 1, 0);
@@ -168,13 +149,7 @@ describe("StatResolver", () => {
       {
         label: "Inspiration Field",
         target: "flatAtk",
-        value: {
-          type: "product",
-          factors: [
-            { type: "stat", subject: "effect-owner", stat: "baseAtk" },
-            { type: "constant", value: 0.8 },
-          ],
-        },
+        value: prod(stat("effect-owner", "baseAtk"), 0.8),
       },
     ]);
     const context = makeContext([bennett, xiangling], [effect], 1, 0);
@@ -192,9 +167,7 @@ describe("StatResolver", () => {
   });
 
   it("resolves ownerless stat modifiers", () => {
-    const teamEffect = makeEffect([
-      { label: "Team ATK", target: "flatAtk", value: { type: "constant", value: 40 } },
-    ]);
+    const teamEffect = makeEffect([{ label: "Team ATK", target: "flatAtk", value: 40 }]);
     const character = {
       ...makeCharacter("attacker", { baseAtk: 100 }),
       activeEffects: [teamEffect],
@@ -211,7 +184,7 @@ describe("StatResolver", () => {
     expect(createStatResolver(context, character).read(character, "atk")).toBe(140);
   });
 
-  it("excludes inactive conditional stat modifiers", () => {
+  it("resolves inactive conditional stat modifiers to zero", () => {
     const character = makeCharacter("attacker", { baseAtk: 100 });
     const effect: Effect = {
       definition: {
@@ -221,8 +194,7 @@ describe("StatResolver", () => {
         contributions: [
           {
             target: "flatAtk",
-            condition: { type: "input-toggle", key: "enabled" },
-            value: { type: "constant", value: 50 },
+            value: eq(inputToggle("enabled"), true, 50),
           },
         ],
       },
@@ -230,23 +202,24 @@ describe("StatResolver", () => {
     };
     const context = makeContext([character], [effect]);
 
-    expect(resolveStatModifiers(context, context.party[0], "flatAtk")).toEqual([]);
+    expect(resolveStatModifiers(context, context.party[0], "flatAtk")).toEqual([
+      { target: "flatAtk", value: 0, label: "Conditional Effect" },
+    ]);
     expect(createStatResolver(context, context.party[0]).read(context.party[0], "atk")).toBe(100);
   });
 
   it("gates individual contributions by the provider's constellation", () => {
     const effect = makeEffect([
-      { target: "flatAtk", value: { type: "constant", value: 100 } },
+      { target: "flatAtk", value: 100 },
       {
         target: "flatAtk",
-        value: { type: "constant", value: 20 },
-        minConstellation: 1,
+        value: gte(constellation("effect-owner"), 1, 20),
       },
     ]);
 
     const c0 = makeContext([makeCharacter("bennett"), makeCharacter("recipient")], [effect], 1, 0);
     expect(resolveStatModifiers(c0, c0.party[1], "flatAtk").map(({ value }) => value)).toEqual([
-      100,
+      100, 0,
     ]);
 
     const bennettC1 = { ...makeCharacter("bennett"), constellation: 1 };

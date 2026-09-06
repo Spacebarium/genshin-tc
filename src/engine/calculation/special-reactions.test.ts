@@ -97,10 +97,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
       baseDamageScalings: [
         {
           stat: "atk",
-          multiplier: {
-            type: "constant",
-            value: 2,
-          },
+          multiplier: 2,
         },
       ],
       ...overrides,
@@ -286,23 +283,14 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
         baseDamageScalings: [
           {
             stat: "atk",
-            multiplier: {
-              type: "constant",
-              value: 1.5,
-            },
+            multiplier: 1.5,
           },
           {
             stat: "em",
-            multiplier: {
-              type: "constant",
-              value: 0.5,
-            },
+            multiplier: 0.5,
           },
         ],
-        baseDamageMultiplier: {
-          type: "constant",
-          value: 2,
-        },
+        baseDamageMultiplier: 2,
       });
 
       const result = buildDirectSpecialReactionDamageInputs(
@@ -338,10 +326,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
       const attack = makeAttack("lunar-charged", {
         additiveBaseDamage: {
           type: "product",
-          factors: [
-            { type: "stat", subject: "damage-owner", stat: "atk" },
-            { type: "constant", value: 0.1 },
-          ],
+          values: [{ type: "stat", subject: "damage-owner", stat: "atk" }, 0.1],
         },
       });
 
@@ -1003,7 +988,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
             contributions: [
               {
                 target: "reactionBonus",
-                value: { type: "constant", value: 1 },
+                value: 1,
                 appliesTo: { reactions: ["stellar-swirl"] },
               },
             ],

@@ -1,777 +1,180 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveValue } from "@/engine/calculation/resolve-value";
-import { createAttackValueContext } from "@/engine/calculation/util/attack-damage-helpers";
-import { createStatResolver } from "@/engine/calculation/stat-resolver";
+import {
+  at,
+  constellation,
+  eq,
+  gt,
+  gte,
+  inputNumber,
+  inputToggle,
+  lookup,
+  lt,
+  lte,
+  max,
+  min,
+  neq,
+  prod,
+  refinement,
+  selected,
+  stat,
+  sum,
+  talentLevel,
+} from "@/engine/expression";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type {
   CharacterState,
   CharacterSubject,
-  CharacterBuild,
+  InputState,
   ValueResolutionContext,
 } from "@/engine/types/core";
 
-type TestValueContext = {
-  effectOwner?: CharacterBuild;
-  damageOwner: CharacterBuild;
-  party?: readonly CharacterBuild[];
-  inputs: ValueResolutionContext["inputs"];
-};
+import { resolveElement, resolveValue } from "./resolve-value";
 
-function makeValueContext(input: TestValueContext): ValueResolutionContext {
-  const characters = [...(input.party ?? []), input.effectOwner, input.damageOwner].filter(
-    (character, index, all): character is CharacterBuild =>
-      character !== undefined && all.indexOf(character) === index,
-  );
-  const indexOf = (character: CharacterBuild): number => characters.indexOf(character);
-  const party = characters.map((character) => ({ ...character, activeEffects: [] }));
-  const owner = party[indexOf(input.damageOwner)];
-  const evaluation = {
-    party,
-    instance: {
-      type: "attack" as const,
-      owner,
-      definition: {
-        id: "test",
-        name: "Test",
-        element: "physical" as const,
-        category: "normal" as const,
-        damageFormula: { type: "standard" as const },
-        baseDamageScalings: [],
-      },
-      element: "physical" as const,
-      inputs: input.inputs,
-    },
-    enemy: { level: 90, resistances: {} },
+function makeContext(inputs: InputState = {}): ValueResolutionContext {
+  const owner: CharacterState = {
+    ...makeCharacter("owner", { baseAtk: 900, em: 300 }),
+    activeEffects: [],
   };
-  const stats = createStatResolver(evaluation, owner);
-  const memberOf = (character: CharacterBuild) => party[indexOf(character)];
+  owner.constellation = 4;
+  owner.talentLevels.burst = 3;
+  owner.weapon.refinement = 2;
 
   return {
-    effectOwner: input.effectOwner === undefined ? undefined : memberOf(input.effectOwner),
-    damageOwner: memberOf(input.damageOwner),
-    inputs: input.inputs,
-    stats,
+    effectOwner: owner,
+    damageOwner: owner,
+    inputs,
+    stats: {
+      read: (_character, key) => (key === "baseAtk" ? 900 : 300),
+      readNonExtra: (_character, key) => (key === "baseAtk" ? 800 : 200),
+    },
   };
 }
 
 describe("resolveValue", () => {
-  it("does not allow recipient as a character subject", () => {
+  it("keeps the character subject vocabulary narrow", () => {
     // @ts-expect-error recipient is internal effect-application state only.
     const subject: CharacterSubject = "recipient";
-
     expect(subject).toBe("recipient");
   });
 
-  it("creates attack value contexts with the damage owner", () => {
-    const owner: CharacterState = { ...makeCharacter("owner"), activeEffects: [] };
-    const stats = {
-      read: () => 0,
-      readNonExtra: () => 0,
-    };
-
-    const context = createAttackValueContext(
-      {
-        type: "attack",
-        owner,
-        definition: {
-          id: "test",
-          name: "Test",
-          element: "physical",
-          category: "normal",
-          damageFormula: { type: "standard" },
-          baseDamageScalings: [],
-        },
-        element: "physical",
-        inputs: {},
-      },
-      stats,
-    );
-
-    expect(context.damageOwner).toBe(owner);
+  it("resolves primitive numbers and stat reads", () => {
+    const context = makeContext();
+    expect(resolveValue(12, context)).toBe(12);
+    expect(resolveValue(stat("effect-owner", "baseAtk"), context)).toBe(900);
+    expect(resolveValue(stat("effect-owner", "baseAtk", { nonExtra: true }), context)).toBe(800);
   });
 
-  it("reads Base ATK from the effect owner", () => {
-    const bennett = makeCharacter("bennett", { baseAtk: 900 });
-
-    const context = makeValueContext({
-      effectOwner: bennett,
-      damageOwner: bennett,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "product",
-        factors: [
-          {
-            type: "stat",
-            subject: "effect-owner",
-            stat: "baseAtk",
-          },
-          {
-            type: "constant",
-            value: 1.2,
-          },
-        ],
-      },
-      context,
-    );
-
-    // 900 * 1.2
-    expect(result).toBe(1080);
+  it("resolves build and numeric input reads", () => {
+    const context = makeContext({ stacks: 5 });
+    expect(resolveValue(inputNumber("stacks"), context)).toBe(5);
+    expect(resolveValue(constellation("effect-owner"), context)).toBe(4);
+    expect(resolveValue(talentLevel("effect-owner", "burst"), context)).toBe(3);
+    expect(resolveValue(refinement("effect-owner"), context)).toBe(2);
   });
 
-  it("reads the effect owner's stats instead of the recipient's stats", () => {
-    const shenhe = makeCharacter("shenhe", {
-      baseAtk: 1000,
-      flatAtk: 500,
-      atkPercent: 0.5,
-    });
-
-    const ayaka = makeCharacter("ayaka", {
-      baseAtk: 700,
-      flatAtk: 100,
-      atkPercent: 0.2,
-    });
-
-    const context = makeValueContext({
-      effectOwner: shenhe,
-      damageOwner: ayaka,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "product",
-        factors: [
-          {
-            type: "stat",
-            subject: "effect-owner",
-            stat: "atk",
-          },
-        ],
-      },
-      context,
-    );
-
-    // Shenhe: 1000 * 1.5 + 500 = 2000
-    // Ayaka:   700 * 1.2 + 100 = 940
-    expect(result).toBe(2000);
+  it("composes sum, product, min, and max", () => {
+    const context = makeContext();
+    expect(resolveValue(sum(1, 2, 3), context)).toBe(6);
+    expect(resolveValue(prod(2, 3, 4), context)).toBe(24);
+    expect(resolveValue(min(8, 3, 5), context)).toBe(3);
+    expect(resolveValue(max(sum(stat("effect-owner", "em"), -400), 0), context)).toBe(0);
   });
 
-  it("reads only the portion of a stat above its baseline", () => {
-    const character = makeCharacter("test", {
-      em: 300,
-    });
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "product",
-        factors: [
-          {
-            type: "stat",
-            subject: "damage-owner",
-            stat: "em",
-            baseline: 100,
-          },
-        ],
-      },
-      context,
-    );
-
-    expect(result).toBe(200);
+  it.each([
+    [eq(2, 2, 1), 1],
+    [neq(2, 2, 1), 0],
+    [lt(1, 2, 1), 1],
+    [lte(2, 2, 1), 1],
+    [gt(3, 2, 1), 1],
+    [gte(2, 2, 1), 1],
+  ])("resolves every comparison helper", (expression, expected) => {
+    expect(resolveValue(expression, makeContext())).toBe(expected);
   });
 
-  it("does not return a negative value when the stat is below its baseline", () => {
-    const character = makeCharacter("test", {
-      em: 50,
-    });
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "product",
-        factors: [
-          {
-            type: "stat",
-            subject: "damage-owner",
-            stat: "em",
-            baseline: 100,
-          },
-        ],
-      },
-      context,
-    );
-
-    expect(result).toBe(0);
+  it("compares toggle and selected inputs", () => {
+    const context = makeContext({ active: true, debut: "aria" });
+    expect(resolveValue(eq(inputToggle("active"), true, 7), context)).toBe(7);
+    expect(resolveValue(eq(selected("debut"), "aria", 9), context)).toBe(9);
   });
 
-  it("reads a value using the character's talent level", () => {
-    const character = makeCharacter("test");
-
-    character.talentLevels.skill = 3;
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "product",
-        factors: [
-          {
-            type: "talent",
-            subject: "damage-owner",
-            talent: "skill",
-            values: [-1, 1.0, 1.1, 1.2, 1.3],
-          },
-        ],
-      },
-      context,
-    );
-
-    expect(result).toBe(1.2);
+  it("supports an explicit false branch and does not resolve the unselected branch", () => {
+    const expression = gte(inputNumber("value"), 2, 10, inputNumber("missing"));
+    expect(resolveValue(expression, makeContext({ value: 2 }))).toBe(10);
   });
 
-  it("reads a value using the character's weapon refinement", () => {
-    const character = makeCharacter("test");
-
-    character.weapon.refinement = 4;
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "product",
-        factors: [
-          {
-            type: "refinement",
-            subject: "damage-owner",
-            values: [-1, 0.1, 0.125, 0.15, 0.175, 0.2],
-          },
-        ],
-      },
-      context,
-    );
-
-    expect(result).toBe(0.175);
+  it("indexes parameter arrays with arbitrary numeric expressions", () => {
+    const values = [-1, 10, 20, 30];
+    expect(resolveValue(at(values, talentLevel("effect-owner", "burst")), makeContext())).toBe(30);
   });
 
-  it("combines stat and talent factors in a product", () => {
-    const character = makeCharacter("test", {
-      baseAtk: 1000,
-      flatAtk: 0,
-      atkPercent: 0,
-    });
-
-    character.talentLevels.skill = 3;
-
-    const context = makeValueContext({
-      effectOwner: character,
-      damageOwner: character,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "product",
-        factors: [
-          {
-            type: "stat",
-            subject: "effect-owner",
-            stat: "atk",
-          },
-          {
-            type: "talent",
-            subject: "effect-owner",
-            talent: "skill",
-            values: [-1, 0.5, 0.6, 0.7],
-          },
-        ],
-      },
-      context,
-    );
-
-    expect(result).toBe(700);
-  });
-
-  it("reads a numeric input as a product factor", () => {
-    const character = makeCharacter("test");
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {
-        stacks: 3,
-      },
-    });
-
-    const result = resolveValue(
-      {
-        type: "product",
-        factors: [
-          {
-            type: "constant",
-            value: 100,
-          },
-          {
-            type: "input",
-            key: "stacks",
-          },
-        ],
-      },
-      context,
-    );
-
-    expect(result).toBe(300);
-  });
-
-  it("rejects a boolean input used as a numeric factor", () => {
-    const character = makeCharacter("test");
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {
-        enabled: true,
-      },
-    });
-
-    expect(() =>
+  it("looks up selected and numeric state and uses the fallback", () => {
+    expect(
       resolveValue(
-        {
-          type: "product",
-          factors: [
-            {
-              type: "input",
-              key: "enabled",
-            },
-          ],
-        },
-        context,
+        lookup(selected("mode"), { a: 10, b: sum(10, 10) }, 30),
+        makeContext({ mode: "b" }),
       ),
-    ).toThrow("Numeric input not found: enabled");
-  });
-
-  it("looks up a value from a numeric input", () => {
-    const character = makeCharacter("test");
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {
-        level: 2,
-      },
-    });
-
-    const result = resolveValue(
-      {
-        type: "input-lookup",
-        key: "level",
-        values: {
-          1: {
-            type: "constant",
-            value: 100,
-          },
-          2: {
-            type: "constant",
-            value: 200,
-          },
-          3: {
-            type: "constant",
-            value: 300,
-          },
-        },
-      },
-      context,
+    ).toBe(20);
+    expect(resolveValue(lookup(inputNumber("mode"), { 1: 10 }, 30), makeContext({ mode: 2 }))).toBe(
+      30,
     );
-
-    expect(result).toBe(200);
   });
 
-  it("resolves the selected lookup value as a value expression", () => {
-    const character = makeCharacter("test", {
-      baseAtk: 1000,
-      flatAtk: 0,
-      atkPercent: 0,
-    });
+  it("supports nested branches and arithmetic", () => {
+    const expression = prod(5, max(eq(selected("mode"), "on", sum(1, 2), -1), 0));
+    expect(resolveValue(expression, makeContext({ mode: "on" }))).toBe(15);
+  });
 
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {
-        mode: 2,
-      },
-    });
-
-    const result = resolveValue(
-      {
-        type: "input-lookup",
-        key: "mode",
-        values: {
-          1: {
-            type: "constant",
-            value: 100,
-          },
-
-          2: {
-            type: "product",
-            factors: [
-              {
-                type: "stat",
-                subject: "damage-owner",
-                stat: "atk",
-              },
-              {
-                type: "constant",
-                value: 0.5,
-              },
-            ],
-          },
-        },
-      },
-      context,
+  it("rejects missing and wrongly typed inputs", () => {
+    expect(() => resolveValue(inputNumber("missing"), makeContext())).toThrow(
+      'Expected numeric input "missing"',
     );
-
-    expect(result).toBe(500);
-  });
-
-  it("throws when an input lookup has no matching value", () => {
-    const character = makeCharacter("test");
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {
-        mode: 4,
-      },
-    });
-
+    expect(() => resolveValue(inputNumber("value"), makeContext({ value: true }))).toThrow(
+      'Expected numeric input "value"',
+    );
     expect(() =>
-      resolveValue(
-        {
-          type: "input-lookup",
-          key: "mode",
-          values: {
-            1: {
-              type: "constant",
-              value: 100,
-            },
-            2: {
-              type: "constant",
-              value: 200,
-            },
-          },
-        },
-        context,
-      ),
-    ).toThrow('No lookup value for input "mode": 4');
-  });
-
-  it("multiplies a value expression by the selected stack count", () => {
-    const character = makeCharacter("test");
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {
-        stacks: 3,
-      },
-    });
-
-    const result = resolveValue(
-      {
-        type: "stacked",
-        key: "stacks",
-        valuePerStack: {
-          type: "constant",
-          value: 100,
-        },
-      },
-      context,
+      resolveValue(eq(inputToggle("value"), true, 1), makeContext({ value: 1 })),
+    ).toThrow('Expected toggle input "value"');
+    expect(() => resolveValue(eq(selected("value"), "a", 1), makeContext({ value: 1 }))).toThrow(
+      'Expected selected input "value"',
     );
-
-    expect(result).toBe(300);
   });
 
-  it("resolves valuePerStack as a full value expression", () => {
-    const character = makeCharacter("test", {
-      baseAtk: 1000,
-      flatAtk: 0,
-      atkPercent: 0,
-    });
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {
-        stacks: 2,
-      },
-    });
-
-    const result = resolveValue(
-      {
-        type: "stacked",
-        key: "stacks",
-        valuePerStack: {
-          type: "product",
-          factors: [
-            {
-              type: "stat",
-              subject: "damage-owner",
-              stat: "atk",
-            },
-            {
-              type: "constant",
-              value: 0.1,
-            },
-          ],
-        },
-      },
-      context,
+  it("rejects invalid parameter indexes", () => {
+    expect(() => resolveValue(at([0, 1], 2), makeContext())).toThrow(
+      "Invalid parameter array index: 2",
     );
-
-    expect(result).toBe(200);
-  });
-
-  it("selects the first matching input branch", () => {
-    const character = makeCharacter("test");
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {
-        stacks: 3,
-      },
-    });
-
-    const result = resolveValue(
-      {
-        type: "input-branch",
-        key: "stacks",
-        cases: [
-          {
-            operator: "<",
-            value: 2,
-            result: {
-              type: "constant",
-              value: 100,
-            },
-          },
-          {
-            operator: ">=",
-            value: 2,
-            result: {
-              type: "constant",
-              value: 200,
-            },
-          },
-        ],
-      },
-      context,
+    expect(() => resolveValue(at([0, 1], 0.5), makeContext())).toThrow(
+      "Invalid parameter array index: 0.5",
     );
-
-    expect(result).toBe(200);
   });
 
-  it("supports equality branches", () => {
-    const character = makeCharacter("test");
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {
-        mode: 2,
-      },
-    });
-
-    const result = resolveValue(
-      {
-        type: "input-branch",
-        key: "mode",
-        cases: [
-          {
-            operator: "==",
-            value: 1,
-            result: {
-              type: "constant",
-              value: 100,
-            },
-          },
-          {
-            operator: "==",
-            value: 2,
-            result: {
-              type: "constant",
-              value: 200,
-            },
-          },
-        ],
-      },
-      context,
+  it("rejects a missing effect owner", () => {
+    const context = makeContext();
+    context.effectOwner = undefined;
+    expect(() => resolveValue(stat("effect-owner", "em"), context)).toThrow(
+      '"effect-owner" cannot be resolved because this effect has no character owner',
     );
-
-    expect(result).toBe(200);
   });
+});
 
-  it("throws when no input branch matches", () => {
-    const character = makeCharacter("test");
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {
-        mode: 3,
-      },
-    });
-
-    expect(() =>
-      resolveValue(
-        {
-          type: "input-branch",
-          key: "mode",
-          cases: [
-            {
-              operator: "==",
-              value: 1,
-              result: {
-                type: "constant",
-                value: 100,
-              },
-            },
-            {
-              operator: "==",
-              value: 2,
-              result: {
-                type: "constant",
-                value: 200,
-              },
-            },
-          ],
-        },
-        context,
-      ),
-    ).toThrow('No branch matched input "mode": 3');
-  });
-
-  it("caps a value at its maximum", () => {
-    const character = makeCharacter("test");
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "capped",
-        value: {
-          type: "constant",
-          value: 500,
-        },
-        maximum: {
-          type: "constant",
-          value: 300,
-        },
-      },
-      context,
+describe("resolveElement", () => {
+  it("resolves literals, selected inputs, and lazy branches", () => {
+    const context = makeContext({ absorbed: "hydro" });
+    expect(resolveElement("pyro", context)).toBe("pyro");
+    expect(resolveElement(selected("absorbed"), context)).toBe("hydro");
+    expect(
+      resolveElement(lookup(selected("absorbed"), { hydro: "cryo" }, undefined), context),
+    ).toBe("cryo");
+    expect(resolveElement(gte(constellation("effect-owner"), 6, "pyro", undefined), context)).toBe(
+      undefined,
     );
-
-    expect(result).toBe(300);
   });
 
-  it("leaves a value unchanged when it is below the maximum", () => {
-    const character = makeCharacter("test");
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "capped",
-        value: {
-          type: "constant",
-          value: 200,
-        },
-        maximum: {
-          type: "constant",
-          value: 300,
-        },
-      },
-      context,
+  it("rejects an invalid final element", () => {
+    const context = makeContext({ absorbed: "invalid" });
+    expect(() => resolveElement(selected("absorbed"), context)).toThrow(
+      "Invalid damage element: invalid",
     );
-
-    expect(result).toBe(200);
-  });
-
-  it("supports a maximum that is itself a value expression", () => {
-    const character = makeCharacter("test", {
-      baseAtk: 1000,
-      flatAtk: 0,
-      atkPercent: 0,
-    });
-
-    const context = makeValueContext({
-      damageOwner: character,
-      inputs: {},
-    });
-
-    const result = resolveValue(
-      {
-        type: "capped",
-        value: {
-          type: "constant",
-          value: 800,
-        },
-        maximum: {
-          type: "product",
-          factors: [
-            {
-              type: "stat",
-              subject: "damage-owner",
-              stat: "atk",
-            },
-            {
-              type: "constant",
-              value: 0.5,
-            },
-          ],
-        },
-      },
-      context,
-    );
-
-    expect(result).toBe(500);
-  });
-
-  it("throws when 'effect-owner' is referenced but no owner is bound", () => {
-    const attacker = makeCharacter("attacker");
-
-    const context = makeValueContext({
-      damageOwner: attacker,
-      inputs: {},
-    });
-
-    expect(() =>
-      resolveValue(
-        {
-          type: "product",
-          factors: [
-            {
-              type: "stat",
-              subject: "effect-owner",
-              stat: "atk",
-            },
-          ],
-        },
-        context,
-      ),
-    ).toThrow('"effect-owner" cannot be resolved because this effect has no character owner');
   });
 });

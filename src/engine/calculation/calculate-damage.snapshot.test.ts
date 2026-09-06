@@ -19,7 +19,7 @@ const standardAttack: AttackDefinition = {
   element: "pyro",
   category: "burst",
   damageFormula: { type: "standard" },
-  baseDamageScalings: [{ stat: "atk", multiplier: { type: "constant", value: 1 } }],
+  baseDamageScalings: [{ stat: "atk", multiplier: 1 }],
 };
 
 const directSpecialAttack: AttackDefinition = {
@@ -85,10 +85,7 @@ function bennettEffect(multiplier = 1): Effect {
           target: "flatAtk",
           value: {
             type: "product",
-            factors: [
-              { type: "stat", subject: "effect-owner", stat: "baseAtk" },
-              { type: "constant", value: multiplier },
-            ],
+            values: [{ type: "stat", subject: "effect-owner", stat: "baseAtk" }, multiplier],
           },
         },
       ],
@@ -109,10 +106,7 @@ function quillEffect(multiplier = 1): Effect {
           appliesTo: { elements: ["pyro"] },
           value: {
             type: "product",
-            factors: [
-              { type: "stat", subject: "effect-owner", stat: "atk" },
-              { type: "constant", value: multiplier },
-            ],
+            values: [{ type: "stat", subject: "effect-owner", stat: "atk" }, multiplier],
           },
         },
       ],

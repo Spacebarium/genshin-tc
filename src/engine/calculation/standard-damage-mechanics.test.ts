@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { at, talentLevel } from "@/engine/expression";
 import type {
   AttackDefinition,
   CharacterState,
   EvaluationContext,
   ResolvedContribution,
   TalentKey,
-  ValueExpression,
+  NumericExpression,
   StandardDamageInputs,
 } from "@/engine/types/core";
 import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
@@ -77,18 +78,8 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
     };
   }
 
-  function talentMultiplier(talent: TalentKey, values: readonly number[]): ValueExpression {
-    return {
-      type: "product",
-      factors: [
-        {
-          type: "talent",
-          subject: "damage-owner",
-          talent,
-          values,
-        },
-      ],
-    };
+  function talentMultiplier(talent: TalentKey, values: readonly number[]): NumericExpression {
+    return at(values, talentLevel("damage-owner", talent));
   }
 
   function makeAttack(overrides: Partial<AttackDefinition> = {}): AttackDefinition {
@@ -225,10 +216,7 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
 
     it("applies intrinsic base damage multiplier", () => {
       const attack = makeAttack({
-        baseDamageMultiplier: {
-          type: "constant",
-          value: 1.6,
-        },
+        baseDamageMultiplier: 1.6,
       });
 
       const result = buildStandardDamageInputs(
@@ -243,10 +231,7 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
 
     it("multiplies intrinsic and contextual base damage multipliers", () => {
       const attack = makeAttack({
-        baseDamageMultiplier: {
-          type: "constant",
-          value: 2.2,
-        },
+        baseDamageMultiplier: 2.2,
       });
 
       const result = buildStandardDamageInputs(
@@ -270,10 +255,7 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
 
     it("adds intrinsic and contextual additive base damage", () => {
       const attack = makeAttack({
-        additiveBaseDamage: {
-          type: "constant",
-          value: 100,
-        },
+        additiveBaseDamage: 100,
       });
 
       const result = buildStandardDamageInputs(

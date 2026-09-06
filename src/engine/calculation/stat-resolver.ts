@@ -13,7 +13,6 @@ import { resolveValue } from "./resolve-value";
 import {
   findEffectProvider,
   getContributionResolutionKind,
-  meetsContributionRequirements,
 } from "./util/effect-resolution-helpers";
 
 export type { StatResolver } from "@/engine/types/core";
@@ -37,7 +36,7 @@ function resolveStatModifiersWithResolver(
 ): ResolvedContribution[] {
   const resolved: ResolvedContribution[] = [];
 
-  // Resolution necessarily combines target, mode, condition, applicability, and build gates.
+  // Resolution combines the target/mode filters with expression evaluation.
   function resolveEffect(effect: ResolvedEffect): void {
     const effectOwner = findEffectProvider(context, effect);
     const valueContext: ValueResolutionContext = {
@@ -51,8 +50,6 @@ function resolveStatModifiersWithResolver(
       if (getContributionResolutionKind(contribution) !== "property") continue;
       if (contribution.target !== stat) continue;
       if (mode === "non-extra" && contribution.extra) continue;
-      if (!meetsContributionRequirements(contribution, effect, effectOwner)) continue;
-
       resolved.push({
         target: contribution.target,
         value: resolveValue(contribution.value, valueContext),

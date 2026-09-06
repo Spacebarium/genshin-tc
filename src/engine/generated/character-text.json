@@ -16,28 +16,24 @@
         "Low/High Plunge DMG"
       ]
     },
-    "skill": {"name": "Kamisato Art: Hyouka", "params": ["Skill DMG", "CD"]},
+    "skill": { "name": "Kamisato Art: Hyouka", "params": ["Skill DMG", "CD"] },
     "burst": {
       "name": "Kamisato Art: Soumetsu",
       "params": ["Cutting DMG", "Bloom DMG", "Duration", "CD", "Energy Cost"]
     },
     "sprint": {
       "name": "Kamisato Art: Senho",
-      "params": [
-        "Activation Stamina Consumption",
-        "Stamina Drain",
-        "Infusion Duration"
-      ]
+      "params": ["Activation Stamina Consumption", "Stamina Drain", "Infusion Duration"]
     },
-    "passive1": {"name": "Amatsumi Kunitsumi Sanctification"},
-    "passive2": {"name": "Kanten Senmyou Blessing"},
-    "passive3": {"name": "Fruits of Shinsa"},
-    "c1": {"name": "Snowswept Sakura"},
-    "c2": {"name": "Blizzard Blade Seki no To"},
-    "c3": {"name": "Frostbloom Kamifubuki"},
-    "c4": {"name": "Ebb and Flow"},
-    "c5": {"name": "Blossom Cloud Irutsuki"},
-    "c6": {"name": "Dance of Suigetsu"}
+    "passive1": { "name": "Amatsumi Kunitsumi Sanctification" },
+    "passive2": { "name": "Kanten Senmyou Blessing" },
+    "passive3": { "name": "Fruits of Shinsa" },
+    "c1": { "name": "Snowswept Sakura" },
+    "c2": { "name": "Blizzard Blade Seki no To" },
+    "c3": { "name": "Frostbloom Kamifubuki" },
+    "c4": { "name": "Ebb and Flow" },
+    "c5": { "name": "Blossom Cloud Irutsuki" },
+    "c6": { "name": "Dance of Suigetsu" }
   },
   "jean": {
     "name": "Jean",
@@ -73,15 +69,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Wind Companion"},
-    "passive2": {"name": "Let the Wind Lead"},
-    "passive3": {"name": "Guiding Breeze"},
-    "c1": {"name": "Spiraling Tempest"},
-    "c2": {"name": "People's Aegis"},
-    "c3": {"name": "When the West Wind Arises"},
-    "c4": {"name": "Lands of Dandelion"},
-    "c5": {"name": "Outbursting Gust"},
-    "c6": {"name": "Lion's Fang, Fair Protector of Mondstadt"}
+    "passive1": { "name": "Wind Companion" },
+    "passive2": { "name": "Let the Wind Lead" },
+    "passive3": { "name": "Guiding Breeze" },
+    "c1": { "name": "Spiraling Tempest" },
+    "c2": { "name": "People's Aegis" },
+    "c3": { "name": "When the West Wind Arises" },
+    "c4": { "name": "Lands of Dandelion" },
+    "c5": { "name": "Outbursting Gust" },
+    "c6": { "name": "Lion's Fang, Fair Protector of Mondstadt" }
   },
   "aether-pyro": {
     "name": "Traveler",
@@ -115,15 +111,15 @@
       "name": "Plains Scorcher",
       "params": ["Skill DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "True Flame of Incineration"},
-    "passive2": {"name": "Embers Unspent"},
-    "specialPassive": {"name": "Foreign Starfire"},
-    "c1": {"name": "Starfire's Flowing Light"},
-    "c2": {"name": "Ever-Lit Candle"},
-    "c3": {"name": "Relayed Beacon"},
-    "c4": {"name": "Ravaging Flame"},
-    "c5": {"name": "The Fire Inextinguishable"},
-    "c6": {"name": "The Sacred Flame Imperishable"}
+    "passive1": { "name": "True Flame of Incineration" },
+    "passive2": { "name": "Embers Unspent" },
+    "specialPassive": { "name": "Foreign Starfire" },
+    "c1": { "name": "Starfire's Flowing Light" },
+    "c2": { "name": "Ever-Lit Candle" },
+    "c3": { "name": "Relayed Beacon" },
+    "c4": { "name": "Ravaging Flame" },
+    "c5": { "name": "The Fire Inextinguishable" },
+    "c6": { "name": "The Sacred Flame Imperishable" }
   },
   "aether-hydro": {
     "name": "Traveler",
@@ -161,15 +157,15 @@
       "name": "Rising Waters",
       "params": ["Skill DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Spotless Waters"},
-    "passive2": {"name": "Clear Waters"},
-    "specialPassive": {"name": "Foreign Aqualis"},
-    "c1": {"name": "Swelling Lake"},
-    "c2": {"name": "Trickling Purity"},
-    "c3": {"name": "Turbulent Ripples"},
-    "c4": {"name": "Pouring Descent"},
-    "c5": {"name": "Churning Whirlpool"},
-    "c6": {"name": "Tides of Justice"}
+    "passive1": { "name": "Spotless Waters" },
+    "passive2": { "name": "Clear Waters" },
+    "specialPassive": { "name": "Foreign Aqualis" },
+    "c1": { "name": "Swelling Lake" },
+    "c2": { "name": "Trickling Purity" },
+    "c3": { "name": "Turbulent Ripples" },
+    "c4": { "name": "Pouring Descent" },
+    "c5": { "name": "Churning Whirlpool" },
+    "c6": { "name": "Tides of Justice" }
   },
   "aether-anemo": {
     "name": "Traveler",
@@ -202,23 +198,17 @@
     },
     "burst": {
       "name": "Gust Surge",
-      "params": [
-        "Tornado DMG",
-        "Additional Elemental DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Tornado DMG", "Additional Elemental DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Slitting Wind"},
-    "passive2": {"name": "Second Wind"},
-    "specialPassive": {"name": "Foreign Windwrath"},
-    "c1": {"name": "Raging Vortex"},
-    "c2": {"name": "Uprising Whirlwind"},
-    "c3": {"name": "Sweeping Gust"},
-    "c4": {"name": "Cherishing Breezes"},
-    "c5": {"name": "Vortex Stellaris"},
-    "c6": {"name": "Intertwined Winds"}
+    "passive1": { "name": "Slitting Wind" },
+    "passive2": { "name": "Second Wind" },
+    "specialPassive": { "name": "Foreign Windwrath" },
+    "c1": { "name": "Raging Vortex" },
+    "c2": { "name": "Uprising Whirlwind" },
+    "c3": { "name": "Sweeping Gust" },
+    "c4": { "name": "Cherishing Breezes" },
+    "c5": { "name": "Vortex Stellaris" },
+    "c6": { "name": "Intertwined Winds" }
   },
   "aether-cryo": {
     "name": "Traveler",
@@ -240,12 +230,7 @@
     },
     "skill": {
       "name": "Ice Fog Piercer",
-      "params": [
-        "Skill DMG",
-        "Ice Crystal DMG",
-        "CD",
-        "Frostpierce Star Duration"
-      ]
+      "params": ["Skill DMG", "Ice Crystal DMG", "CD", "Frostpierce Star Duration"]
     },
     "burst": {
       "name": "Frostbound Javelin",
@@ -263,16 +248,16 @@
         "Stellar Swirl Frostglow DMG Bonus"
       ]
     },
-    "passive1": {"name": "Ever-Keen Frost"},
-    "passive2": {"name": "Lucent Ice"},
-    "passive3": {"name": "Stellar Jubilee: Illusory Frostmirror"},
-    "specialPassive": {"name": "Foreign Permafrost"},
-    "c1": {"name": "Somber Freeze"},
-    "c2": {"name": "Frostfall Reverberation"},
-    "c3": {"name": "Glacial Shard"},
-    "c4": {"name": "Enduring Ice"},
-    "c5": {"name": "Bittercold Fog"},
-    "c6": {"name": "Brumal Grimfrost"}
+    "passive1": { "name": "Ever-Keen Frost" },
+    "passive2": { "name": "Lucent Ice" },
+    "passive3": { "name": "Stellar Jubilee: Illusory Frostmirror" },
+    "specialPassive": { "name": "Foreign Permafrost" },
+    "c1": { "name": "Somber Freeze" },
+    "c2": { "name": "Frostfall Reverberation" },
+    "c3": { "name": "Glacial Shard" },
+    "c4": { "name": "Enduring Ice" },
+    "c5": { "name": "Bittercold Fog" },
+    "c6": { "name": "Brumal Grimfrost" }
   },
   "aether-geo": {
     "name": "Traveler",
@@ -300,15 +285,15 @@
       "name": "Wake of Earth",
       "params": ["DMG Per Shockwave", "Stonewall Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Shattered Darkrock"},
-    "passive2": {"name": "Frenzied Rockslide"},
-    "specialPassive": {"name": "Foreign Adamantine"},
-    "c1": {"name": "Invincible Stonewall"},
-    "c2": {"name": "Rockcore Meltdown"},
-    "c3": {"name": "Will of the Rock"},
-    "c4": {"name": "Reaction Force"},
-    "c5": {"name": "Meteorite Impact"},
-    "c6": {"name": "Everlasting Boulder"}
+    "passive1": { "name": "Shattered Darkrock" },
+    "passive2": { "name": "Frenzied Rockslide" },
+    "specialPassive": { "name": "Foreign Adamantine" },
+    "c1": { "name": "Invincible Stonewall" },
+    "c2": { "name": "Rockcore Meltdown" },
+    "c3": { "name": "Will of the Rock" },
+    "c4": { "name": "Reaction Force" },
+    "c5": { "name": "Meteorite Impact" },
+    "c6": { "name": "Everlasting Boulder" }
   },
   "aether-electro": {
     "name": "Traveler",
@@ -350,15 +335,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Thunderflash"},
-    "passive2": {"name": "Resounding Roar"},
-    "specialPassive": {"name": "Foreign Thundertrail"},
-    "c1": {"name": "Spring Thunder of Fertility"},
-    "c2": {"name": "Violet Vehemence"},
-    "c3": {"name": "Distant Crackling"},
-    "c4": {"name": "Fickle Cloudstrike"},
-    "c5": {"name": "Clamor in the Wilds"},
-    "c6": {"name": "World-Shaker"}
+    "passive1": { "name": "Thunderflash" },
+    "passive2": { "name": "Resounding Roar" },
+    "specialPassive": { "name": "Foreign Thundertrail" },
+    "c1": { "name": "Spring Thunder of Fertility" },
+    "c2": { "name": "Violet Vehemence" },
+    "c3": { "name": "Distant Crackling" },
+    "c4": { "name": "Fickle Cloudstrike" },
+    "c5": { "name": "Clamor in the Wilds" },
+    "c6": { "name": "World-Shaker" }
   },
   "aether-dendro": {
     "name": "Traveler",
@@ -378,7 +363,7 @@
         "Low/High Plunge DMG"
       ]
     },
-    "skill": {"name": "Razorgrass Blade", "params": ["Skill DMG", "CD"]},
+    "skill": { "name": "Razorgrass Blade", "params": ["Skill DMG", "CD"] },
     "burst": {
       "name": "Surgent Manifestation",
       "params": [
@@ -391,15 +376,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Verdant Overgrowth"},
-    "passive2": {"name": "Verdant Luxury"},
-    "specialPassive": {"name": "Foreign Verdalume"},
-    "c1": {"name": "Symbiotic Creeper"},
-    "c2": {"name": "Green Resilience"},
-    "c3": {"name": "Whirling Weeds"},
-    "c4": {"name": "Treacle Grass"},
-    "c5": {"name": "Viridian Transience"},
-    "c6": {"name": "Withering Aggregation"}
+    "passive1": { "name": "Verdant Overgrowth" },
+    "passive2": { "name": "Verdant Luxury" },
+    "specialPassive": { "name": "Foreign Verdalume" },
+    "c1": { "name": "Symbiotic Creeper" },
+    "c2": { "name": "Green Resilience" },
+    "c3": { "name": "Whirling Weeds" },
+    "c4": { "name": "Treacle Grass" },
+    "c5": { "name": "Viridian Transience" },
+    "c6": { "name": "Withering Aggregation" }
   },
   "lisa": {
     "name": "Lisa",
@@ -433,15 +418,15 @@
       "name": "Lightning Rose",
       "params": ["Discharge DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Induced Aftershock"},
-    "passive2": {"name": "Static Electricity Field"},
-    "passive3": {"name": "General Pharmaceutics"},
-    "c1": {"name": "Infinite Circuit"},
-    "c2": {"name": "Electromagnetic Field"},
-    "c3": {"name": "Resonant Thunder"},
-    "c4": {"name": "Plasma Eruption"},
-    "c5": {"name": "Electrocute"},
-    "c6": {"name": "Pulsating Witch"}
+    "passive1": { "name": "Induced Aftershock" },
+    "passive2": { "name": "Static Electricity Field" },
+    "passive3": { "name": "General Pharmaceutics" },
+    "c1": { "name": "Infinite Circuit" },
+    "c2": { "name": "Electromagnetic Field" },
+    "c3": { "name": "Resonant Thunder" },
+    "c4": { "name": "Plasma Eruption" },
+    "c5": { "name": "Electrocute" },
+    "c6": { "name": "Pulsating Witch" }
   },
   "lumine-pyro": {
     "name": "Traveler",
@@ -475,15 +460,15 @@
       "name": "Plains Scorcher",
       "params": ["Skill DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "True Flame of Incineration"},
-    "passive2": {"name": "Embers Unspent"},
-    "specialPassive": {"name": "Foreign Starfire"},
-    "c1": {"name": "Starfire's Flowing Light"},
-    "c2": {"name": "Ever-Lit Candle"},
-    "c3": {"name": "Relayed Beacon"},
-    "c4": {"name": "Ravaging Flame"},
-    "c5": {"name": "The Fire Inextinguishable"},
-    "c6": {"name": "The Sacred Flame Imperishable"}
+    "passive1": { "name": "True Flame of Incineration" },
+    "passive2": { "name": "Embers Unspent" },
+    "specialPassive": { "name": "Foreign Starfire" },
+    "c1": { "name": "Starfire's Flowing Light" },
+    "c2": { "name": "Ever-Lit Candle" },
+    "c3": { "name": "Relayed Beacon" },
+    "c4": { "name": "Ravaging Flame" },
+    "c5": { "name": "The Fire Inextinguishable" },
+    "c6": { "name": "The Sacred Flame Imperishable" }
   },
   "lumine-hydro": {
     "name": "Traveler",
@@ -521,15 +506,15 @@
       "name": "Rising Waters",
       "params": ["Skill DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Spotless Waters"},
-    "passive2": {"name": "Clear Waters"},
-    "specialPassive": {"name": "Foreign Aqualis"},
-    "c1": {"name": "Swelling Lake"},
-    "c2": {"name": "Trickling Purity"},
-    "c3": {"name": "Turbulent Ripples"},
-    "c4": {"name": "Pouring Descent"},
-    "c5": {"name": "Churning Whirlpool"},
-    "c6": {"name": "Tides of Justice"}
+    "passive1": { "name": "Spotless Waters" },
+    "passive2": { "name": "Clear Waters" },
+    "specialPassive": { "name": "Foreign Aqualis" },
+    "c1": { "name": "Swelling Lake" },
+    "c2": { "name": "Trickling Purity" },
+    "c3": { "name": "Turbulent Ripples" },
+    "c4": { "name": "Pouring Descent" },
+    "c5": { "name": "Churning Whirlpool" },
+    "c6": { "name": "Tides of Justice" }
   },
   "lumine-anemo": {
     "name": "Traveler",
@@ -562,23 +547,17 @@
     },
     "burst": {
       "name": "Gust Surge",
-      "params": [
-        "Tornado DMG",
-        "Additional Elemental DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Tornado DMG", "Additional Elemental DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Slitting Wind"},
-    "passive2": {"name": "Second Wind"},
-    "specialPassive": {"name": "Foreign Windwrath"},
-    "c1": {"name": "Raging Vortex"},
-    "c2": {"name": "Uprising Whirlwind"},
-    "c3": {"name": "Sweeping Gust"},
-    "c4": {"name": "Cherishing Breezes"},
-    "c5": {"name": "Vortex Stellaris"},
-    "c6": {"name": "Intertwined Winds"}
+    "passive1": { "name": "Slitting Wind" },
+    "passive2": { "name": "Second Wind" },
+    "specialPassive": { "name": "Foreign Windwrath" },
+    "c1": { "name": "Raging Vortex" },
+    "c2": { "name": "Uprising Whirlwind" },
+    "c3": { "name": "Sweeping Gust" },
+    "c4": { "name": "Cherishing Breezes" },
+    "c5": { "name": "Vortex Stellaris" },
+    "c6": { "name": "Intertwined Winds" }
   },
   "lumine-cryo": {
     "name": "Traveler",
@@ -600,12 +579,7 @@
     },
     "skill": {
       "name": "Ice Fog Piercer",
-      "params": [
-        "Skill DMG",
-        "Ice Crystal DMG",
-        "CD",
-        "Frostpierce Star Duration"
-      ]
+      "params": ["Skill DMG", "Ice Crystal DMG", "CD", "Frostpierce Star Duration"]
     },
     "burst": {
       "name": "Frostbound Javelin",
@@ -623,16 +597,16 @@
         "Stellar Swirl Frostglow DMG Bonus"
       ]
     },
-    "passive1": {"name": "Ever-Keen Frost"},
-    "passive2": {"name": "Lucent Ice"},
-    "passive3": {"name": "Stellar Jubilee: Illusory Frostmirror"},
-    "specialPassive": {"name": "Foreign Permafrost"},
-    "c1": {"name": "Somber Freeze"},
-    "c2": {"name": "Frostfall Reverberation"},
-    "c3": {"name": "Glacial Shard"},
-    "c4": {"name": "Enduring Ice"},
-    "c5": {"name": "Bittercold Fog"},
-    "c6": {"name": "Brumal Grimfrost"}
+    "passive1": { "name": "Ever-Keen Frost" },
+    "passive2": { "name": "Lucent Ice" },
+    "passive3": { "name": "Stellar Jubilee: Illusory Frostmirror" },
+    "specialPassive": { "name": "Foreign Permafrost" },
+    "c1": { "name": "Somber Freeze" },
+    "c2": { "name": "Frostfall Reverberation" },
+    "c3": { "name": "Glacial Shard" },
+    "c4": { "name": "Enduring Ice" },
+    "c5": { "name": "Bittercold Fog" },
+    "c6": { "name": "Brumal Grimfrost" }
   },
   "lumine-geo": {
     "name": "Traveler",
@@ -660,15 +634,15 @@
       "name": "Wake of Earth",
       "params": ["DMG Per Shockwave", "Stonewall Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Shattered Darkrock"},
-    "passive2": {"name": "Frenzied Rockslide"},
-    "specialPassive": {"name": "Foreign Adamantine"},
-    "c1": {"name": "Invincible Stonewall"},
-    "c2": {"name": "Rockcore Meltdown"},
-    "c3": {"name": "Will of the Rock"},
-    "c4": {"name": "Reaction Force"},
-    "c5": {"name": "Meteorite Impact"},
-    "c6": {"name": "Everlasting Boulder"}
+    "passive1": { "name": "Shattered Darkrock" },
+    "passive2": { "name": "Frenzied Rockslide" },
+    "specialPassive": { "name": "Foreign Adamantine" },
+    "c1": { "name": "Invincible Stonewall" },
+    "c2": { "name": "Rockcore Meltdown" },
+    "c3": { "name": "Will of the Rock" },
+    "c4": { "name": "Reaction Force" },
+    "c5": { "name": "Meteorite Impact" },
+    "c6": { "name": "Everlasting Boulder" }
   },
   "lumine-electro": {
     "name": "Traveler",
@@ -710,15 +684,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Thunderflash"},
-    "passive2": {"name": "Resounding Roar"},
-    "specialPassive": {"name": "Foreign Thundertrail"},
-    "c1": {"name": "Spring Thunder of Fertility"},
-    "c2": {"name": "Violet Vehemence"},
-    "c3": {"name": "Distant Crackling"},
-    "c4": {"name": "Fickle Cloudstrike"},
-    "c5": {"name": "Clamor in the Wilds"},
-    "c6": {"name": "World-Shaker"}
+    "passive1": { "name": "Thunderflash" },
+    "passive2": { "name": "Resounding Roar" },
+    "specialPassive": { "name": "Foreign Thundertrail" },
+    "c1": { "name": "Spring Thunder of Fertility" },
+    "c2": { "name": "Violet Vehemence" },
+    "c3": { "name": "Distant Crackling" },
+    "c4": { "name": "Fickle Cloudstrike" },
+    "c5": { "name": "Clamor in the Wilds" },
+    "c6": { "name": "World-Shaker" }
   },
   "lumine-dendro": {
     "name": "Traveler",
@@ -738,7 +712,7 @@
         "Low/High Plunge DMG"
       ]
     },
-    "skill": {"name": "Razorgrass Blade", "params": ["Skill DMG", "CD"]},
+    "skill": { "name": "Razorgrass Blade", "params": ["Skill DMG", "CD"] },
     "burst": {
       "name": "Surgent Manifestation",
       "params": [
@@ -751,15 +725,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Verdant Overgrowth"},
-    "passive2": {"name": "Verdant Luxury"},
-    "specialPassive": {"name": "Foreign Verdalume"},
-    "c1": {"name": "Symbiotic Creeper"},
-    "c2": {"name": "Green Resilience"},
-    "c3": {"name": "Whirling Weeds"},
-    "c4": {"name": "Treacle Grass"},
-    "c5": {"name": "Viridian Transience"},
-    "c6": {"name": "Withering Aggregation"}
+    "passive1": { "name": "Verdant Overgrowth" },
+    "passive2": { "name": "Verdant Luxury" },
+    "specialPassive": { "name": "Foreign Verdalume" },
+    "c1": { "name": "Symbiotic Creeper" },
+    "c2": { "name": "Green Resilience" },
+    "c3": { "name": "Whirling Weeds" },
+    "c4": { "name": "Treacle Grass" },
+    "c5": { "name": "Viridian Transience" },
+    "c6": { "name": "Withering Aggregation" }
   },
   "barbara": {
     "name": "Barbara",
@@ -793,15 +767,15 @@
       "name": "Shining Miracle♪",
       "params": ["Regeneration", "Regeneration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Glorious Season"},
-    "passive2": {"name": "Encore"},
-    "passive3": {"name": "With My Whole Heart♪"},
-    "c1": {"name": "Gleeful Songs"},
-    "c2": {"name": "Vitality Burst"},
-    "c3": {"name": "Star of Tomorrow"},
-    "c4": {"name": "Attentiveness Be My Power"},
-    "c5": {"name": "The Purest Companionship"},
-    "c6": {"name": "Dedicating Everything to You"}
+    "passive1": { "name": "Glorious Season" },
+    "passive2": { "name": "Encore" },
+    "passive3": { "name": "With My Whole Heart♪" },
+    "c1": { "name": "Gleeful Songs" },
+    "c2": { "name": "Vitality Burst" },
+    "c3": { "name": "Star of Tomorrow" },
+    "c4": { "name": "Attentiveness Be My Power" },
+    "c5": { "name": "The Purest Companionship" },
+    "c6": { "name": "Dedicating Everything to You" }
   },
   "kaeya": {
     "name": "Kaeya",
@@ -821,20 +795,20 @@
         "Low/High Plunge DMG"
       ]
     },
-    "skill": {"name": "Frostgnaw", "params": ["Skill DMG", "CD"]},
+    "skill": { "name": "Frostgnaw", "params": ["Skill DMG", "CD"] },
     "burst": {
       "name": "Glacial Waltz",
       "params": ["Skill DMG", "CD", "Duration", "Energy Cost"]
     },
-    "passive1": {"name": "Cold-Blooded Strike"},
-    "passive2": {"name": "Glacial Heart"},
-    "passive3": {"name": "Hidden Strength"},
-    "c1": {"name": "Excellent Blood"},
-    "c2": {"name": "Never-Ending Performance"},
-    "c3": {"name": "Dance of Frost"},
-    "c4": {"name": "Frozen Kiss"},
-    "c5": {"name": "Frostbiting Embrace"},
-    "c6": {"name": "Glacial Whirlwind"}
+    "passive1": { "name": "Cold-Blooded Strike" },
+    "passive2": { "name": "Glacial Heart" },
+    "passive3": { "name": "Hidden Strength" },
+    "c1": { "name": "Excellent Blood" },
+    "c2": { "name": "Never-Ending Performance" },
+    "c3": { "name": "Dance of Frost" },
+    "c4": { "name": "Frozen Kiss" },
+    "c5": { "name": "Frostbiting Embrace" },
+    "c6": { "name": "Glacial Whirlwind" }
   },
   "diluc": {
     "name": "Diluc",
@@ -860,24 +834,17 @@
     },
     "burst": {
       "name": "Dawn",
-      "params": [
-        "Slashing DMG",
-        "DoT",
-        "Explosion DMG",
-        "CD",
-        "Infusion Duration",
-        "Energy Cost"
-      ]
+      "params": ["Slashing DMG", "DoT", "Explosion DMG", "CD", "Infusion Duration", "Energy Cost"]
     },
-    "passive1": {"name": "Relentless"},
-    "passive2": {"name": "Blessing of Phoenix"},
-    "passive3": {"name": "Tradition of the Dawn Knight"},
-    "c1": {"name": "Conviction"},
-    "c2": {"name": "Searing Ember"},
-    "c3": {"name": "Fire and Steel"},
-    "c4": {"name": "Flowing Flame"},
-    "c5": {"name": "Phoenix, Harbinger of Dawn"},
-    "c6": {"name": "Flaming Sword, Nemesis of the Dark"}
+    "passive1": { "name": "Relentless" },
+    "passive2": { "name": "Blessing of Phoenix" },
+    "passive3": { "name": "Tradition of the Dawn Knight" },
+    "c1": { "name": "Conviction" },
+    "c2": { "name": "Searing Ember" },
+    "c3": { "name": "Fire and Steel" },
+    "c4": { "name": "Flowing Flame" },
+    "c5": { "name": "Phoenix, Harbinger of Dawn" },
+    "c6": { "name": "Flaming Sword, Nemesis of the Dark" }
   },
   "razor": {
     "name": "Razor",
@@ -921,16 +888,16 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Awakening"},
-    "passive2": {"name": "Hunger"},
-    "passive3": {"name": "Wolvensprint"},
-    "specialPassive": {"name": "Witch's Eve Rite: Surge of Lightning"},
-    "c1": {"name": "Wolf's Instinct"},
-    "c2": {"name": "Suppression"},
-    "c3": {"name": "Soul Companion"},
-    "c4": {"name": "Bite"},
-    "c5": {"name": "Sharpened Claws"},
-    "c6": {"name": "Lupus Fulguris"}
+    "passive1": { "name": "Awakening" },
+    "passive2": { "name": "Hunger" },
+    "passive3": { "name": "Wolvensprint" },
+    "specialPassive": { "name": "Witch's Eve Rite: Surge of Lightning" },
+    "c1": { "name": "Wolf's Instinct" },
+    "c2": { "name": "Suppression" },
+    "c3": { "name": "Soul Companion" },
+    "c4": { "name": "Bite" },
+    "c5": { "name": "Sharpened Claws" },
+    "c6": { "name": "Lupus Fulguris" }
   },
   "amber": {
     "name": "Amber",
@@ -955,23 +922,17 @@
     },
     "burst": {
       "name": "Fiery Rain",
-      "params": [
-        "Fiery Rain DMG Per Wave",
-        "CD",
-        "Energy Cost",
-        "Total Fiery Rain DMG",
-        "Duration"
-      ]
+      "params": ["Fiery Rain DMG Per Wave", "CD", "Energy Cost", "Total Fiery Rain DMG", "Duration"]
     },
-    "passive1": {"name": "Every Arrow Finds Its Target"},
-    "passive2": {"name": "Precise Shot"},
-    "passive3": {"name": "Gliding Champion"},
-    "c1": {"name": "One Arrow to Rule Them All"},
-    "c2": {"name": "Bunny Triggered"},
-    "c3": {"name": "It Burns!"},
-    "c4": {"name": "It's Not Just Any Doll..."},
-    "c5": {"name": "It's Baron Bunny!"},
-    "c6": {"name": "Wildfire"}
+    "passive1": { "name": "Every Arrow Finds Its Target" },
+    "passive2": { "name": "Precise Shot" },
+    "passive3": { "name": "Gliding Champion" },
+    "c1": { "name": "One Arrow to Rule Them All" },
+    "c2": { "name": "Bunny Triggered" },
+    "c3": { "name": "It Burns!" },
+    "c4": { "name": "It's Not Just Any Doll..." },
+    "c5": { "name": "It's Baron Bunny!" },
+    "c6": { "name": "Wildfire" }
   },
   "venti": {
     "name": "Venti",
@@ -1003,24 +964,18 @@
     },
     "burst": {
       "name": "Wind's Grand Ode",
-      "params": [
-        "DoT",
-        "Additional Elemental DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["DoT", "Additional Elemental DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Embrace of Winds"},
-    "passive2": {"name": "Stormeye"},
-    "passive3": {"name": "Windrider"},
-    "specialPassive": {"name": "Witch's Eve Rite: Temporal Wind's Eulogy"},
-    "c1": {"name": "Splitting Gales"},
-    "c2": {"name": "Breeze of Reminiscence"},
-    "c3": {"name": "Ode to Thousand Winds"},
-    "c4": {"name": "Hurricane of Freedom"},
-    "c5": {"name": "Concerto dal Cielo"},
-    "c6": {"name": "Storm of Defiance"}
+    "passive1": { "name": "Embrace of Winds" },
+    "passive2": { "name": "Stormeye" },
+    "passive3": { "name": "Windrider" },
+    "specialPassive": { "name": "Witch's Eve Rite: Temporal Wind's Eulogy" },
+    "c1": { "name": "Splitting Gales" },
+    "c2": { "name": "Breeze of Reminiscence" },
+    "c3": { "name": "Ode to Thousand Winds" },
+    "c4": { "name": "Hurricane of Freedom" },
+    "c5": { "name": "Concerto dal Cielo" },
+    "c6": { "name": "Storm of Defiance" }
   },
   "xiangling": {
     "name": "Xiangling",
@@ -1039,7 +994,7 @@
         "Low/High Plunge DMG"
       ]
     },
-    "skill": {"name": "Guoba Attack", "params": ["Flame DMG", "CD"]},
+    "skill": { "name": "Guoba Attack", "params": ["Flame DMG", "CD"] },
     "burst": {
       "name": "Pyronado",
       "params": [
@@ -1052,15 +1007,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Crossfire"},
-    "passive2": {"name": "Beware, It's Super Hot!"},
-    "passive3": {"name": "Chef de Cuisine"},
-    "c1": {"name": "Crispy Outside, Tender Inside"},
-    "c2": {"name": "Oil Meets Fire"},
-    "c3": {"name": "Deepfry"},
-    "c4": {"name": "Slowbake"},
-    "c5": {"name": "Guoba Mad"},
-    "c6": {"name": "Condensed Pyronado"}
+    "passive1": { "name": "Crossfire" },
+    "passive2": { "name": "Beware, It's Super Hot!" },
+    "passive3": { "name": "Chef de Cuisine" },
+    "c1": { "name": "Crispy Outside, Tender Inside" },
+    "c2": { "name": "Oil Meets Fire" },
+    "c3": { "name": "Deepfry" },
+    "c4": { "name": "Slowbake" },
+    "c5": { "name": "Guoba Mad" },
+    "c6": { "name": "Condensed Pyronado" }
   },
   "beidou": {
     "name": "Beidou",
@@ -1093,25 +1048,18 @@
     },
     "burst": {
       "name": "Stormbreaker",
-      "params": [
-        "Skill DMG",
-        "Lightning DMG",
-        "DMG Reduction",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "Lightning DMG", "DMG Reduction", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Retribution"},
-    "passive2": {"name": "Lightning Storm"},
-    "passive3": {"name": "Conqueror of Tides"},
-    "specialPassive": {"name": "Polaris"},
-    "c1": {"name": "Sea Beast's Scourge"},
-    "c2": {"name": "Upon the Turbulent Sea, the Thunder Arises"},
-    "c3": {"name": "Summoner of Storm"},
-    "c4": {"name": "Stunning Revenge"},
-    "c5": {"name": "Crimson Tidewalker"},
-    "c6": {"name": "Bane of Evil"}
+    "passive1": { "name": "Retribution" },
+    "passive2": { "name": "Lightning Storm" },
+    "passive3": { "name": "Conqueror of Tides" },
+    "specialPassive": { "name": "Polaris" },
+    "c1": { "name": "Sea Beast's Scourge" },
+    "c2": { "name": "Upon the Turbulent Sea, the Thunder Arises" },
+    "c3": { "name": "Summoner of Storm" },
+    "c4": { "name": "Stunning Revenge" },
+    "c5": { "name": "Crimson Tidewalker" },
+    "c6": { "name": "Bane of Evil" }
   },
   "xingqiu": {
     "name": "Xingqiu",
@@ -1135,27 +1083,21 @@
     },
     "skill": {
       "name": "Guhua Sword: Fatal Rainscreen",
-      "params": [
-        "Skill DMG",
-        "Skill DMG",
-        "Damage Reduction Ratio",
-        "Duration",
-        "CD"
-      ]
+      "params": ["Skill DMG", "Skill DMG", "Damage Reduction Ratio", "Duration", "CD"]
     },
     "burst": {
       "name": "Guhua Sword: Raincutter",
       "params": ["Sword Rain DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Hydropathic"},
-    "passive2": {"name": "Blades Amidst Raindrops"},
-    "passive3": {"name": "Flash of Genius"},
-    "c1": {"name": "The Scent Remained"},
-    "c2": {"name": "Rainbow Upon the Azure Sky"},
-    "c3": {"name": "Weaver of Verses"},
-    "c4": {"name": "Evilsoother"},
-    "c5": {"name": "Embrace of Rain"},
-    "c6": {"name": "Hence, Call Them My Own Verses"}
+    "passive1": { "name": "Hydropathic" },
+    "passive2": { "name": "Blades Amidst Raindrops" },
+    "passive3": { "name": "Flash of Genius" },
+    "c1": { "name": "The Scent Remained" },
+    "c2": { "name": "Rainbow Upon the Azure Sky" },
+    "c3": { "name": "Weaver of Verses" },
+    "c4": { "name": "Evilsoother" },
+    "c5": { "name": "Embrace of Rain" },
+    "c6": { "name": "Hence, Call Them My Own Verses" }
   },
   "xiao": {
     "name": "Xiao",
@@ -1191,15 +1133,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Conqueror of Evil: Tamer of Demons"},
-    "passive2": {"name": "Dissolution Eon: Heaven Fall"},
-    "passive3": {"name": "Transcension: Gravity Defier"},
-    "c1": {"name": "Dissolution Eon: Destroyer of Worlds"},
-    "c2": {"name": "Annihilation Eon: Blossom of Kaleidos"},
-    "c3": {"name": "Conqueror of Evil: Wrath Deity"},
-    "c4": {"name": "Transcension: Extinction of Suffering"},
-    "c5": {"name": "Evolution Eon: Origin of Ignorance"},
-    "c6": {"name": "Conqueror of Evil: Guardian Yaksha"}
+    "passive1": { "name": "Conqueror of Evil: Tamer of Demons" },
+    "passive2": { "name": "Dissolution Eon: Heaven Fall" },
+    "passive3": { "name": "Transcension: Gravity Defier" },
+    "c1": { "name": "Dissolution Eon: Destroyer of Worlds" },
+    "c2": { "name": "Annihilation Eon: Blossom of Kaleidos" },
+    "c3": { "name": "Conqueror of Evil: Wrath Deity" },
+    "c4": { "name": "Transcension: Extinction of Suffering" },
+    "c5": { "name": "Evolution Eon: Origin of Ignorance" },
+    "c6": { "name": "Conqueror of Evil: Guardian Yaksha" }
   },
   "ningguang": {
     "name": "Ningguang",
@@ -1223,15 +1165,15 @@
       "name": "Starshatter",
       "params": ["DMG Per Gem", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Backup Plan"},
-    "passive2": {"name": "Strategic Reserve"},
-    "passive3": {"name": "Trove of Marvelous Treasures"},
-    "c1": {"name": "Piercing Fragments"},
-    "c2": {"name": "Shock Effect"},
-    "c3": {"name": "Majesty Be the Array of Stars"},
-    "c4": {"name": "Exquisite be the Jade, Outshining All Beneath"},
-    "c5": {"name": "Invincible Be the Jade Screen"},
-    "c6": {"name": "Grandeur Be the Seven Stars"}
+    "passive1": { "name": "Backup Plan" },
+    "passive2": { "name": "Strategic Reserve" },
+    "passive3": { "name": "Trove of Marvelous Treasures" },
+    "c1": { "name": "Piercing Fragments" },
+    "c2": { "name": "Shock Effect" },
+    "c3": { "name": "Majesty Be the Array of Stars" },
+    "c4": { "name": "Exquisite be the Jade, Outshining All Beneath" },
+    "c5": { "name": "Invincible Be the Jade Screen" },
+    "c6": { "name": "Grandeur Be the Seven Stars" }
   },
   "klee": {
     "name": "Klee",
@@ -1250,29 +1192,22 @@
     },
     "skill": {
       "name": "Jumpy Dumpty",
-      "params": [
-        "Jumpy Dumpty DMG",
-        null,
-        null,
-        "Mine DMG",
-        "Mine Duration",
-        "CD"
-      ]
+      "params": ["Jumpy Dumpty DMG", null, null, "Mine DMG", "Mine Duration", "CD"]
     },
     "burst": {
       "name": "Sparks 'n' Splash",
       "params": ["Sparks 'n' Splash DMG", "CD", "Energy Cost", null, "Duration"]
     },
-    "passive1": {"name": "Pounding Surprise"},
-    "passive2": {"name": "Sparkling Burst"},
-    "passive3": {"name": "All Of My Treasures!"},
-    "specialPassive": {"name": "Witch's Eve Rite: Sparkborne Magic"},
-    "c1": {"name": "Chained Reactions"},
-    "c2": {"name": "Explosive Frags"},
-    "c3": {"name": "Exquisite Compound"},
-    "c4": {"name": "Sparkly Explosion"},
-    "c5": {"name": "Nova Burst"},
-    "c6": {"name": "Blazing Delight"}
+    "passive1": { "name": "Pounding Surprise" },
+    "passive2": { "name": "Sparkling Burst" },
+    "passive3": { "name": "All Of My Treasures!" },
+    "specialPassive": { "name": "Witch's Eve Rite: Sparkborne Magic" },
+    "c1": { "name": "Chained Reactions" },
+    "c2": { "name": "Explosive Frags" },
+    "c3": { "name": "Exquisite Compound" },
+    "c4": { "name": "Sparkly Explosion" },
+    "c5": { "name": "Nova Burst" },
+    "c6": { "name": "Blazing Delight" }
   },
   "zhongli": {
     "name": "Zhongli",
@@ -1309,15 +1244,15 @@
       "name": "Planet Befall",
       "params": ["Skill DMG", "Petrification Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Resonant Waves"},
-    "passive2": {"name": "Dominance of Earth"},
-    "passive3": {"name": "Arcanum of Crystal"},
-    "c1": {"name": "Rock, the Backbone of Earth"},
-    "c2": {"name": "Stone, the Cradle of Jade"},
-    "c3": {"name": "Jade, Shimmering through Darkness"},
-    "c4": {"name": "Topaz, Unbreakable and Fearless"},
-    "c5": {"name": "Lazuli, Herald of the Order"},
-    "c6": {"name": "Chrysos, Bounty of Dominator"}
+    "passive1": { "name": "Resonant Waves" },
+    "passive2": { "name": "Dominance of Earth" },
+    "passive3": { "name": "Arcanum of Crystal" },
+    "c1": { "name": "Rock, the Backbone of Earth" },
+    "c2": { "name": "Stone, the Cradle of Jade" },
+    "c3": { "name": "Jade, Shimmering through Darkness" },
+    "c4": { "name": "Topaz, Unbreakable and Fearless" },
+    "c5": { "name": "Lazuli, Herald of the Order" },
+    "c6": { "name": "Chrysos, Bounty of Dominator" }
   },
   "fischl": {
     "name": "Fischl",
@@ -1344,16 +1279,16 @@
       "name": "Midnight Phantasmagoria",
       "params": ["Falling Thunder DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Stellar Predator"},
-    "passive2": {"name": "Undone Be Thy Sinful Hex"},
-    "passive3": {"name": "Mein Hausgarten"},
-    "specialPassive": {"name": "Witch's Eve Rite: Phantasmal Nocturne"},
-    "c1": {"name": "Gaze of the Deep"},
-    "c2": {"name": "Devourer of All Sins"},
-    "c3": {"name": "Wings of Nightmare"},
-    "c4": {"name": "Her Pilgrimage of Bleak"},
-    "c5": {"name": "Against the Fleeing Light"},
-    "c6": {"name": "Evernight Raven"}
+    "passive1": { "name": "Stellar Predator" },
+    "passive2": { "name": "Undone Be Thy Sinful Hex" },
+    "passive3": { "name": "Mein Hausgarten" },
+    "specialPassive": { "name": "Witch's Eve Rite: Phantasmal Nocturne" },
+    "c1": { "name": "Gaze of the Deep" },
+    "c2": { "name": "Devourer of All Sins" },
+    "c3": { "name": "Wings of Nightmare" },
+    "c4": { "name": "Her Pilgrimage of Bleak" },
+    "c5": { "name": "Against the Fleeing Light" },
+    "c6": { "name": "Evernight Raven" }
   },
   "bennett": {
     "name": "Bennett",
@@ -1399,15 +1334,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Rekindle"},
-    "passive2": {"name": "Fearnaught"},
-    "passive3": {"name": "It Should Be Safe..."},
-    "c1": {"name": "Grand Expectation"},
-    "c2": {"name": "Impasse Conqueror"},
-    "c3": {"name": "Unstoppable Fervor"},
-    "c4": {"name": "Unexpected Odyssey"},
-    "c5": {"name": "True Explorer"},
-    "c6": {"name": "Fire Ventures With Me"}
+    "passive1": { "name": "Rekindle" },
+    "passive2": { "name": "Fearnaught" },
+    "passive3": { "name": "It Should Be Safe..." },
+    "c1": { "name": "Grand Expectation" },
+    "c2": { "name": "Impasse Conqueror" },
+    "c3": { "name": "Unstoppable Fervor" },
+    "c4": { "name": "Unexpected Odyssey" },
+    "c5": { "name": "True Explorer" },
+    "c6": { "name": "Fire Ventures With Me" }
   },
   "tartaglia": {
     "name": "Tartaglia",
@@ -1462,15 +1397,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Never Ending"},
-    "passive2": {"name": "Sword of Torrents"},
-    "passive3": {"name": "Master of Weaponry"},
-    "c1": {"name": "Foul Legacy: Tide Withholder"},
-    "c2": {"name": "Foul Legacy: Understream"},
-    "c3": {"name": "Abyssal Mayhem: Vortex of Turmoil"},
-    "c4": {"name": "Abyssal Mayhem: Hydrospout"},
-    "c5": {"name": "Havoc: Formless Blade"},
-    "c6": {"name": "Havoc: Annihilation"}
+    "passive1": { "name": "Never Ending" },
+    "passive2": { "name": "Sword of Torrents" },
+    "passive3": { "name": "Master of Weaponry" },
+    "c1": { "name": "Foul Legacy: Tide Withholder" },
+    "c2": { "name": "Foul Legacy: Understream" },
+    "c3": { "name": "Abyssal Mayhem: Vortex of Turmoil" },
+    "c4": { "name": "Abyssal Mayhem: Hydrospout" },
+    "c5": { "name": "Havoc: Formless Blade" },
+    "c6": { "name": "Havoc: Annihilation" }
   },
   "noelle": {
     "name": "Noelle",
@@ -1505,24 +1440,17 @@
     },
     "burst": {
       "name": "Sweeping Time",
-      "params": [
-        "Burst DMG",
-        "Skill DMG",
-        "ATK Bonus",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Burst DMG", "Skill DMG", "ATK Bonus", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Devotion"},
-    "passive2": {"name": "Nice and Clean"},
-    "passive3": {"name": "Maid's Knighthood"},
-    "c1": {"name": "I Got Your Back"},
-    "c2": {"name": "Combat Maid"},
-    "c3": {"name": "Invulnerable Maid"},
-    "c4": {"name": "To Be Cleaned"},
-    "c5": {"name": "Favonius Sweeper Master"},
-    "c6": {"name": "Must Be Spotless"}
+    "passive1": { "name": "Devotion" },
+    "passive2": { "name": "Nice and Clean" },
+    "passive3": { "name": "Maid's Knighthood" },
+    "c1": { "name": "I Got Your Back" },
+    "c2": { "name": "Combat Maid" },
+    "c3": { "name": "Invulnerable Maid" },
+    "c4": { "name": "To Be Cleaned" },
+    "c5": { "name": "Favonius Sweeper Master" },
+    "c6": { "name": "Must Be Spotless" }
   },
   "qiqi": {
     "name": "Qiqi",
@@ -1569,16 +1497,16 @@
         "Stellar-Conduct DMG"
       ]
     },
-    "passive1": {"name": "Life-Prolonging Methods"},
-    "passive2": {"name": "A Glimpse Into Arcanum"},
-    "passive3": {"name": "Former Life Memories"},
-    "specialPassive": {"name": "Seven Sacred Treasures"},
-    "c1": {"name": "Ascetics of Frost"},
-    "c2": {"name": "Frozen to the Bone"},
-    "c3": {"name": "Ascendant Praise"},
-    "c4": {"name": "Divine Suppression"},
-    "c5": {"name": "Crimson Lotus Bloom"},
-    "c6": {"name": "Rite of Resurrection"}
+    "passive1": { "name": "Life-Prolonging Methods" },
+    "passive2": { "name": "A Glimpse Into Arcanum" },
+    "passive3": { "name": "Former Life Memories" },
+    "specialPassive": { "name": "Seven Sacred Treasures" },
+    "c1": { "name": "Ascetics of Frost" },
+    "c2": { "name": "Frozen to the Bone" },
+    "c3": { "name": "Ascendant Praise" },
+    "c4": { "name": "Divine Suppression" },
+    "c5": { "name": "Crimson Lotus Bloom" },
+    "c6": { "name": "Rite of Resurrection" }
   },
   "chongyun": {
     "name": "Chongyun",
@@ -1606,15 +1534,15 @@
       "name": "Spirit Blade: Cloud-Parting Star",
       "params": ["Skill DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Steady Breathing"},
-    "passive2": {"name": "Rimechaser Blade"},
-    "passive3": {"name": "Gallant Journey"},
-    "c1": {"name": "Ice Unleashed"},
-    "c2": {"name": "Atmospheric Revolution"},
-    "c3": {"name": "Cloudburst"},
-    "c4": {"name": "Frozen Skies"},
-    "c5": {"name": "The True Path"},
-    "c6": {"name": "Rally of Four Blades"}
+    "passive1": { "name": "Steady Breathing" },
+    "passive2": { "name": "Rimechaser Blade" },
+    "passive3": { "name": "Gallant Journey" },
+    "c1": { "name": "Ice Unleashed" },
+    "c2": { "name": "Atmospheric Revolution" },
+    "c3": { "name": "Cloudburst" },
+    "c4": { "name": "Frozen Skies" },
+    "c5": { "name": "The True Path" },
+    "c6": { "name": "Rally of Four Blades" }
   },
   "ganyu": {
     "name": "Ganyu",
@@ -1644,15 +1572,15 @@
       "name": "Celestial Shower",
       "params": ["Ice Shard DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Undivided Heart"},
-    "passive2": {"name": "Harmony Between Heaven and Earth"},
-    "passive3": {"name": "Preserved for the Hunt"},
-    "c1": {"name": "Dew-Drinker"},
-    "c2": {"name": "The Auspicious"},
-    "c3": {"name": "Cloud-Strider"},
-    "c4": {"name": "Westward Sojourn"},
-    "c5": {"name": "The Merciful"},
-    "c6": {"name": "The Clement"}
+    "passive1": { "name": "Undivided Heart" },
+    "passive2": { "name": "Harmony Between Heaven and Earth" },
+    "passive3": { "name": "Preserved for the Hunt" },
+    "c1": { "name": "Dew-Drinker" },
+    "c2": { "name": "The Auspicious" },
+    "c3": { "name": "Cloud-Strider" },
+    "c4": { "name": "Westward Sojourn" },
+    "c5": { "name": "The Merciful" },
+    "c6": { "name": "The Clement" }
   },
   "albedo": {
     "name": "Albedo",
@@ -1680,16 +1608,16 @@
       "name": "Rite of Progeniture: Tectonic Tide",
       "params": ["Burst DMG", "Fatal Blossom DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Calcite Might"},
-    "passive2": {"name": "Homuncular Nature"},
-    "passive3": {"name": "Flash of Genius"},
-    "specialPassive": {"name": "Witch's Eve Rite: Book of Blinding Light"},
-    "c1": {"name": "Flower of Eden"},
-    "c2": {"name": "Opening of Phanerozoic"},
-    "c3": {"name": "Grace of Helios"},
-    "c4": {"name": "Descent of Divinity"},
-    "c5": {"name": "Tide of Hadean"},
-    "c6": {"name": "Dust of Purification"}
+    "passive1": { "name": "Calcite Might" },
+    "passive2": { "name": "Homuncular Nature" },
+    "passive3": { "name": "Flash of Genius" },
+    "specialPassive": { "name": "Witch's Eve Rite: Book of Blinding Light" },
+    "c1": { "name": "Flower of Eden" },
+    "c2": { "name": "Opening of Phanerozoic" },
+    "c3": { "name": "Grace of Helios" },
+    "c4": { "name": "Descent of Divinity" },
+    "c5": { "name": "Tide of Hadean" },
+    "c6": { "name": "Dust of Purification" }
   },
   "diona": {
     "name": "Diona",
@@ -1731,16 +1659,16 @@
         "Duration"
       ]
     },
-    "passive1": {"name": "Cat's Tail Secret Menu"},
-    "passive2": {"name": "Drunkards' Farce"},
-    "passive3": {"name": "Complimentary Bar Food"},
-    "specialPassive": {"name": "Choice Treasures"},
-    "c1": {"name": "A Lingering Flavor"},
-    "c2": {"name": "Shaken, Not Purred"},
-    "c3": {"name": "A—Another Round?"},
-    "c4": {"name": "Wine Industry Slayer"},
-    "c5": {"name": "Double Shot, on the Rocks"},
-    "c6": {"name": "Cat's Tail Closing Time"}
+    "passive1": { "name": "Cat's Tail Secret Menu" },
+    "passive2": { "name": "Drunkards' Farce" },
+    "passive3": { "name": "Complimentary Bar Food" },
+    "specialPassive": { "name": "Choice Treasures" },
+    "c1": { "name": "A Lingering Flavor" },
+    "c2": { "name": "Shaken, Not Purred" },
+    "c3": { "name": "A—Another Round?" },
+    "c4": { "name": "Wine Industry Slayer" },
+    "c5": { "name": "Double Shot, on the Rocks" },
+    "c6": { "name": "Cat's Tail Closing Time" }
   },
   "mona": {
     "name": "Mona",
@@ -1778,16 +1706,16 @@
       "name": "Illusory Torrent",
       "params": ["Activation Stamina Consumption", "Stamina Drain"]
     },
-    "passive1": {"name": "\"Come 'n' Get Me, Hag!\""},
-    "passive2": {"name": "Waterborne Destiny"},
-    "passive3": {"name": "Principium of Astrology"},
-    "specialPassive": {"name": "Witch's Eve Rite: Genesis of Starsigns"},
-    "c1": {"name": "Prophecy of Submersion"},
-    "c2": {"name": "Lunar Chain"},
-    "c3": {"name": "Restless Revolution"},
-    "c4": {"name": "Prophecy of Oblivion"},
-    "c5": {"name": "Mockery of Fortuna"},
-    "c6": {"name": "Rhetorics of Calamitas"}
+    "passive1": { "name": "\"Come 'n' Get Me, Hag!\"" },
+    "passive2": { "name": "Waterborne Destiny" },
+    "passive3": { "name": "Principium of Astrology" },
+    "specialPassive": { "name": "Witch's Eve Rite: Genesis of Starsigns" },
+    "c1": { "name": "Prophecy of Submersion" },
+    "c2": { "name": "Lunar Chain" },
+    "c3": { "name": "Restless Revolution" },
+    "c4": { "name": "Prophecy of Oblivion" },
+    "c5": { "name": "Mockery of Fortuna" },
+    "c6": { "name": "Rhetorics of Calamitas" }
   },
   "keqing": {
     "name": "Keqing",
@@ -1810,32 +1738,21 @@
     },
     "skill": {
       "name": "Stellar Restoration",
-      "params": [
-        "Lightning Stiletto DMG",
-        "Slashing DMG",
-        "Thunderclap Slash DMG",
-        "CD"
-      ]
+      "params": ["Lightning Stiletto DMG", "Slashing DMG", "Thunderclap Slash DMG", "CD"]
     },
     "burst": {
       "name": "Starward Sword",
-      "params": [
-        "Skill DMG",
-        "Consecutive Slash DMG",
-        "Last Attack DMG",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "Consecutive Slash DMG", "Last Attack DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Thundering Penance"},
-    "passive2": {"name": "Aristocratic Dignity"},
-    "passive3": {"name": "Land's Overseer"},
-    "c1": {"name": "Thundering Might"},
-    "c2": {"name": "Keen Extraction"},
-    "c3": {"name": "Foreseen Reformation"},
-    "c4": {"name": "Attunement"},
-    "c5": {"name": "Beckoning Stars"},
-    "c6": {"name": "Tenacious Star"}
+    "passive1": { "name": "Thundering Penance" },
+    "passive2": { "name": "Aristocratic Dignity" },
+    "passive3": { "name": "Land's Overseer" },
+    "c1": { "name": "Thundering Might" },
+    "c2": { "name": "Keen Extraction" },
+    "c3": { "name": "Foreseen Reformation" },
+    "c4": { "name": "Attunement" },
+    "c5": { "name": "Beckoning Stars" },
+    "c6": { "name": "Tenacious Star" }
   },
   "sucrose": {
     "name": "Sucrose",
@@ -1859,24 +1776,18 @@
     },
     "burst": {
       "name": "Forbidden Creation - Isomer 75 / Type II",
-      "params": [
-        "DoT",
-        "Additional Elemental DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["DoT", "Additional Elemental DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Catalyst Conversion"},
-    "passive2": {"name": "Mollis Favonius"},
-    "passive3": {"name": "Astable Invention"},
-    "specialPassive": {"name": "Witch's Eve Rite: Sevenfold Transmutation"},
-    "c1": {"name": "Clustered Vacuum Field"},
-    "c2": {"name": "Beth: Unbound Form"},
-    "c3": {"name": "Flawless Alchemistress"},
-    "c4": {"name": "Alchemania"},
-    "c5": {"name": "Caution: Standard Flask"},
-    "c6": {"name": "Chaotic Entropy"}
+    "passive1": { "name": "Catalyst Conversion" },
+    "passive2": { "name": "Mollis Favonius" },
+    "passive3": { "name": "Astable Invention" },
+    "specialPassive": { "name": "Witch's Eve Rite: Sevenfold Transmutation" },
+    "c1": { "name": "Clustered Vacuum Field" },
+    "c2": { "name": "Beth: Unbound Form" },
+    "c3": { "name": "Flawless Alchemistress" },
+    "c4": { "name": "Alchemania" },
+    "c5": { "name": "Caution: Standard Flask" },
+    "c6": { "name": "Chaotic Entropy" }
   },
   "xinyan": {
     "name": "Xinyan",
@@ -1915,15 +1826,15 @@
       "name": "Riff Revolution",
       "params": ["Skill DMG", "Pyro DoT", "CD", "Energy Cost", "Duration"]
     },
-    "passive1": {"name": "\"The Show Goes On, Even Without an Audience...\""},
-    "passive2": {"name": "\"...Now That's Rock 'N' Roll!\""},
-    "passive3": {"name": "A Rad Recipe"},
-    "c1": {"name": "Fatal Acceleration"},
-    "c2": {"name": "Impromptu Opening"},
-    "c3": {"name": "Double-Stop"},
-    "c4": {"name": "Wildfire Rhythm"},
-    "c5": {"name": "Screamin' for an Encore"},
-    "c6": {"name": "Rockin' in a Flaming World"}
+    "passive1": { "name": "\"The Show Goes On, Even Without an Audience...\"" },
+    "passive2": { "name": "\"...Now That's Rock 'N' Roll!\"" },
+    "passive3": { "name": "A Rad Recipe" },
+    "c1": { "name": "Fatal Acceleration" },
+    "c2": { "name": "Impromptu Opening" },
+    "c3": { "name": "Double-Stop" },
+    "c4": { "name": "Wildfire Rhythm" },
+    "c5": { "name": "Screamin' for an Encore" },
+    "c6": { "name": "Rockin' in a Flaming World" }
   },
   "rosaria": {
     "name": "Rosaria",
@@ -1949,24 +1860,17 @@
     },
     "burst": {
       "name": "Rites of Termination",
-      "params": [
-        "Skill DMG",
-        "Skill DMG",
-        "Ice Lance DoT",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "Skill DMG", "Ice Lance DoT", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Regina Probationum"},
-    "passive2": {"name": "Shadow Samaritan"},
-    "passive3": {"name": "Night Walk"},
-    "c1": {"name": "Unholy Revelation"},
-    "c2": {"name": "Land Without Promise"},
-    "c3": {"name": "The Wages of Sin"},
-    "c4": {"name": "Painful Grace"},
-    "c5": {"name": "Last Rites"},
-    "c6": {"name": "Divine Retribution"}
+    "passive1": { "name": "Regina Probationum" },
+    "passive2": { "name": "Shadow Samaritan" },
+    "passive3": { "name": "Night Walk" },
+    "c1": { "name": "Unholy Revelation" },
+    "c2": { "name": "Land Without Promise" },
+    "c3": { "name": "The Wages of Sin" },
+    "c4": { "name": "Painful Grace" },
+    "c5": { "name": "Last Rites" },
+    "c6": { "name": "Divine Retribution" }
   },
   "huTao": {
     "name": "Hu Tao",
@@ -2011,15 +1915,15 @@
         null
       ]
     },
-    "passive1": {"name": "Flutter By"},
-    "passive2": {"name": "Sanguine Rouge"},
-    "passive3": {"name": "The More the Merrier"},
-    "c1": {"name": "Crimson Bouquet"},
-    "c2": {"name": "Ominous Rainfall"},
-    "c3": {"name": "Lingering Carmine"},
-    "c4": {"name": "Garden of Eternal Rest"},
-    "c5": {"name": "Floral Incense"},
-    "c6": {"name": "Butterfly's Embrace"}
+    "passive1": { "name": "Flutter By" },
+    "passive2": { "name": "Sanguine Rouge" },
+    "passive3": { "name": "The More the Merrier" },
+    "c1": { "name": "Crimson Bouquet" },
+    "c2": { "name": "Ominous Rainfall" },
+    "c3": { "name": "Lingering Carmine" },
+    "c4": { "name": "Garden of Eternal Rest" },
+    "c5": { "name": "Floral Incense" },
+    "c6": { "name": "Butterfly's Embrace" }
   },
   "kaedeharaKazuha": {
     "name": "Kaedehara Kazuha",
@@ -2051,24 +1955,17 @@
     },
     "burst": {
       "name": "Kazuha Slash",
-      "params": [
-        "Slashing DMG",
-        "DoT",
-        "Additional Elemental DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Slashing DMG", "DoT", "Additional Elemental DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Soumon Swordsmanship"},
-    "passive2": {"name": "Poetics of Fuubutsu"},
-    "passive3": {"name": "Cloud Strider"},
-    "c1": {"name": "Scarlet Hills"},
-    "c2": {"name": "Yamaarashi Tailwind"},
-    "c3": {"name": "Maple Monogatari"},
-    "c4": {"name": "Oozora Genpou"},
-    "c5": {"name": "Wisdom of Bansei"},
-    "c6": {"name": "Crimson Momiji"}
+    "passive1": { "name": "Soumon Swordsmanship" },
+    "passive2": { "name": "Poetics of Fuubutsu" },
+    "passive3": { "name": "Cloud Strider" },
+    "c1": { "name": "Scarlet Hills" },
+    "c2": { "name": "Yamaarashi Tailwind" },
+    "c3": { "name": "Maple Monogatari" },
+    "c4": { "name": "Oozora Genpou" },
+    "c5": { "name": "Wisdom of Bansei" },
+    "c6": { "name": "Crimson Momiji" }
   },
   "yanfei": {
     "name": "Yanfei",
@@ -2097,7 +1994,7 @@
         null
       ]
     },
-    "skill": {"name": "Signed Edict", "params": ["Skill DMG", "CD"]},
+    "skill": { "name": "Signed Edict", "params": ["Skill DMG", "CD"] },
     "burst": {
       "name": "Done Deal",
       "params": [
@@ -2109,15 +2006,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Proviso"},
-    "passive2": {"name": "Blazing Eye"},
-    "passive3": {"name": "Encyclopedic Expertise"},
-    "c1": {"name": "The Law Knows No Kindness"},
-    "c2": {"name": "Right of Final Interpretation"},
-    "c3": {"name": "Samadhi Fire-Forged"},
-    "c4": {"name": "Supreme Amnesty"},
-    "c5": {"name": "Abiding Affidavit"},
-    "c6": {"name": "Extra Clause"}
+    "passive1": { "name": "Proviso" },
+    "passive2": { "name": "Blazing Eye" },
+    "passive3": { "name": "Encyclopedic Expertise" },
+    "c1": { "name": "The Law Knows No Kindness" },
+    "c2": { "name": "Right of Final Interpretation" },
+    "c3": { "name": "Samadhi Fire-Forged" },
+    "c4": { "name": "Supreme Amnesty" },
+    "c5": { "name": "Abiding Affidavit" },
+    "c6": { "name": "Extra Clause" }
   },
   "yoimiya": {
     "name": "Yoimiya",
@@ -2143,24 +2040,17 @@
     },
     "burst": {
       "name": "Ryuukin Saxifrage",
-      "params": [
-        "Skill DMG",
-        "Aurous Blaze Explosion DMG",
-        null,
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "Aurous Blaze Explosion DMG", null, "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Tricks of the Trouble-Maker"},
-    "passive2": {"name": "Summer Night's Dawn"},
-    "passive3": {"name": "Blazing Match"},
-    "c1": {"name": "Agate Ryuukin"},
-    "c2": {"name": "A Procession of Bonfires"},
-    "c3": {"name": "Trickster's Flare"},
-    "c4": {"name": "Pyrotechnic Professional"},
-    "c5": {"name": "A Summer Festival's Eve"},
-    "c6": {"name": "Naganohara Meteor Swarm"}
+    "passive1": { "name": "Tricks of the Trouble-Maker" },
+    "passive2": { "name": "Summer Night's Dawn" },
+    "passive3": { "name": "Blazing Match" },
+    "c1": { "name": "Agate Ryuukin" },
+    "c2": { "name": "A Procession of Bonfires" },
+    "c3": { "name": "Trickster's Flare" },
+    "c4": { "name": "Pyrotechnic Professional" },
+    "c5": { "name": "A Summer Festival's Eve" },
+    "c6": { "name": "Naganohara Meteor Swarm" }
   },
   "thoma": {
     "name": "Thoma",
@@ -2204,15 +2094,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Imbricated Armor"},
-    "passive2": {"name": "Flaming Assault"},
-    "passive3": {"name": "Snap and Swing"},
-    "c1": {"name": "A Comrade's Duty"},
-    "c2": {"name": "A Subordinate's Skills"},
-    "c3": {"name": "Fortified Resolve"},
-    "c4": {"name": "Long-Term Planning"},
-    "c5": {"name": "Raging Wildfire"},
-    "c6": {"name": "Burning Heart"}
+    "passive1": { "name": "Imbricated Armor" },
+    "passive2": { "name": "Flaming Assault" },
+    "passive3": { "name": "Snap and Swing" },
+    "c1": { "name": "A Comrade's Duty" },
+    "c2": { "name": "A Subordinate's Skills" },
+    "c3": { "name": "Fortified Resolve" },
+    "c4": { "name": "Long-Term Planning" },
+    "c5": { "name": "Raging Wildfire" },
+    "c6": { "name": "Burning Heart" }
   },
   "eula": {
     "name": "Eula",
@@ -2262,15 +2152,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Roiling Rime"},
-    "passive2": {"name": "Wellspring of War-Lust"},
-    "passive3": {"name": "Aristocratic Introspection"},
-    "c1": {"name": "Tidal Illusion"},
-    "c2": {"name": "Lady of Seafoam"},
-    "c3": {"name": "Lawrence Pedigree"},
-    "c4": {"name": "The Obstinacy of One's Inferiors"},
-    "c5": {"name": "Chivalric Quality"},
-    "c6": {"name": "Noble Obligation"}
+    "passive1": { "name": "Roiling Rime" },
+    "passive2": { "name": "Wellspring of War-Lust" },
+    "passive3": { "name": "Aristocratic Introspection" },
+    "c1": { "name": "Tidal Illusion" },
+    "c2": { "name": "Lady of Seafoam" },
+    "c3": { "name": "Lawrence Pedigree" },
+    "c4": { "name": "The Obstinacy of One's Inferiors" },
+    "c5": { "name": "Chivalric Quality" },
+    "c6": { "name": "Noble Obligation" }
   },
   "raidenShogun": {
     "name": "Raiden Shogun",
@@ -2292,13 +2182,7 @@
     },
     "skill": {
       "name": "Transcendence: Baleful Omen",
-      "params": [
-        "Skill DMG",
-        "Coordinated ATK DMG",
-        "Duration",
-        "Elemental Burst DMG Bonus",
-        "CD"
-      ]
+      "params": ["Skill DMG", "Coordinated ATK DMG", "Duration", "Elemental Burst DMG Bonus", "CD"]
     },
     "burst": {
       "name": "Secret Art: Musou Shinsetsu",
@@ -2325,15 +2209,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Wishes Unnumbered"},
-    "passive2": {"name": "Enlightened One"},
-    "passive3": {"name": "All-Preserver"},
-    "c1": {"name": "Ominous Inscription"},
-    "c2": {"name": "Steelbreaker"},
-    "c3": {"name": "Shinkage Bygones"},
-    "c4": {"name": "Pledge of Propriety"},
-    "c5": {"name": "Shogun's Descent"},
-    "c6": {"name": "Wishbearer"}
+    "passive1": { "name": "Wishes Unnumbered" },
+    "passive2": { "name": "Enlightened One" },
+    "passive3": { "name": "All-Preserver" },
+    "c1": { "name": "Ominous Inscription" },
+    "c2": { "name": "Steelbreaker" },
+    "c3": { "name": "Shinkage Bygones" },
+    "c4": { "name": "Pledge of Propriety" },
+    "c5": { "name": "Shogun's Descent" },
+    "c6": { "name": "Wishbearer" }
   },
   "sayu": {
     "name": "Sayu",
@@ -2381,15 +2265,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Someone More Capable"},
-    "passive2": {"name": "No Work Today!"},
-    "passive3": {"name": "Yoohoo Art: Silencer's Secret"},
-    "c1": {"name": "Multi-Task no Jutsu"},
-    "c2": {"name": "Egress Prep"},
-    "c3": {"name": "Eh, the Bunshin Can Handle It"},
-    "c4": {"name": "Skiving: New and Improved"},
-    "c5": {"name": "Speed Comes First"},
-    "c6": {"name": "Sleep O'Clock"}
+    "passive1": { "name": "Someone More Capable" },
+    "passive2": { "name": "No Work Today!" },
+    "passive3": { "name": "Yoohoo Art: Silencer's Secret" },
+    "c1": { "name": "Multi-Task no Jutsu" },
+    "c2": { "name": "Egress Prep" },
+    "c3": { "name": "Eh, the Bunshin Can Handle It" },
+    "c4": { "name": "Skiving: New and Improved" },
+    "c5": { "name": "Speed Comes First" },
+    "c6": { "name": "Sleep O'Clock" }
   },
   "sangonomiyaKokomi": {
     "name": "Sangonomiya Kokomi",
@@ -2424,15 +2308,15 @@
         "Bake-Kurage DMG Bonus"
       ]
     },
-    "passive1": {"name": "Tamakushi Casket"},
-    "passive2": {"name": "Song of Pearls"},
-    "passive3": {"name": "Princess of Watatsumi"},
-    "c1": {"name": "At Water's Edge"},
-    "c2": {"name": "The Clouds Like Waves Rippling"},
-    "c3": {"name": "The Moon, A Ship O'er the Seas"},
-    "c4": {"name": "The Moon Overlooks the Waters"},
-    "c5": {"name": "All Streams Flow to the Sea"},
-    "c6": {"name": "Sango Isshin"}
+    "passive1": { "name": "Tamakushi Casket" },
+    "passive2": { "name": "Song of Pearls" },
+    "passive3": { "name": "Princess of Watatsumi" },
+    "c1": { "name": "At Water's Edge" },
+    "c2": { "name": "The Clouds Like Waves Rippling" },
+    "c3": { "name": "The Moon, A Ship O'er the Seas" },
+    "c4": { "name": "The Moon Overlooks the Waters" },
+    "c5": { "name": "All Streams Flow to the Sea" },
+    "c6": { "name": "Sango Isshin" }
   },
   "gorou": {
     "name": "Gorou",
@@ -2456,23 +2340,17 @@
     },
     "burst": {
       "name": "Juuga: Forward Unto Victory",
-      "params": [
-        "Skill DMG",
-        "Crystal Collapse DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "Crystal Collapse DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Heedless of the Wind and Weather"},
-    "passive2": {"name": "A Favor Repaid"},
-    "passive3": {"name": "Seeker of Shinies"},
-    "c1": {"name": "Rushing Hound: Swift as the Wind"},
-    "c2": {"name": "Sitting Hound: Steady as a Clock"},
-    "c3": {"name": "Mauling Hound: Fierce as Fire"},
-    "c4": {"name": "Lapping Hound: Warm as Water"},
-    "c5": {"name": "Striking Hound: Thunderous Force"},
-    "c6": {"name": "Valiant Hound: Mountainous Fealty"}
+    "passive1": { "name": "Heedless of the Wind and Weather" },
+    "passive2": { "name": "A Favor Repaid" },
+    "passive3": { "name": "Seeker of Shinies" },
+    "c1": { "name": "Rushing Hound: Swift as the Wind" },
+    "c2": { "name": "Sitting Hound: Steady as a Clock" },
+    "c3": { "name": "Mauling Hound: Fierce as Fire" },
+    "c4": { "name": "Lapping Hound: Warm as Water" },
+    "c5": { "name": "Striking Hound: Thunderous Force" },
+    "c6": { "name": "Valiant Hound: Mountainous Fealty" }
   },
   "kujouSara": {
     "name": "Kujou Sara",
@@ -2493,12 +2371,7 @@
     },
     "skill": {
       "name": "Tengu Stormcall",
-      "params": [
-        "Tengu Juurai: Ambush DMG",
-        "ATK Bonus Ratio",
-        "ATK Bonus Duration",
-        "CD"
-      ]
+      "params": ["Tengu Juurai: Ambush DMG", "ATK Bonus Ratio", "ATK Bonus Duration", "CD"]
     },
     "burst": {
       "name": "Subjugation: Koukou Sendou",
@@ -2509,15 +2382,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Immovable Will"},
-    "passive2": {"name": "Decorum"},
-    "passive3": {"name": "Land Survey"},
-    "c1": {"name": "Crow's Eye"},
-    "c2": {"name": "Dark Wings"},
-    "c3": {"name": "The War Within"},
-    "c4": {"name": "Conclusive Proof"},
-    "c5": {"name": "Spellsinger"},
-    "c6": {"name": "Sin of Pride"}
+    "passive1": { "name": "Immovable Will" },
+    "passive2": { "name": "Decorum" },
+    "passive3": { "name": "Land Survey" },
+    "c1": { "name": "Crow's Eye" },
+    "c2": { "name": "Dark Wings" },
+    "c3": { "name": "The War Within" },
+    "c4": { "name": "Conclusive Proof" },
+    "c5": { "name": "Spellsinger" },
+    "c6": { "name": "Sin of Pride" }
   },
   "aratakiItto": {
     "name": "Arataki Itto",
@@ -2544,24 +2417,17 @@
     },
     "burst": {
       "name": "Royal Descent: Behold, Itto the Evil!",
-      "params": [
-        "ATK SPD Bonus",
-        "ATK Bonus",
-        null,
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["ATK SPD Bonus", "ATK Bonus", null, "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Arataki Ichiban"},
-    "passive2": {"name": "Bloodline of the Crimson Oni"},
-    "passive3": {"name": "Woodchuck Chucked"},
-    "c1": {"name": "Stay a While and Listen Up"},
-    "c2": {"name": "Gather 'Round, It's a Brawl!"},
-    "c3": {"name": "Horns Lowered, Coming Through"},
-    "c4": {"name": "Jailhouse Bread and Butter"},
-    "c5": {"name": "10 Years of Hanamizaka Fame"},
-    "c6": {"name": "Arataki Itto, Present!"}
+    "passive1": { "name": "Arataki Ichiban" },
+    "passive2": { "name": "Bloodline of the Crimson Oni" },
+    "passive3": { "name": "Woodchuck Chucked" },
+    "c1": { "name": "Stay a While and Listen Up" },
+    "c2": { "name": "Gather 'Round, It's a Brawl!" },
+    "c3": { "name": "Horns Lowered, Coming Through" },
+    "c4": { "name": "Jailhouse Bread and Butter" },
+    "c5": { "name": "10 Years of Hanamizaka Fame" },
+    "c6": { "name": "Arataki Itto, Present!" }
   },
   "yaeMiko": {
     "name": "Yae Miko",
@@ -2593,16 +2459,16 @@
       "name": "Great Secret Art: Tenko Kenshin",
       "params": ["Skill DMG", "Tenko Thunderbolt DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "The Shrine's Sacred Shade"},
-    "passive2": {"name": "Enlightened Blessing"},
-    "passive3": {"name": "Meditations of a Yako"},
-    "specialPassive": {"name": "Edict of Cleansing"},
-    "c1": {"name": "Yakan Offering"},
-    "c2": {"name": "Fox's Mooncall"},
-    "c3": {"name": "The Seven Glamours"},
-    "c4": {"name": "Sakura Channeling"},
-    "c5": {"name": "Mischievous Teasing"},
-    "c6": {"name": "Forbidden Art: Daisesshou"}
+    "passive1": { "name": "The Shrine's Sacred Shade" },
+    "passive2": { "name": "Enlightened Blessing" },
+    "passive3": { "name": "Meditations of a Yako" },
+    "specialPassive": { "name": "Edict of Cleansing" },
+    "c1": { "name": "Yakan Offering" },
+    "c2": { "name": "Fox's Mooncall" },
+    "c3": { "name": "The Seven Glamours" },
+    "c4": { "name": "Sakura Channeling" },
+    "c5": { "name": "Mischievous Teasing" },
+    "c6": { "name": "Forbidden Art: Daisesshou" }
   },
   "shikanoinHeizou": {
     "name": "Shikanoin Heizou",
@@ -2635,22 +2501,17 @@
     },
     "burst": {
       "name": "Windmuster Kick",
-      "params": [
-        "Fudou Style Vacuum Slugger DMG",
-        "Windmuster Iris DMG",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Fudou Style Vacuum Slugger DMG", "Windmuster Iris DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Paradoxical Practice"},
-    "passive2": {"name": "Penetrative Reasoning"},
-    "passive3": {"name": "Pre-Existing Guilt"},
-    "c1": {"name": "Named Juvenile Casebook"},
-    "c2": {"name": "Investigative Collection"},
-    "c3": {"name": "Esoteric Puzzle Book"},
-    "c4": {"name": "Tome of Lies"},
-    "c5": {"name": "Secret Archive"},
-    "c6": {"name": "Curious Casefiles"}
+    "passive1": { "name": "Paradoxical Practice" },
+    "passive2": { "name": "Penetrative Reasoning" },
+    "passive3": { "name": "Pre-Existing Guilt" },
+    "c1": { "name": "Named Juvenile Casebook" },
+    "c2": { "name": "Investigative Collection" },
+    "c3": { "name": "Esoteric Puzzle Book" },
+    "c4": { "name": "Tome of Lies" },
+    "c5": { "name": "Secret Archive" },
+    "c6": { "name": "Curious Casefiles" }
   },
   "yelan": {
     "name": "Yelan",
@@ -2675,23 +2536,17 @@
     },
     "burst": {
       "name": "Depth-Clarion Dice",
-      "params": [
-        "Skill DMG",
-        "Exquisite Throw DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "Exquisite Throw DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Turn Control"},
-    "passive2": {"name": "Adapt With Ease"},
-    "passive3": {"name": "Necessary Calculation"},
-    "c1": {"name": "Enter the Plotters"},
-    "c2": {"name": "Taking All Comers"},
-    "c3": {"name": "Beware the Trickster's Dice"},
-    "c4": {"name": "Bait-and-Switch"},
-    "c5": {"name": "Dealer's Sleight"},
-    "c6": {"name": "Winner Takes All"}
+    "passive1": { "name": "Turn Control" },
+    "passive2": { "name": "Adapt With Ease" },
+    "passive3": { "name": "Necessary Calculation" },
+    "c1": { "name": "Enter the Plotters" },
+    "c2": { "name": "Taking All Comers" },
+    "c3": { "name": "Beware the Trickster's Dice" },
+    "c4": { "name": "Bait-and-Switch" },
+    "c5": { "name": "Dealer's Sleight" },
+    "c6": { "name": "Winner Takes All" }
   },
   "kirara": {
     "name": "Kirara",
@@ -2738,15 +2593,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Bewitching, Betwitching Tails"},
-    "passive2": {"name": "Pupillary Variance"},
-    "passive3": {"name": "Cat's Creeping Carriage"},
-    "c1": {"name": "Material Circulation"},
-    "c2": {"name": "Perfectly Packaged"},
-    "c3": {"name": "Universal Recognition"},
-    "c4": {"name": "Steed of Skanda"},
-    "c5": {"name": "A Thousand Miles in a Day"},
-    "c6": {"name": "Countless Sights to See"}
+    "passive1": { "name": "Bewitching, Betwitching Tails" },
+    "passive2": { "name": "Pupillary Variance" },
+    "passive3": { "name": "Cat's Creeping Carriage" },
+    "c1": { "name": "Material Circulation" },
+    "c2": { "name": "Perfectly Packaged" },
+    "c3": { "name": "Universal Recognition" },
+    "c4": { "name": "Steed of Skanda" },
+    "c5": { "name": "A Thousand Miles in a Day" },
+    "c6": { "name": "Countless Sights to See" }
   },
   "aloy": {
     "name": "Aloy",
@@ -2784,15 +2639,15 @@
       "name": "Prophecies of Dawn",
       "params": ["Skill DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Combat Override"},
-    "passive2": {"name": "Strong Strike"},
-    "passive3": {"name": "Easy Does It"},
-    "c1": {"name": "Star of Another World"},
-    "c2": {"name": "Star of Another World"},
-    "c3": {"name": "Star of Another World"},
-    "c4": {"name": "Star of Another World"},
-    "c5": {"name": "Star of Another World"},
-    "c6": {"name": "Star of Another World"}
+    "passive1": { "name": "Combat Override" },
+    "passive2": { "name": "Strong Strike" },
+    "passive3": { "name": "Easy Does It" },
+    "c1": { "name": "Star of Another World" },
+    "c2": { "name": "Star of Another World" },
+    "c3": { "name": "Star of Another World" },
+    "c4": { "name": "Star of Another World" },
+    "c5": { "name": "Star of Another World" },
+    "c6": { "name": "Star of Another World" }
   },
   "shenhe": {
     "name": "Shenhe",
@@ -2828,24 +2683,17 @@
     },
     "burst": {
       "name": "Divine Maiden's Deliverance",
-      "params": [
-        "Skill DMG",
-        "RES Decrease",
-        "DoT",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "RES Decrease", "DoT", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Deific Embrace"},
-    "passive2": {"name": "Spirit Communion Seal"},
-    "passive3": {"name": "Precise Comings and Goings"},
-    "c1": {"name": "Clarity of Heart"},
-    "c2": {"name": "Centered Spirit"},
-    "c3": {"name": "Seclusion"},
-    "c4": {"name": "Insight"},
-    "c5": {"name": "Divine Attainment"},
-    "c6": {"name": "Mystical Abandon"}
+    "passive1": { "name": "Deific Embrace" },
+    "passive2": { "name": "Spirit Communion Seal" },
+    "passive3": { "name": "Precise Comings and Goings" },
+    "c1": { "name": "Clarity of Heart" },
+    "c2": { "name": "Centered Spirit" },
+    "c3": { "name": "Seclusion" },
+    "c4": { "name": "Insight" },
+    "c5": { "name": "Divine Attainment" },
+    "c6": { "name": "Mystical Abandon" }
   },
   "yunJin": {
     "name": "Yun Jin",
@@ -2879,24 +2727,17 @@
     },
     "burst": {
       "name": "Cliffbreaker's Banner",
-      "params": [
-        "Skill DMG",
-        "DMG Increase",
-        "Duration",
-        "CD",
-        "Energy Cost",
-        "Trigger Quota"
-      ]
+      "params": ["Skill DMG", "DMG Increase", "Duration", "CD", "Energy Cost", "Trigger Quota"]
     },
-    "passive1": {"name": "True to Oneself"},
-    "passive2": {"name": "Breaking Conventions"},
-    "passive3": {"name": "Light Nourishment"},
-    "c1": {"name": "Thespian Gallop"},
-    "c2": {"name": "Myriad Mise-En-Scène"},
-    "c3": {"name": "Seafaring General"},
-    "c4": {"name": "Flower and a Fighter"},
-    "c5": {"name": "Famed Throughout the Land"},
-    "c6": {"name": "Decorous Harmony"}
+    "passive1": { "name": "True to Oneself" },
+    "passive2": { "name": "Breaking Conventions" },
+    "passive3": { "name": "Light Nourishment" },
+    "c1": { "name": "Thespian Gallop" },
+    "c2": { "name": "Myriad Mise-En-Scène" },
+    "c3": { "name": "Seafaring General" },
+    "c4": { "name": "Flower and a Fighter" },
+    "c5": { "name": "Famed Throughout the Land" },
+    "c6": { "name": "Decorous Harmony" }
   },
   "kukiShinobu": {
     "name": "Kuki Shinobu",
@@ -2939,15 +2780,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Breaking Free"},
-    "passive2": {"name": "Heart's Repose"},
-    "passive3": {"name": "Protracted Prayers"},
-    "c1": {"name": "To Cloister Compassion"},
-    "c2": {"name": "To Forsake Fortune"},
-    "c3": {"name": "To Sequester Sorrow"},
-    "c4": {"name": "To Sever Sealing"},
-    "c5": {"name": "To Cease Courtesies"},
-    "c6": {"name": "To Ward Weakness"}
+    "passive1": { "name": "Breaking Free" },
+    "passive2": { "name": "Heart's Repose" },
+    "passive3": { "name": "Protracted Prayers" },
+    "c1": { "name": "To Cloister Compassion" },
+    "c2": { "name": "To Forsake Fortune" },
+    "c3": { "name": "To Sequester Sorrow" },
+    "c4": { "name": "To Sever Sealing" },
+    "c5": { "name": "To Cease Courtesies" },
+    "c6": { "name": "To Ward Weakness" }
   },
   "kamisatoAyato": {
     "name": "Kamisato Ayato",
@@ -2981,23 +2822,17 @@
     },
     "burst": {
       "name": "Kamisato Art: Suiyuu",
-      "params": [
-        "Bloomwater Blade DMG",
-        "Normal Attack DMG Bonus",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Bloomwater Blade DMG", "Normal Attack DMG Bonus", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Kamisato Art: Mine Wo Matoishi Kiyotaki"},
-    "passive2": {"name": "Kamisato Art: Michiyuku Hagetsu"},
-    "passive3": {"name": "Kamisato Art: Daily Cooking"},
-    "c1": {"name": "Kyouka Fuushi"},
-    "c2": {"name": "World Source"},
-    "c3": {"name": "To Admire the Flowers"},
-    "c4": {"name": "Endless Flow"},
-    "c5": {"name": "Bansui Ichiro"},
-    "c6": {"name": "Boundless Origin"}
+    "passive1": { "name": "Kamisato Art: Mine Wo Matoishi Kiyotaki" },
+    "passive2": { "name": "Kamisato Art: Michiyuku Hagetsu" },
+    "passive3": { "name": "Kamisato Art: Daily Cooking" },
+    "c1": { "name": "Kyouka Fuushi" },
+    "c2": { "name": "World Source" },
+    "c3": { "name": "To Admire the Flowers" },
+    "c4": { "name": "Endless Flow" },
+    "c5": { "name": "Bansui Ichiro" },
+    "c6": { "name": "Boundless Origin" }
   },
   "collei": {
     "name": "Collei",
@@ -3015,20 +2850,20 @@
         "Low/High Plunge DMG"
       ]
     },
-    "skill": {"name": "Floral Brush", "params": ["Skill DMG", "CD"]},
+    "skill": { "name": "Floral Brush", "params": ["Skill DMG", "CD"] },
     "burst": {
       "name": "Trump-Card Kitty",
       "params": ["Explosion DMG", "Leap DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Floral Sidewinder"},
-    "passive2": {"name": "The Languid Wood"},
-    "passive3": {"name": "Gliding Champion of Sumeru"},
-    "c1": {"name": "Deepwood Patrol"},
-    "c2": {"name": "Through Hill and Copse"},
-    "c3": {"name": "Scent of Summer"},
-    "c4": {"name": "Gift of the Woods"},
-    "c5": {"name": "All Embers"},
-    "c6": {"name": "Forest of Falling Arrows"}
+    "passive1": { "name": "Floral Sidewinder" },
+    "passive2": { "name": "The Languid Wood" },
+    "passive3": { "name": "Gliding Champion of Sumeru" },
+    "c1": { "name": "Deepwood Patrol" },
+    "c2": { "name": "Through Hill and Copse" },
+    "c3": { "name": "Scent of Summer" },
+    "c4": { "name": "Gift of the Woods" },
+    "c5": { "name": "All Embers" },
+    "c6": { "name": "Forest of Falling Arrows" }
   },
   "dori": {
     "name": "Dori",
@@ -3050,11 +2885,7 @@
     },
     "skill": {
       "name": "Spirit-Warding Lamp: Troubleshooter Cannon",
-      "params": [
-        "Troubleshooter Shot DMG",
-        "After-Sales Service Round DMG",
-        "CD"
-      ]
+      "params": ["Troubleshooter Shot DMG", "After-Sales Service Round DMG", "CD"]
     },
     "burst": {
       "name": "Alcazarzaray's Exactitude",
@@ -3068,15 +2899,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "An Eye for Gold"},
-    "passive2": {"name": "Compound Interest"},
-    "passive3": {"name": "Unexpected Order"},
-    "c1": {"name": "Additional Investment"},
-    "c2": {"name": "Special Franchise"},
-    "c3": {"name": "Wonders Never Cease"},
-    "c4": {"name": "Discretionary Supplement"},
-    "c5": {"name": "Value for Mora"},
-    "c6": {"name": "Sprinkling Weight"}
+    "passive1": { "name": "An Eye for Gold" },
+    "passive2": { "name": "Compound Interest" },
+    "passive3": { "name": "Unexpected Order" },
+    "c1": { "name": "Additional Investment" },
+    "c2": { "name": "Special Franchise" },
+    "c3": { "name": "Wonders Never Cease" },
+    "c4": { "name": "Discretionary Supplement" },
+    "c5": { "name": "Value for Mora" },
+    "c6": { "name": "Sprinkling Weight" }
   },
   "tighnari": {
     "name": "Tighnari",
@@ -3098,31 +2929,21 @@
     },
     "skill": {
       "name": "Vijnana-Phala Mine",
-      "params": [
-        "Skill DMG",
-        "Vijnana-Khanda Field Duration",
-        "Vijnana Suffusion Duration",
-        "CD"
-      ]
+      "params": ["Skill DMG", "Vijnana-Khanda Field Duration", "Vijnana Suffusion Duration", "CD"]
     },
     "burst": {
       "name": "Fashioner's Tanglevine Shaft",
-      "params": [
-        "Tanglevine Shaft DMG",
-        "Secondary Tanglevine Shaft DMG",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Tanglevine Shaft DMG", "Secondary Tanglevine Shaft DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Keen Sight"},
-    "passive2": {"name": "Scholarly Blade"},
-    "passive3": {"name": "Encyclopedic Knowledge"},
-    "c1": {"name": "Beginnings Determined at the Roots"},
-    "c2": {"name": "Origins Known From the Stem"},
-    "c3": {"name": "Fortunes Read Amongst the Branches"},
-    "c4": {"name": "Withering Glimpsed in the Leaves"},
-    "c5": {"name": "Comprehension Amidst the Flowers"},
-    "c6": {"name": "Karma Adjudged From the Leaden Fruit"}
+    "passive1": { "name": "Keen Sight" },
+    "passive2": { "name": "Scholarly Blade" },
+    "passive3": { "name": "Encyclopedic Knowledge" },
+    "c1": { "name": "Beginnings Determined at the Roots" },
+    "c2": { "name": "Origins Known From the Stem" },
+    "c3": { "name": "Fortunes Read Amongst the Branches" },
+    "c4": { "name": "Withering Glimpsed in the Leaves" },
+    "c5": { "name": "Comprehension Amidst the Flowers" },
+    "c6": { "name": "Karma Adjudged From the Leaden Fruit" }
   },
   "nilou": {
     "name": "Nilou",
@@ -3160,15 +2981,15 @@
       "name": "Dance of Abzendegi: Distant Dreams, Listening Spring",
       "params": ["Skill DMG", "Lingering Aeon DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Court of Dancing Petals"},
-    "passive2": {"name": "Dreamy Dance of Aeons"},
-    "passive3": {"name": "White Jade Lotus"},
-    "c1": {"name": "Dance of the Waning Moon"},
-    "c2": {"name": "The Starry Skies Their Flowers Rain"},
-    "c3": {"name": "Beguiling Shadowstep"},
-    "c4": {"name": "Fricative Pulse"},
-    "c5": {"name": "Twirling Light"},
-    "c6": {"name": "Frostbreaker's Melody"}
+    "passive1": { "name": "Court of Dancing Petals" },
+    "passive2": { "name": "Dreamy Dance of Aeons" },
+    "passive3": { "name": "White Jade Lotus" },
+    "c1": { "name": "Dance of the Waning Moon" },
+    "c2": { "name": "The Starry Skies Their Flowers Rain" },
+    "c3": { "name": "Beguiling Shadowstep" },
+    "c4": { "name": "Fricative Pulse" },
+    "c5": { "name": "Twirling Light" },
+    "c6": { "name": "Frostbreaker's Melody" }
   },
   "cyno": {
     "name": "Cyno",
@@ -3217,16 +3038,16 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Featherfall Judgment"},
-    "passive2": {"name": "Authority Over the Nine Bows"},
-    "passive3": {"name": "The Gift of Silence"},
-    "specialPassive": {"name": "A Star With Which to Start the Journey"},
-    "c1": {"name": "Ordinance: Unceasing Vigil"},
-    "c2": {"name": "Ceremony: Homecoming of Spirits"},
-    "c3": {"name": "Precept: Lawful Enforcer"},
-    "c4": {"name": "Austerity: Forbidding Guard"},
-    "c5": {"name": "Funerary Rite: The Passing of Starlight"},
-    "c6": {"name": "Raiment: Just Scales"}
+    "passive1": { "name": "Featherfall Judgment" },
+    "passive2": { "name": "Authority Over the Nine Bows" },
+    "passive3": { "name": "The Gift of Silence" },
+    "specialPassive": { "name": "A Star With Which to Start the Journey" },
+    "c1": { "name": "Ordinance: Unceasing Vigil" },
+    "c2": { "name": "Ceremony: Homecoming of Spirits" },
+    "c3": { "name": "Precept: Lawful Enforcer" },
+    "c4": { "name": "Austerity: Forbidding Guard" },
+    "c5": { "name": "Funerary Rite: The Passing of Starlight" },
+    "c6": { "name": "Raiment: Just Scales" }
   },
   "candace": {
     "name": "Candace",
@@ -3268,15 +3089,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Aegis of Crossed Arrows"},
-    "passive2": {"name": "Celestial Dome of Sand"},
-    "passive3": {"name": "To Dawn's First Light"},
-    "c1": {"name": "Returning Heiress of the Scarlet Sands"},
-    "c2": {"name": "Moon-Piercing Brilliance"},
-    "c3": {"name": "Hunter's Supplication"},
-    "c4": {"name": "Sentinel Oath"},
-    "c5": {"name": "Heterochromatic Gaze"},
-    "c6": {"name": "The Overflow"}
+    "passive1": { "name": "Aegis of Crossed Arrows" },
+    "passive2": { "name": "Celestial Dome of Sand" },
+    "passive3": { "name": "To Dawn's First Light" },
+    "c1": { "name": "Returning Heiress of the Scarlet Sands" },
+    "c2": { "name": "Moon-Piercing Brilliance" },
+    "c3": { "name": "Hunter's Supplication" },
+    "c4": { "name": "Sentinel Oath" },
+    "c5": { "name": "Heterochromatic Gaze" },
+    "c6": { "name": "The Overflow" }
   },
   "nahida": {
     "name": "Nahida",
@@ -3321,15 +3142,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Compassion Illuminated"},
-    "passive2": {"name": "Awakening Elucidated"},
-    "passive3": {"name": "On All Things Meditated"},
-    "c1": {"name": "The Seed of Stored Knowledge"},
-    "c2": {"name": "The Root of All Fullness"},
-    "c3": {"name": "The Shoot of Conscious Attainment"},
-    "c4": {"name": "The Stem of Manifest Inference"},
-    "c5": {"name": "The Leaves of Enlightening Speech"},
-    "c6": {"name": "The Fruit of Reason's Culmination"}
+    "passive1": { "name": "Compassion Illuminated" },
+    "passive2": { "name": "Awakening Elucidated" },
+    "passive3": { "name": "On All Things Meditated" },
+    "c1": { "name": "The Seed of Stored Knowledge" },
+    "c2": { "name": "The Root of All Fullness" },
+    "c3": { "name": "The Shoot of Conscious Attainment" },
+    "c4": { "name": "The Stem of Manifest Inference" },
+    "c5": { "name": "The Leaves of Enlightening Speech" },
+    "c6": { "name": "The Fruit of Reason's Culmination" }
   },
   "layla": {
     "name": "Layla",
@@ -3362,15 +3183,15 @@
       "name": "Dream of the Star-Stream Shaker",
       "params": ["Starlight Slug DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Like Nascent Light"},
-    "passive2": {"name": "Sweet Slumber Undisturbed"},
-    "passive3": {"name": "Shadowy Dream-Signs"},
-    "c1": {"name": "Fortress of Fantasy"},
-    "c2": {"name": "Light's Remit"},
-    "c3": {"name": "Secrets of the Night"},
-    "c4": {"name": "Starry Illumination"},
-    "c5": {"name": "Stream of Consciousness"},
-    "c6": {"name": "Radiant Soulfire"}
+    "passive1": { "name": "Like Nascent Light" },
+    "passive2": { "name": "Sweet Slumber Undisturbed" },
+    "passive3": { "name": "Shadowy Dream-Signs" },
+    "c1": { "name": "Fortress of Fantasy" },
+    "c2": { "name": "Light's Remit" },
+    "c3": { "name": "Secrets of the Night" },
+    "c4": { "name": "Starry Illumination" },
+    "c5": { "name": "Stream of Consciousness" },
+    "c6": { "name": "Radiant Soulfire" }
   },
   "wanderer": {
     "name": "Wanderer",
@@ -3404,15 +3225,15 @@
       "name": "Kyougen: Five Ceremonial Plays",
       "params": ["Skill DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Jade-Claimed Flower"},
-    "passive2": {"name": "Gales of Reverie"},
-    "passive3": {"name": "Strum the Swirling Winds"},
-    "c1": {"name": "Shoban: Ostentatious Plumage"},
-    "c2": {"name": "Niban: Isle Amidst White Waves"},
-    "c3": {"name": "Sanban: Moonflower Kusemai"},
-    "c4": {"name": "Yonban: Set Adrift into Spring"},
-    "c5": {"name": "Matsuban: Ancient Illuminator From Abroad"},
-    "c6": {"name": "Shugen: The Curtains' Melancholic Sway"}
+    "passive1": { "name": "Jade-Claimed Flower" },
+    "passive2": { "name": "Gales of Reverie" },
+    "passive3": { "name": "Strum the Swirling Winds" },
+    "c1": { "name": "Shoban: Ostentatious Plumage" },
+    "c2": { "name": "Niban: Isle Amidst White Waves" },
+    "c3": { "name": "Sanban: Moonflower Kusemai" },
+    "c4": { "name": "Yonban: Set Adrift into Spring" },
+    "c5": { "name": "Matsuban: Ancient Illuminator From Abroad" },
+    "c6": { "name": "Shugen: The Curtains' Melancholic Sway" }
   },
   "faruzan": {
     "name": "Faruzan",
@@ -3453,15 +3274,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Impetuous Flow"},
-    "passive2": {"name": "Lost Wisdom of the Seven Caverns"},
-    "passive3": {"name": "Tomes Light the Path"},
-    "c1": {"name": "Truth by Any Means"},
-    "c2": {"name": "Overzealous Intellect"},
-    "c3": {"name": "Spirit-Orchard Stroll"},
-    "c4": {"name": "Divine Comprehension"},
-    "c5": {"name": "Wonderland of Rumination"},
-    "c6": {"name": "The Wondrous Path of Truth"}
+    "passive1": { "name": "Impetuous Flow" },
+    "passive2": { "name": "Lost Wisdom of the Seven Caverns" },
+    "passive3": { "name": "Tomes Light the Path" },
+    "c1": { "name": "Truth by Any Means" },
+    "c2": { "name": "Overzealous Intellect" },
+    "c3": { "name": "Spirit-Orchard Stroll" },
+    "c4": { "name": "Divine Comprehension" },
+    "c5": { "name": "Wonderland of Rumination" },
+    "c6": { "name": "The Wondrous Path of Truth" }
   },
   "yaoyao": {
     "name": "Yaoyao",
@@ -3504,15 +3325,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Starscatter"},
-    "passive2": {"name": "In Others' Shoes"},
-    "passive3": {"name": "Tailing on Tiptoes"},
-    "c1": {"name": "Adeptus' Tutelage"},
-    "c2": {"name": "Innocent"},
-    "c3": {"name": "Loyal and Kind"},
-    "c4": {"name": "Winsome"},
-    "c5": {"name": "Compassionate"},
-    "c6": {"name": "Beneficent"}
+    "passive1": { "name": "Starscatter" },
+    "passive2": { "name": "In Others' Shoes" },
+    "passive3": { "name": "Tailing on Tiptoes" },
+    "c1": { "name": "Adeptus' Tutelage" },
+    "c2": { "name": "Innocent" },
+    "c3": { "name": "Loyal and Kind" },
+    "c4": { "name": "Winsome" },
+    "c5": { "name": "Compassionate" },
+    "c6": { "name": "Beneficent" }
   },
   "alhaitham": {
     "name": "Alhaitham",
@@ -3562,15 +3383,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Four-Causal Correction"},
-    "passive2": {"name": "Mysteries Laid Bare"},
-    "passive3": {"name": "Law of Reductive Overdetermination"},
-    "c1": {"name": "Intuition"},
-    "c2": {"name": "Debate"},
-    "c3": {"name": "Negation"},
-    "c4": {"name": "Elucidation"},
-    "c5": {"name": "Sagacity"},
-    "c6": {"name": "Structuration"}
+    "passive1": { "name": "Four-Causal Correction" },
+    "passive2": { "name": "Mysteries Laid Bare" },
+    "passive3": { "name": "Law of Reductive Overdetermination" },
+    "c1": { "name": "Intuition" },
+    "c2": { "name": "Debate" },
+    "c3": { "name": "Negation" },
+    "c4": { "name": "Elucidation" },
+    "c5": { "name": "Sagacity" },
+    "c6": { "name": "Structuration" }
   },
   "dehya": {
     "name": "Dehya",
@@ -3615,15 +3436,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Unstinting Succor"},
-    "passive2": {"name": "Stalwart and True"},
-    "passive3": {"name": "The Sunlit Way"},
-    "c1": {"name": "The Flame Incandescent"},
-    "c2": {"name": "The Sand-Blades Glittering"},
-    "c3": {"name": "A Rage Swift as Fire"},
-    "c4": {"name": "An Oath Abiding"},
-    "c5": {"name": "The Alpha Unleashed"},
-    "c6": {"name": "The Burning Claws Cleaving"}
+    "passive1": { "name": "Unstinting Succor" },
+    "passive2": { "name": "Stalwart and True" },
+    "passive3": { "name": "The Sunlit Way" },
+    "c1": { "name": "The Flame Incandescent" },
+    "c2": { "name": "The Sand-Blades Glittering" },
+    "c3": { "name": "A Rage Swift as Fire" },
+    "c4": { "name": "An Oath Abiding" },
+    "c5": { "name": "The Alpha Unleashed" },
+    "c6": { "name": "The Burning Claws Cleaving" }
   },
   "mika": {
     "name": "Mika",
@@ -3667,15 +3488,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Suppressive Barrage"},
-    "passive2": {"name": "Topographical Mapping"},
-    "passive3": {"name": "Demarcation"},
-    "c1": {"name": "Factor Confluence"},
-    "c2": {"name": "Companion's Ingress"},
-    "c3": {"name": "Reconnaissance Experience"},
-    "c4": {"name": "Sunfrost Encomium"},
-    "c5": {"name": "Signal Arrow"},
-    "c6": {"name": "Companion's Counsel"}
+    "passive1": { "name": "Suppressive Barrage" },
+    "passive2": { "name": "Topographical Mapping" },
+    "passive3": { "name": "Demarcation" },
+    "c1": { "name": "Factor Confluence" },
+    "c2": { "name": "Companion's Ingress" },
+    "c3": { "name": "Reconnaissance Experience" },
+    "c4": { "name": "Sunfrost Encomium" },
+    "c5": { "name": "Signal Arrow" },
+    "c6": { "name": "Companion's Counsel" }
   },
   "kaveh": {
     "name": "Kaveh",
@@ -3695,26 +3516,20 @@
         "Low/High Plunge DMG"
       ]
     },
-    "skill": {"name": "Artistic Ingenuity", "params": ["Skill DMG", "CD"]},
+    "skill": { "name": "Artistic Ingenuity", "params": ["Skill DMG", "CD"] },
     "burst": {
       "name": "Painted Dome",
-      "params": [
-        "Skill DMG",
-        "Duration",
-        "Dendro Core Burst DMG Bonus",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "Duration", "Dendro Core Burst DMG Bonus", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "An Architect's Undertaking"},
-    "passive2": {"name": "A Craftsman's Curious Conceptions"},
-    "passive3": {"name": "The Art of Budgeting"},
-    "c1": {"name": "Sublime Salutations"},
-    "c2": {"name": "Grace of Royal Roads"},
-    "c3": {"name": "Profferings of Dur Untash"},
-    "c4": {"name": "Feast of Apadana"},
-    "c5": {"name": "Treasures of Bonkhanak"},
-    "c6": {"name": "Pairidaeza's Dreams"}
+    "passive1": { "name": "An Architect's Undertaking" },
+    "passive2": { "name": "A Craftsman's Curious Conceptions" },
+    "passive3": { "name": "The Art of Budgeting" },
+    "c1": { "name": "Sublime Salutations" },
+    "c2": { "name": "Grace of Royal Roads" },
+    "c3": { "name": "Profferings of Dur Untash" },
+    "c4": { "name": "Feast of Apadana" },
+    "c5": { "name": "Treasures of Bonkhanak" },
+    "c6": { "name": "Pairidaeza's Dreams" }
   },
   "baizhu": {
     "name": "Baizhu",
@@ -3751,15 +3566,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Five Fortunes Forever"},
-    "passive2": {"name": "All Things Are of the Earth"},
-    "passive3": {"name": "Herbal Nourishment"},
-    "c1": {"name": "Attentive Observation"},
-    "c2": {"name": "Incisive Discernment"},
-    "c3": {"name": "All Aspects Stabilized"},
-    "c4": {"name": "Ancient Art of Perception"},
-    "c5": {"name": "The Hidden Ebb and Flow"},
-    "c6": {"name": "Elimination of Malicious Qi"}
+    "passive1": { "name": "Five Fortunes Forever" },
+    "passive2": { "name": "All Things Are of the Earth" },
+    "passive3": { "name": "Herbal Nourishment" },
+    "c1": { "name": "Attentive Observation" },
+    "c2": { "name": "Incisive Discernment" },
+    "c3": { "name": "All Aspects Stabilized" },
+    "c4": { "name": "Ancient Art of Perception" },
+    "c5": { "name": "The Hidden Ebb and Flow" },
+    "c6": { "name": "Elimination of Malicious Qi" }
   },
   "lynette": {
     "name": "Lynette",
@@ -3803,15 +3618,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Sophisticated Synergy"},
-    "passive2": {"name": "Props Positively Prepped"},
-    "passive3": {"name": "Loci-Based Mnemonics"},
-    "c1": {"name": "A Cold Blade Like a Shadow"},
-    "c2": {"name": "Endless Mysteries"},
-    "c3": {"name": "Cognition-Inverting Gaze"},
-    "c4": {"name": "Tacit Coordination"},
-    "c5": {"name": "Obscuring Ambiguity"},
-    "c6": {"name": "Watchful Eye"}
+    "passive1": { "name": "Sophisticated Synergy" },
+    "passive2": { "name": "Props Positively Prepped" },
+    "passive3": { "name": "Loci-Based Mnemonics" },
+    "c1": { "name": "A Cold Blade Like a Shadow" },
+    "c2": { "name": "Endless Mysteries" },
+    "c3": { "name": "Cognition-Inverting Gaze" },
+    "c4": { "name": "Tacit Coordination" },
+    "c5": { "name": "Obscuring Ambiguity" },
+    "c6": { "name": "Watchful Eye" }
   },
   "lyney": {
     "name": "Lyney",
@@ -3839,35 +3654,21 @@
     },
     "skill": {
       "name": "Bewildering Lights",
-      "params": [
-        "Skill DMG",
-        "Skill DMG Bonus",
-        "HP Regeneration",
-        "CD",
-        null,
-        null,
-        null
-      ]
+      "params": ["Skill DMG", "Skill DMG Bonus", "HP Regeneration", "CD", null, null, null]
     },
     "burst": {
       "name": "Wondrous Trick: Miracle Parade",
-      "params": [
-        "Skill DMG",
-        "Explosive Firework DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "Explosive Firework DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Perilous Performance"},
-    "passive2": {"name": "Conclusive Ovation"},
-    "passive3": {"name": "Trivial Observations"},
-    "c1": {"name": "Whimsical Wonders"},
-    "c2": {"name": "Loquacious Cajoling"},
-    "c3": {"name": "Prestidigitation"},
-    "c4": {"name": "Well-Versed, Well-Rehearsed"},
-    "c5": {"name": "To Pierce Enigmas"},
-    "c6": {"name": "Guarded Smile"}
+    "passive1": { "name": "Perilous Performance" },
+    "passive2": { "name": "Conclusive Ovation" },
+    "passive3": { "name": "Trivial Observations" },
+    "c1": { "name": "Whimsical Wonders" },
+    "c2": { "name": "Loquacious Cajoling" },
+    "c3": { "name": "Prestidigitation" },
+    "c4": { "name": "Well-Versed, Well-Rehearsed" },
+    "c5": { "name": "To Pierce Enigmas" },
+    "c6": { "name": "Guarded Smile" }
   },
   "freminet": {
     "name": "Freminet",
@@ -3909,15 +3710,15 @@
       "name": "Shadowhunter's Ambush",
       "params": ["Skill DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Saturation Deep Dive"},
-    "passive2": {"name": "Parallel Condensers"},
-    "passive3": {"name": "Deepwater Navigation"},
-    "c1": {"name": "Dreams of the Foamy Deep"},
-    "c2": {"name": "Penguins and the Land of Plenty"},
-    "c3": {"name": "Song of the Eddies and Bleached Sands"},
-    "c4": {"name": "Dance of the Snowy Moon and Flute"},
-    "c5": {"name": "Nights of Hearth and Happiness"},
-    "c6": {"name": "Moment of Waking and Resolve"}
+    "passive1": { "name": "Saturation Deep Dive" },
+    "passive2": { "name": "Parallel Condensers" },
+    "passive3": { "name": "Deepwater Navigation" },
+    "c1": { "name": "Dreams of the Foamy Deep" },
+    "c2": { "name": "Penguins and the Land of Plenty" },
+    "c3": { "name": "Song of the Eddies and Bleached Sands" },
+    "c4": { "name": "Dance of the Snowy Moon and Flute" },
+    "c5": { "name": "Nights of Hearth and Happiness" },
+    "c6": { "name": "Moment of Waking and Resolve" }
   },
   "wriothesley": {
     "name": "Wriothesley",
@@ -3939,34 +3740,22 @@
     },
     "skill": {
       "name": "Icefang Rush",
-      "params": [
-        "Enhanced Repelling Fist DMG",
-        "HP Cost",
-        "Duration",
-        "CD",
-        null
-      ]
+      "params": ["Enhanced Repelling Fist DMG", "HP Cost", "Duration", "CD", null]
     },
     "burst": {
       "name": "Darkgold Wolfbite",
-      "params": [
-        "Skill DMG",
-        "Surging Blade DMG",
-        "CD",
-        "Energy Cost",
-        "Surging Blade CD"
-      ]
+      "params": ["Skill DMG", "Surging Blade DMG", "CD", "Energy Cost", "Surging Blade CD"]
     },
-    "passive1": {"name": "There Shall Be a Plea for Justice"},
-    "passive2": {"name": "There Shall Be a Reckoning for Sin"},
-    "passive3": {"name": "The Duke's Grace"},
-    "specialPassive": {"name": "There Shall Be an Unveiling for Injustice"},
-    "c1": {"name": "Terror for the Evildoers"},
-    "c2": {"name": "Shackles for the Arrogant"},
-    "c3": {"name": "Punishment for the Frauds"},
-    "c4": {"name": "Redemption for the Suffering"},
-    "c5": {"name": "Mercy for the Wronged"},
-    "c6": {"name": "Esteem for the Innocent"}
+    "passive1": { "name": "There Shall Be a Plea for Justice" },
+    "passive2": { "name": "There Shall Be a Reckoning for Sin" },
+    "passive3": { "name": "The Duke's Grace" },
+    "specialPassive": { "name": "There Shall Be an Unveiling for Injustice" },
+    "c1": { "name": "Terror for the Evildoers" },
+    "c2": { "name": "Shackles for the Arrogant" },
+    "c3": { "name": "Punishment for the Frauds" },
+    "c4": { "name": "Redemption for the Suffering" },
+    "c5": { "name": "Mercy for the Wronged" },
+    "c6": { "name": "Esteem for the Innocent" }
   },
   "neuvillette": {
     "name": "Neuvillette",
@@ -4002,15 +3791,15 @@
       "name": "O Tides, I Have Returned",
       "params": ["Skill DMG", "Waterfall DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Heir to the Ancient Sea's Authority"},
-    "passive2": {"name": "Discipline of the Supreme Arbitration"},
-    "passive3": {"name": "Gather Like the Tide"},
-    "c1": {"name": "Venerable Institution"},
-    "c2": {"name": "Juridical Exhortation"},
-    "c3": {"name": "Ancient Postulation"},
-    "c4": {"name": "Crown of Commiseration"},
-    "c5": {"name": "Axiomatic Judgment"},
-    "c6": {"name": "Wrathful Recompense"}
+    "passive1": { "name": "Heir to the Ancient Sea's Authority" },
+    "passive2": { "name": "Discipline of the Supreme Arbitration" },
+    "passive3": { "name": "Gather Like the Tide" },
+    "c1": { "name": "Venerable Institution" },
+    "c2": { "name": "Juridical Exhortation" },
+    "c3": { "name": "Ancient Postulation" },
+    "c4": { "name": "Crown of Commiseration" },
+    "c5": { "name": "Axiomatic Judgment" },
+    "c6": { "name": "Wrathful Recompense" }
   },
   "charlotte": {
     "name": "Charlotte",
@@ -4058,15 +3847,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Moment of Impact"},
-    "passive2": {"name": "Diversified Investigation"},
-    "passive3": {"name": "First-Person Shutter"},
-    "c1": {"name": "A Need to Verify Facts"},
-    "c2": {"name": "A Duty to Pursue Truth"},
-    "c3": {"name": "An Imperative to Independence"},
-    "c4": {"name": "A Responsibility to Oversee"},
-    "c5": {"name": "A Principle of Conscience"},
-    "c6": {"name": "A Summation of Interest"}
+    "passive1": { "name": "Moment of Impact" },
+    "passive2": { "name": "Diversified Investigation" },
+    "passive3": { "name": "First-Person Shutter" },
+    "c1": { "name": "A Need to Verify Facts" },
+    "c2": { "name": "A Duty to Pursue Truth" },
+    "c3": { "name": "An Imperative to Independence" },
+    "c4": { "name": "A Responsibility to Oversee" },
+    "c5": { "name": "A Principle of Conscience" },
+    "c6": { "name": "A Summation of Interest" }
   },
   "furina": {
     "name": "Furina",
@@ -4116,17 +3905,17 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Endless Waltz"},
-    "passive2": {"name": "Unheard Confession"},
-    "passive3": {"name": "The Sea Is My Stage"},
-    "c1": {"name": "\"Love Is a Rebellious Bird That None Can Tame\""},
-    "c2": {"name": "\"A Woman Adapts Like Duckweed in Water\""},
+    "passive1": { "name": "Endless Waltz" },
+    "passive2": { "name": "Unheard Confession" },
+    "passive3": { "name": "The Sea Is My Stage" },
+    "c1": { "name": "\"Love Is a Rebellious Bird That None Can Tame\"" },
+    "c2": { "name": "\"A Woman Adapts Like Duckweed in Water\"" },
     "c3": {
       "name": "\"My Secret Is Hidden Within Me, No One Will Know My Name\""
     },
-    "c4": {"name": "\"They Know Not Life, Who Dwelt in the Netherworld Not!\""},
-    "c5": {"name": "\"His Name I Now Know, It Is...!\""},
-    "c6": {"name": "\"Hear Me — Let Us Raise the Chalice of Love!\""}
+    "c4": { "name": "\"They Know Not Life, Who Dwelt in the Netherworld Not!\"" },
+    "c5": { "name": "\"His Name I Now Know, It Is...!\"" },
+    "c6": { "name": "\"Hear Me — Let Us Raise the Chalice of Love!\"" }
   },
   "chevreuse": {
     "name": "Chevreuse",
@@ -4161,22 +3950,17 @@
     },
     "burst": {
       "name": "Ring of Bursting Grenades",
-      "params": [
-        "Explosive Grenade DMG",
-        "Secondary Explosive Shell DMG",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Explosive Grenade DMG", "Secondary Explosive Shell DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Vanguard's Coordinated Tactics"},
-    "passive2": {"name": "Vertical Force Coordination"},
-    "passive3": {"name": "Double Time March"},
-    "c1": {"name": "Stable Front Line's Resolve"},
-    "c2": {"name": "Sniper Induced Explosion"},
-    "c3": {"name": "Practiced Field Stripping Technique"},
-    "c4": {"name": "The Secret to Rapid-Fire Multishots"},
-    "c5": {"name": "Enhanced Incendiary Firepower"},
-    "c6": {"name": "In Pursuit of Ending Evil"}
+    "passive1": { "name": "Vanguard's Coordinated Tactics" },
+    "passive2": { "name": "Vertical Force Coordination" },
+    "passive3": { "name": "Double Time March" },
+    "c1": { "name": "Stable Front Line's Resolve" },
+    "c2": { "name": "Sniper Induced Explosion" },
+    "c3": { "name": "Practiced Field Stripping Technique" },
+    "c4": { "name": "The Secret to Rapid-Fire Multishots" },
+    "c5": { "name": "Enhanced Incendiary Firepower" },
+    "c6": { "name": "In Pursuit of Ending Evil" }
   },
   "navia": {
     "name": "Navia",
@@ -4218,15 +4002,15 @@
         null
       ]
     },
-    "passive1": {"name": "Undisclosed Distribution Channels"},
-    "passive2": {"name": "Mutual Assistance Network"},
-    "passive3": {"name": "Painstaking Transaction"},
-    "c1": {"name": "A Lady's Rules for Keeping a Courteous Distance"},
-    "c2": {"name": "The President's Pursuit of Victory"},
-    "c3": {"name": "Businesswoman's Broad Vision"},
-    "c4": {"name": "The Oathsworn Never Capitulate"},
-    "c5": {"name": "Negotiator's Resolute Negotiations"},
-    "c6": {"name": "The Flexible Finesse of the Spina's President"}
+    "passive1": { "name": "Undisclosed Distribution Channels" },
+    "passive2": { "name": "Mutual Assistance Network" },
+    "passive3": { "name": "Painstaking Transaction" },
+    "c1": { "name": "A Lady's Rules for Keeping a Courteous Distance" },
+    "c2": { "name": "The President's Pursuit of Victory" },
+    "c3": { "name": "Businesswoman's Broad Vision" },
+    "c4": { "name": "The Oathsworn Never Capitulate" },
+    "c5": { "name": "Negotiator's Resolute Negotiations" },
+    "c6": { "name": "The Flexible Finesse of the Spina's President" }
   },
   "gaming": {
     "name": "Gaming",
@@ -4260,15 +4044,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Dance of Amity"},
-    "passive2": {"name": "Air of Prosperity"},
-    "passive3": {"name": "The Striding Beast"},
-    "c1": {"name": "Bringer of Blessing"},
-    "c2": {"name": "Plum Blossoms Underfoot"},
-    "c3": {"name": "Awakening Spirit"},
-    "c4": {"name": "Soar Across Mountains"},
-    "c5": {"name": "Evil-Daunting Roar"},
-    "c6": {"name": "To Tame All Beasts"}
+    "passive1": { "name": "Dance of Amity" },
+    "passive2": { "name": "Air of Prosperity" },
+    "passive3": { "name": "The Striding Beast" },
+    "c1": { "name": "Bringer of Blessing" },
+    "c2": { "name": "Plum Blossoms Underfoot" },
+    "c3": { "name": "Awakening Spirit" },
+    "c4": { "name": "Soar Across Mountains" },
+    "c5": { "name": "Evil-Daunting Roar" },
+    "c6": { "name": "To Tame All Beasts" }
   },
   "xianyun": {
     "name": "Xianyun",
@@ -4312,15 +4096,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Galefeather Pursuit"},
-    "passive2": {"name": "Consider, the Adeptus in Her Realm"},
-    "passive3": {"name": "Crane Form"},
-    "c1": {"name": "Purifying Wind"},
-    "c2": {"name": "Aloof From the World"},
-    "c3": {"name": "Creations of Star and Moon"},
-    "c4": {"name": "Mystery Millet Gourmet"},
-    "c5": {"name": "Astride Rose-Colored Clouds"},
-    "c6": {"name": "They Call Her Cloud Retainer"}
+    "passive1": { "name": "Galefeather Pursuit" },
+    "passive2": { "name": "Consider, the Adeptus in Her Realm" },
+    "passive3": { "name": "Crane Form" },
+    "c1": { "name": "Purifying Wind" },
+    "c2": { "name": "Aloof From the World" },
+    "c3": { "name": "Creations of Star and Moon" },
+    "c4": { "name": "Mystery Millet Gourmet" },
+    "c5": { "name": "Astride Rose-Colored Clouds" },
+    "c6": { "name": "They Call Her Cloud Retainer" }
   },
   "chiori": {
     "name": "Chiori",
@@ -4356,15 +4140,15 @@
       "name": "Hiyoku: Twin Blades",
       "params": ["Skill DMG", "Skill DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Tailor-Made"},
-    "passive2": {"name": "The Finishing Touch"},
-    "passive3": {"name": "Brocaded Collar's Beauteous Silhouette"},
-    "c1": {"name": "Six Paths of Sage Silkcraft"},
-    "c2": {"name": "In Five Colors Dyed"},
-    "c3": {"name": "Four Brocade Embellishments"},
-    "c4": {"name": "A Tailor's Three Courtesies"},
-    "c5": {"name": "Two Silken Plumules"},
-    "c6": {"name": "Sole Principle Pursuit"}
+    "passive1": { "name": "Tailor-Made" },
+    "passive2": { "name": "The Finishing Touch" },
+    "passive3": { "name": "Brocaded Collar's Beauteous Silhouette" },
+    "c1": { "name": "Six Paths of Sage Silkcraft" },
+    "c2": { "name": "In Five Colors Dyed" },
+    "c3": { "name": "Four Brocade Embellishments" },
+    "c4": { "name": "A Tailor's Three Courtesies" },
+    "c5": { "name": "Two Silken Plumules" },
+    "c6": { "name": "Sole Principle Pursuit" }
   },
   "sigewinne": {
     "name": "Sigewinne",
@@ -4401,15 +4185,15 @@
       "name": "Super Saturated Syringing",
       "params": ["Skill DMG", "CD", "Energy Cost", "Duration"]
     },
-    "passive1": {"name": "Requires Appropriate Rest"},
-    "passive2": {"name": "Detailed Diagnosis, Thorough Treatment"},
-    "passive3": {"name": "Emergency Dose"},
-    "c1": {"name": "\"Can the Happiest of Spirits Understand Anxiety?\""},
-    "c2": {"name": "\"Can the Most Merciful of Spirits Defeat Its Foes?\""},
-    "c3": {"name": "\"Can the Healthiest of Spirits Cure Fevers?\""},
-    "c4": {"name": "\"Can the Loveliest of Spirits Keep Decay at Bay?\""},
-    "c5": {"name": "\"Can the Most Joyful of Spirits Alleviate Agony?\""},
-    "c6": {"name": "\"Can the Most Radiant of Spirits Pray For Me?\""}
+    "passive1": { "name": "Requires Appropriate Rest" },
+    "passive2": { "name": "Detailed Diagnosis, Thorough Treatment" },
+    "passive3": { "name": "Emergency Dose" },
+    "c1": { "name": "\"Can the Happiest of Spirits Understand Anxiety?\"" },
+    "c2": { "name": "\"Can the Most Merciful of Spirits Defeat Its Foes?\"" },
+    "c3": { "name": "\"Can the Healthiest of Spirits Cure Fevers?\"" },
+    "c4": { "name": "\"Can the Loveliest of Spirits Keep Decay at Bay?\"" },
+    "c5": { "name": "\"Can the Most Joyful of Spirits Alleviate Agony?\"" },
+    "c6": { "name": "\"Can the Most Radiant of Spirits Pray For Me?\"" }
   },
   "arlecchino": {
     "name": "Arlecchino",
@@ -4435,15 +4219,7 @@
     },
     "skill": {
       "name": "All Is Ash",
-      "params": [
-        "Spike DMG",
-        "Cleave DMG",
-        "Blood-Debt Directive DMG",
-        null,
-        "CD",
-        null,
-        null
-      ]
+      "params": ["Spike DMG", "Cleave DMG", "Blood-Debt Directive DMG", null, "CD", null, null]
     },
     "burst": {
       "name": "Balemoon Rising",
@@ -4456,14 +4232,14 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Agony Alone May Be Repaid"},
-    "passive2": {"name": "Strength Alone Can Defend"},
-    "passive3": {"name": "The Balemoon Alone May Know"},
-    "c1": {"name": "\"All Reprisals and Arrears, Mine to Bear...\""},
-    "c2": {"name": "\"All Rewards and Retribution, Mine to Bestow...\""},
-    "c3": {"name": "\"You Shall Become a New Member of Our Family...\""},
-    "c4": {"name": "\"You Shall Love and Protect Each Other Henceforth...\""},
-    "c5": {"name": "\"For Alone, We Are as Good as Dead...\""},
+    "passive1": { "name": "Agony Alone May Be Repaid" },
+    "passive2": { "name": "Strength Alone Can Defend" },
+    "passive3": { "name": "The Balemoon Alone May Know" },
+    "c1": { "name": "\"All Reprisals and Arrears, Mine to Bear...\"" },
+    "c2": { "name": "\"All Rewards and Retribution, Mine to Bestow...\"" },
+    "c3": { "name": "\"You Shall Become a New Member of Our Family...\"" },
+    "c4": { "name": "\"You Shall Love and Protect Each Other Henceforth...\"" },
+    "c5": { "name": "\"For Alone, We Are as Good as Dead...\"" },
     "c6": {
       "name": "\"From This Day On, We Shall Delight in New Life Together.\""
     }
@@ -4492,22 +4268,17 @@
     },
     "burst": {
       "name": "Secret Rite: Twilight Shadowpiercer",
-      "params": [
-        "Dusk Bolt DMG Increase",
-        "Twilight Meditation Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Dusk Bolt DMG Increase", "Twilight Meditation Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Black Kite's Enigma"},
-    "passive2": {"name": "The Sand King's Boon"},
-    "passive3": {"name": "Thoth's Revelation"},
-    "c1": {"name": "Sealed Shrine's Spiritsong"},
-    "c2": {"name": "Papyrus Scripture of Silent Secrets"},
-    "c3": {"name": "Ode to the Moonrise Sage"},
-    "c4": {"name": "Beneficent Plumage"},
-    "c5": {"name": "Record of the Desolate God's Burning Sands"},
-    "c6": {"name": "Pylon of the Sojourning Sun Temple"}
+    "passive1": { "name": "Black Kite's Enigma" },
+    "passive2": { "name": "The Sand King's Boon" },
+    "passive3": { "name": "Thoth's Revelation" },
+    "c1": { "name": "Sealed Shrine's Spiritsong" },
+    "c2": { "name": "Papyrus Scripture of Silent Secrets" },
+    "c3": { "name": "Ode to the Moonrise Sage" },
+    "c4": { "name": "Beneficent Plumage" },
+    "c5": { "name": "Record of the Desolate God's Burning Sands" },
+    "c6": { "name": "Pylon of the Sojourning Sun Temple" }
   },
   "clorinde": {
     "name": "Clorinde",
@@ -4551,15 +4322,15 @@
       "name": "Last Lightfall",
       "params": ["Skill DMG", "Bond of Life Gain", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Dark-Shattering Flame"},
-    "passive2": {"name": "Lawful Remuneration"},
-    "passive3": {"name": "Night Vigil's Harvest"},
-    "c1": {"name": "\"From This Day, I Pass the Candle's Shadow-Veil\""},
-    "c2": {"name": "\"Now, As We Face the Perils of the Long Night\""},
-    "c3": {"name": "\"I Pledge to Remember the Oath of Daylight\""},
-    "c4": {"name": "\"To Enshrine Tears, Life, and Love\""},
-    "c5": {"name": "\"Holding Dawn's Coming as My Votive\""},
-    "c6": {"name": "\"And So Shall I Never Despair\""}
+    "passive1": { "name": "Dark-Shattering Flame" },
+    "passive2": { "name": "Lawful Remuneration" },
+    "passive3": { "name": "Night Vigil's Harvest" },
+    "c1": { "name": "\"From This Day, I Pass the Candle's Shadow-Veil\"" },
+    "c2": { "name": "\"Now, As We Face the Perils of the Long Night\"" },
+    "c3": { "name": "\"I Pledge to Remember the Oath of Daylight\"" },
+    "c4": { "name": "\"To Enshrine Tears, Life, and Love\"" },
+    "c5": { "name": "\"Holding Dawn's Coming as My Votive\"" },
+    "c6": { "name": "\"And So Shall I Never Despair\"" }
   },
   "emilie": {
     "name": "Emilie",
@@ -4598,15 +4369,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Lingering Fragrance"},
-    "passive2": {"name": "Rectification"},
-    "passive3": {"name": "Headspace Capture"},
-    "c1": {"name": "Light Fragrance Leaching"},
-    "c2": {"name": "Lakelight Top Note"},
-    "c3": {"name": "Exquisite Essence"},
-    "c4": {"name": "Lumidouce Heart Note"},
-    "c5": {"name": "Puredew Aroma"},
-    "c6": {"name": "Marcotte Sillage"}
+    "passive1": { "name": "Lingering Fragrance" },
+    "passive2": { "name": "Rectification" },
+    "passive3": { "name": "Headspace Capture" },
+    "c1": { "name": "Light Fragrance Leaching" },
+    "c2": { "name": "Lakelight Top Note" },
+    "c3": { "name": "Exquisite Essence" },
+    "c4": { "name": "Lumidouce Heart Note" },
+    "c5": { "name": "Puredew Aroma" },
+    "c6": { "name": "Marcotte Sillage" }
   },
   "kachina": {
     "name": "Kachina",
@@ -4638,15 +4409,15 @@
       "name": "Time to Get Serious!",
       "params": ["Skill DMG", "Field Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Mountain Echoes"},
-    "passive2": {"name": "The Weight of Stone"},
-    "passive3": {"name": "Night Realm's Gift: Heart of Unity"},
-    "c1": {"name": "Shards Are Gems Too"},
-    "c2": {"name": "Never Leave Home Without... Turbo Twirly"},
-    "c3": {"name": "Improved Stabilizer"},
-    "c4": {"name": "More Foes, More Caution"},
-    "c5": {"name": "All I've Collected Till Now"},
-    "c6": {"name": "This Time, I've Gotta Win"}
+    "passive1": { "name": "Mountain Echoes" },
+    "passive2": { "name": "The Weight of Stone" },
+    "passive3": { "name": "Night Realm's Gift: Heart of Unity" },
+    "c1": { "name": "Shards Are Gems Too" },
+    "c2": { "name": "Never Leave Home Without... Turbo Twirly" },
+    "c3": { "name": "Improved Stabilizer" },
+    "c4": { "name": "More Foes, More Caution" },
+    "c5": { "name": "All I've Collected Till Now" },
+    "c6": { "name": "This Time, I've Gotta Win" }
   },
   "kinich": {
     "name": "Kinich",
@@ -4666,32 +4437,21 @@
     },
     "skill": {
       "name": "Canopy Hunter: Riding High",
-      "params": [
-        "Loop Shot DMG",
-        "Scalespiker Cannon DMG",
-        "CD",
-        "Nightsoul Point Limit"
-      ]
+      "params": ["Loop Shot DMG", "Scalespiker Cannon DMG", "CD", "Nightsoul Point Limit"]
     },
     "burst": {
       "name": "Hail to the Almighty Dragonlord",
-      "params": [
-        "Skill DMG",
-        "Dragon Breath DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "Dragon Breath DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "The Price of Desolation"},
-    "passive2": {"name": "Flame Spirit Pact"},
-    "passive3": {"name": "Night Realm's Gift: Repaid in Full"},
-    "c1": {"name": "Parrot's Beak"},
-    "c2": {"name": "Tiger Beetle's Palm"},
-    "c3": {"name": "Protosuchian's Claw"},
-    "c4": {"name": "Hummingbird's Feather"},
-    "c5": {"name": "Howler Monkey's Tail"},
-    "c6": {"name": "Auspicious Beast's Shape"}
+    "passive1": { "name": "The Price of Desolation" },
+    "passive2": { "name": "Flame Spirit Pact" },
+    "passive3": { "name": "Night Realm's Gift: Repaid in Full" },
+    "c1": { "name": "Parrot's Beak" },
+    "c2": { "name": "Tiger Beetle's Palm" },
+    "c3": { "name": "Protosuchian's Claw" },
+    "c4": { "name": "Hummingbird's Feather" },
+    "c5": { "name": "Howler Monkey's Tail" },
+    "c6": { "name": "Auspicious Beast's Shape" }
   },
   "mualani": {
     "name": "Mualani",
@@ -4723,15 +4483,15 @@
       "name": "Boomsharka-laka",
       "params": ["Skill DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Heat-Resistant Freshwater Floater"},
-    "passive2": {"name": "Natlan's Greatest Guide"},
-    "passive3": {"name": "Night Realm's Gift: Crests and Troughs"},
-    "c1": {"name": "The Leisurely \"Meztli\"..."},
-    "c2": {"name": "Mualani, Going All Out!"},
-    "c3": {"name": "Surfing Atop Joyous Seas"},
-    "c4": {"name": "Sharky Eats Puffies"},
-    "c5": {"name": "Same Style of Surfboard on Sale!"},
-    "c6": {"name": "Spirit of the Springs' People"}
+    "passive1": { "name": "Heat-Resistant Freshwater Floater" },
+    "passive2": { "name": "Natlan's Greatest Guide" },
+    "passive3": { "name": "Night Realm's Gift: Crests and Troughs" },
+    "c1": { "name": "The Leisurely \"Meztli\"..." },
+    "c2": { "name": "Mualani, Going All Out!" },
+    "c3": { "name": "Surfing Atop Joyous Seas" },
+    "c4": { "name": "Sharky Eats Puffies" },
+    "c5": { "name": "Same Style of Surfboard on Sale!" },
+    "c6": { "name": "Spirit of the Springs' People" }
   },
   "xilonen": {
     "name": "Xilonen",
@@ -4776,15 +4536,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Netotiliztli's Echoes"},
-    "passive2": {"name": "Portable Armored Sheath"},
-    "passive3": {"name": "Night Realm's Gift: Blessing of Forge-Fire"},
-    "c1": {"name": "Sabbatical Phrase"},
-    "c2": {"name": "Chiucue Mix"},
-    "c3": {"name": "Tonalpohualli's Loop"},
-    "c4": {"name": "Suchitl's Trance"},
-    "c5": {"name": "Tlaltecuhtli's Crossfade"},
-    "c6": {"name": "Imperishable Night Carnival"}
+    "passive1": { "name": "Netotiliztli's Echoes" },
+    "passive2": { "name": "Portable Armored Sheath" },
+    "passive3": { "name": "Night Realm's Gift: Blessing of Forge-Fire" },
+    "c1": { "name": "Sabbatical Phrase" },
+    "c2": { "name": "Chiucue Mix" },
+    "c3": { "name": "Tonalpohualli's Loop" },
+    "c4": { "name": "Suchitl's Trance" },
+    "c5": { "name": "Tlaltecuhtli's Crossfade" },
+    "c6": { "name": "Imperishable Night Carnival" }
   },
   "chasca": {
     "name": "Chasca",
@@ -4823,15 +4583,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Bullet Trick"},
-    "passive2": {"name": "Intent to Cover"},
-    "passive3": {"name": "Night Realm's Gift: Everburning Heart"},
-    "c1": {"name": "Cylinder, the Restless Roulette"},
-    "c2": {"name": "Muzzle, the Searing Smoke"},
-    "c3": {"name": "Reins, Her Careful Control"},
-    "c4": {"name": "Sparks, the Sudden Shot"},
-    "c5": {"name": "Brim, the Sandshadow's Silhouette"},
-    "c6": {"name": "Showdown, the Glory of Battle"}
+    "passive1": { "name": "Bullet Trick" },
+    "passive2": { "name": "Intent to Cover" },
+    "passive3": { "name": "Night Realm's Gift: Everburning Heart" },
+    "c1": { "name": "Cylinder, the Restless Roulette" },
+    "c2": { "name": "Muzzle, the Searing Smoke" },
+    "c3": { "name": "Reins, Her Careful Control" },
+    "c4": { "name": "Sparks, the Sudden Shot" },
+    "c5": { "name": "Brim, the Sandshadow's Silhouette" },
+    "c6": { "name": "Showdown, the Glory of Battle" }
   },
   "ororon": {
     "name": "Ororon",
@@ -4848,26 +4608,20 @@
         "Low/High Plunge DMG"
       ]
     },
-    "skill": {"name": "Night's Sling", "params": ["Spirit Orb DMG", "CD"]},
+    "skill": { "name": "Night's Sling", "params": ["Spirit Orb DMG", "CD"] },
     "burst": {
       "name": "Dark Voices Echo",
-      "params": [
-        "Ritual DMG",
-        "Soundwave Collision DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Ritual DMG", "Soundwave Collision DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Nightshade Synesthesia"},
-    "passive2": {"name": "Aspect Catalyst"},
-    "passive3": {"name": "Night Realm's Gift: Flowing Fog, Spritely Shadows"},
-    "c1": {"name": "Trails Amidst the Forest Fog"},
-    "c2": {"name": "King Bee of the Hidden Honeyed Wine"},
-    "c3": {"name": "Roosting Bat's Spiritcage"},
-    "c4": {"name": "As the Mysteries of the Night Wind"},
-    "c5": {"name": "A Gift For the Soul"},
-    "c6": {"name": "Ode to Deep Springs"}
+    "passive1": { "name": "Nightshade Synesthesia" },
+    "passive2": { "name": "Aspect Catalyst" },
+    "passive3": { "name": "Night Realm's Gift: Flowing Fog, Spritely Shadows" },
+    "c1": { "name": "Trails Amidst the Forest Fog" },
+    "c2": { "name": "King Bee of the Hidden Honeyed Wine" },
+    "c3": { "name": "Roosting Bat's Spiritcage" },
+    "c4": { "name": "As the Mysteries of the Night Wind" },
+    "c5": { "name": "A Gift For the Soul" },
+    "c6": { "name": "Ode to Deep Springs" }
   },
   "mavuika": {
     "name": "Mavuika",
@@ -4918,15 +4672,15 @@
         "Fighting Spirit Limit"
       ]
     },
-    "passive1": {"name": "Gift of Flaming Flowers"},
-    "passive2": {"name": "\"Kiongozi\""},
-    "passive3": {"name": "Night Realm's Gift: Exhaust Mode"},
-    "c1": {"name": "The Night-Lord's Explication"},
-    "c2": {"name": "The Ashen Price"},
-    "c3": {"name": "The Burning Sun"},
-    "c4": {"name": "The Leader's Resolve"},
-    "c5": {"name": "The Meaning of Truth"},
-    "c6": {"name": "\"Humanity's Name\" Unfettered"}
+    "passive1": { "name": "Gift of Flaming Flowers" },
+    "passive2": { "name": "\"Kiongozi\"" },
+    "passive3": { "name": "Night Realm's Gift: Exhaust Mode" },
+    "c1": { "name": "The Night-Lord's Explication" },
+    "c2": { "name": "The Ashen Price" },
+    "c3": { "name": "The Burning Sun" },
+    "c4": { "name": "The Leader's Resolve" },
+    "c5": { "name": "The Meaning of Truth" },
+    "c6": { "name": "\"Humanity's Name\" Unfettered" }
   },
   "citlali": {
     "name": "Citlali",
@@ -4968,17 +4722,17 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Mamaloaco's Frigid Rain"},
-    "passive2": {"name": "Itzpapalotl's Star Garments"},
+    "passive1": { "name": "Mamaloaco's Frigid Rain" },
+    "passive2": { "name": "Itzpapalotl's Star Garments" },
     "passive3": {
       "name": "Night Realm's Gift: Smoke, Mirrors, and the Flowing Winds"
     },
-    "c1": {"name": "Radiant Blades of Centzon Mimixcoah"},
-    "c2": {"name": "Heart Devourer's Travail"},
-    "c3": {"name": "Cloud Serpent's Feathered Crown"},
-    "c4": {"name": "Death Defier's Spirit Skull"},
-    "c5": {"name": "Nemontemi's Hex"},
-    "c6": {"name": "Teoiztac's Secret Pact"}
+    "c1": { "name": "Radiant Blades of Centzon Mimixcoah" },
+    "c2": { "name": "Heart Devourer's Travail" },
+    "c3": { "name": "Cloud Serpent's Feathered Crown" },
+    "c4": { "name": "Death Defier's Spirit Skull" },
+    "c5": { "name": "Nemontemi's Hex" },
+    "c6": { "name": "Teoiztac's Secret Pact" }
   },
   "lanYan": {
     "name": "Lan Yan",
@@ -5012,14 +4766,14 @@
       "name": "Lustrous Moonrise",
       "params": ["Skill DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Four Sealing Divination Charms"},
-    "passive2": {"name": "Skyfeather Evil-Subduing Charm"},
-    "passive3": {"name": "Thought and Intent, Like Silken Scent"},
-    "c1": {"name": "\"As One Might Stride Betwixt the Clouds\""},
-    "c2": {"name": "\"Dance Vestments Billow Like Rainbow Jade\""},
-    "c3": {"name": "\"On White Wings Pierce Through Cloud and Fog\""},
-    "c4": {"name": "\"With Drakefalcon's Blood-Pearls Adorned\""},
-    "c5": {"name": "\"Having Met You, My Heart is Gladdened\""},
+    "passive1": { "name": "Four Sealing Divination Charms" },
+    "passive2": { "name": "Skyfeather Evil-Subduing Charm" },
+    "passive3": { "name": "Thought and Intent, Like Silken Scent" },
+    "c1": { "name": "\"As One Might Stride Betwixt the Clouds\"" },
+    "c2": { "name": "\"Dance Vestments Billow Like Rainbow Jade\"" },
+    "c3": { "name": "\"On White Wings Pierce Through Cloud and Fog\"" },
+    "c4": { "name": "\"With Drakefalcon's Blood-Pearls Adorned\"" },
+    "c5": { "name": "\"Having Met You, My Heart is Gladdened\"" },
     "c6": {
       "name": "\"Let Us Away on Sylphic Wing, the Silvered Ornaments to Ring\""
     }
@@ -5062,16 +4816,16 @@
         "Snack Pick-Up HP Regeneration"
       ]
     },
-    "passive1": {"name": "Bright Moon's Restless Voice"},
-    "passive2": {"name": "Thoughts by Day Bring Dreams by Night"},
-    "passive3": {"name": "All Ailments Banished"},
-    "specialPassive": {"name": "Vast Be the Dream"},
-    "c1": {"name": "In Mist-Like Waters"},
-    "c2": {"name": "Your Echo I Meet in Dreams"},
-    "c3": {"name": "Till Dawn's Moon Ends Night"},
-    "c4": {"name": "Buds Warm Lucid Springs"},
-    "c5": {"name": "As Setting Moon Brings Year's End"},
-    "c6": {"name": "The Heart Lingers Long"}
+    "passive1": { "name": "Bright Moon's Restless Voice" },
+    "passive2": { "name": "Thoughts by Day Bring Dreams by Night" },
+    "passive3": { "name": "All Ailments Banished" },
+    "specialPassive": { "name": "Vast Be the Dream" },
+    "c1": { "name": "In Mist-Like Waters" },
+    "c2": { "name": "Your Echo I Meet in Dreams" },
+    "c3": { "name": "Till Dawn's Moon Ends Night" },
+    "c4": { "name": "Buds Warm Lucid Springs" },
+    "c5": { "name": "As Setting Moon Brings Year's End" },
+    "c6": { "name": "The Heart Lingers Long" }
   },
   "iansan": {
     "name": "Iansan",
@@ -5106,15 +4860,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Enhanced Resistance Training"},
-    "passive2": {"name": "Kinetic Energy Gradient Test"},
-    "passive3": {"name": "Night Realm's Gift: Hard Work and Drive"},
-    "c1": {"name": "Starting's Never Easy"},
-    "c2": {"name": "Laziness is the Enemy!"},
-    "c3": {"name": "Scientific Diet Planning"},
-    "c4": {"name": "Slow and Steady Wins the Race"},
-    "c5": {"name": "We Can Push It Further!"},
-    "c6": {"name": "Teachings of the Collective of Plenty"}
+    "passive1": { "name": "Enhanced Resistance Training" },
+    "passive2": { "name": "Kinetic Energy Gradient Test" },
+    "passive3": { "name": "Night Realm's Gift: Hard Work and Drive" },
+    "c1": { "name": "Starting's Never Easy" },
+    "c2": { "name": "Laziness is the Enemy!" },
+    "c3": { "name": "Scientific Diet Planning" },
+    "c4": { "name": "Slow and Steady Wins the Race" },
+    "c5": { "name": "We Can Push It Further!" },
+    "c6": { "name": "Teachings of the Collective of Plenty" }
   },
   "varesa": {
     "name": "Varesa",
@@ -5160,15 +4914,15 @@
         "Volcano Kablam Energy Cost"
       ]
     },
-    "passive1": {"name": "Tag-Team Triple Jump!"},
-    "passive2": {"name": "The Hero Twice-Returned!"},
-    "passive3": {"name": "Night Realm's Gift: A Torch That Incinerates Evil"},
-    "c1": {"name": "Undying Passion"},
-    "c2": {"name": "Beyond the Edge of Light"},
-    "c3": {"name": "Unbowed Resolve"},
-    "c4": {"name": "The Courage to Press On"},
-    "c5": {"name": "Thoughts Floating on the Warm Breeze"},
-    "c6": {"name": "A Hero of Justice's Triumph"}
+    "passive1": { "name": "Tag-Team Triple Jump!" },
+    "passive2": { "name": "The Hero Twice-Returned!" },
+    "passive3": { "name": "Night Realm's Gift: A Torch That Incinerates Evil" },
+    "c1": { "name": "Undying Passion" },
+    "c2": { "name": "Beyond the Edge of Light" },
+    "c3": { "name": "Unbowed Resolve" },
+    "c4": { "name": "The Courage to Press On" },
+    "c5": { "name": "Thoughts Floating on the Warm Breeze" },
+    "c6": { "name": "A Hero of Justice's Triumph" }
   },
   "escoffier": {
     "name": "Escoffier",
@@ -5202,15 +4956,15 @@
       "name": "Scoring Cuts",
       "params": ["Skill DMG", "Healing", "Healing", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Better to Salivate Than Medicate"},
-    "passive2": {"name": "Inspiration-Immersed Seasoning"},
-    "passive3": {"name": "Constant Off-the-Cuff Cookery"},
-    "c1": {"name": "Pre-Dinner Dance for Your Taste Buds"},
-    "c2": {"name": "Fresh, Fragrant Stew Is an Art"},
-    "c3": {"name": "The Bakery Magic of Caramel Browning"},
-    "c4": {"name": "Secret Rosemary Recipe"},
-    "c5": {"name": "Symphony of a Thousand Sauces"},
-    "c6": {"name": "Tea Parties Bursting With Color"}
+    "passive1": { "name": "Better to Salivate Than Medicate" },
+    "passive2": { "name": "Inspiration-Immersed Seasoning" },
+    "passive3": { "name": "Constant Off-the-Cuff Cookery" },
+    "c1": { "name": "Pre-Dinner Dance for Your Taste Buds" },
+    "c2": { "name": "Fresh, Fragrant Stew Is an Art" },
+    "c3": { "name": "The Bakery Magic of Caramel Browning" },
+    "c4": { "name": "Secret Rosemary Recipe" },
+    "c5": { "name": "Symphony of a Thousand Sauces" },
+    "c6": { "name": "Tea Parties Bursting With Color" }
   },
   "ifa": {
     "name": "Ifa",
@@ -5241,15 +4995,15 @@
       "name": "Compound Sedation Field",
       "params": ["Skill DMG", "Sedation Mark DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Field Medic's Vision"},
-    "passive2": {"name": "Mutual Aid Agreement"},
-    "passive3": {"name": "Night Realm's Gift: Focused Emergency Rescue"},
-    "c1": {"name": "Vitiferous Elixir's Concoction"},
-    "c2": {"name": "Guiding Spirit of Ballistic Prayer"},
-    "c3": {"name": "Rebuttal in Negotiations With the Night"},
-    "c4": {"name": "Decayed Vessel's Permutation"},
-    "c5": {"name": "Vow of Universal Coexistence"},
-    "c6": {"name": "Oath on a Feathered Knot"}
+    "passive1": { "name": "Field Medic's Vision" },
+    "passive2": { "name": "Mutual Aid Agreement" },
+    "passive3": { "name": "Night Realm's Gift: Focused Emergency Rescue" },
+    "c1": { "name": "Vitiferous Elixir's Concoction" },
+    "c2": { "name": "Guiding Spirit of Ballistic Prayer" },
+    "c3": { "name": "Rebuttal in Negotiations With the Night" },
+    "c4": { "name": "Decayed Vessel's Permutation" },
+    "c5": { "name": "Vow of Universal Coexistence" },
+    "c6": { "name": "Oath on a Feathered Knot" }
   },
   "skirk": {
     "name": "Skirk",
@@ -5302,15 +5056,15 @@
         "CD"
       ]
     },
-    "passive1": {"name": "Reason Beyond Reason"},
-    "passive2": {"name": "Return to Oblivion"},
-    "passive3": {"name": "Mutual Weapons Mentorship"},
-    "c1": {"name": "Far to Fall"},
-    "c2": {"name": "Into the Abyss"},
-    "c3": {"name": "Serendipitous Sin"},
-    "c4": {"name": "Fractured Flow"},
-    "c5": {"name": "End of Wishes"},
-    "c6": {"name": "To the Source"}
+    "passive1": { "name": "Reason Beyond Reason" },
+    "passive2": { "name": "Return to Oblivion" },
+    "passive3": { "name": "Mutual Weapons Mentorship" },
+    "c1": { "name": "Far to Fall" },
+    "c2": { "name": "Into the Abyss" },
+    "c3": { "name": "Serendipitous Sin" },
+    "c4": { "name": "Fractured Flow" },
+    "c5": { "name": "End of Wishes" },
+    "c6": { "name": "To the Source" }
   },
   "dahlia": {
     "name": "Dahlia",
@@ -5345,15 +5099,15 @@
         "CD"
       ]
     },
-    "passive1": {"name": "The Wind's Gentle Grace"},
-    "passive2": {"name": "Prayer of Well-Wrought Joy"},
-    "passive3": {"name": "Pilgrimage Upon Returning Winds"},
-    "c1": {"name": "Infallible Procession"},
-    "c2": {"name": "Revelation of Mercy"},
-    "c3": {"name": "Windblume Offertory"},
-    "c4": {"name": "Collect of the Assembly"},
-    "c5": {"name": "Let It Be Subtly So"},
-    "c6": {"name": "You Shall Go Out With Joy"}
+    "passive1": { "name": "The Wind's Gentle Grace" },
+    "passive2": { "name": "Prayer of Well-Wrought Joy" },
+    "passive3": { "name": "Pilgrimage Upon Returning Winds" },
+    "c1": { "name": "Infallible Procession" },
+    "c2": { "name": "Revelation of Mercy" },
+    "c3": { "name": "Windblume Offertory" },
+    "c4": { "name": "Collect of the Assembly" },
+    "c5": { "name": "Let It Be Subtly So" },
+    "c6": { "name": "You Shall Go Out With Joy" }
   },
   "ineffa": {
     "name": "Ineffa",
@@ -5388,15 +5142,15 @@
       "name": "Supreme Instruction: Cyclonic Exterminator",
       "params": ["Skill DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Overclocking Circuit"},
-    "passive2": {"name": "Panoramic Permutation Protocol"},
-    "passive3": {"name": "Moonsign Benediction: Assemblage Hub"},
-    "c1": {"name": "Rectifying Processor"},
-    "c2": {"name": "Support Cleaning Module"},
-    "c3": {"name": "Enhanced Emotion Emulator"},
-    "c4": {"name": "The Edictless Path"},
-    "c5": {"name": "Mirror's Dream Transcension"},
-    "c6": {"name": "A Dawning Morn for You"}
+    "passive1": { "name": "Overclocking Circuit" },
+    "passive2": { "name": "Panoramic Permutation Protocol" },
+    "passive3": { "name": "Moonsign Benediction: Assemblage Hub" },
+    "c1": { "name": "Rectifying Processor" },
+    "c2": { "name": "Support Cleaning Module" },
+    "c3": { "name": "Enhanced Emotion Emulator" },
+    "c4": { "name": "The Edictless Path" },
+    "c5": { "name": "Mirror's Dream Transcension" },
+    "c6": { "name": "A Dawning Morn for You" }
   },
   "lauma": {
     "name": "Lauma",
@@ -5444,15 +5198,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Light for the Frosty Night"},
-    "passive2": {"name": "Cleansing for the Spring"},
-    "passive3": {"name": "Moonsign Benediction: Nature's Chorus"},
-    "c1": {"name": "\"O Lips, Weave Me Songs and Psalms\""},
-    "c2": {"name": "\"Twine Warnings and Tales From the North\""},
-    "c3": {"name": "\"Seek Not to Tread the Sly Fox's Path\""},
-    "c4": {"name": "\"Nor Yearn for the Great Bear's Might\""},
-    "c5": {"name": "\"If Truth May Be Subject to Witness\""},
-    "c6": {"name": "\"I Offer Blood and Tears to the Moonlight\""}
+    "passive1": { "name": "Light for the Frosty Night" },
+    "passive2": { "name": "Cleansing for the Spring" },
+    "passive3": { "name": "Moonsign Benediction: Nature's Chorus" },
+    "c1": { "name": "\"O Lips, Weave Me Songs and Psalms\"" },
+    "c2": { "name": "\"Twine Warnings and Tales From the North\"" },
+    "c3": { "name": "\"Seek Not to Tread the Sly Fox's Path\"" },
+    "c4": { "name": "\"Nor Yearn for the Great Bear's Might\"" },
+    "c5": { "name": "\"If Truth May Be Subject to Witness\"" },
+    "c6": { "name": "\"I Offer Blood and Tears to the Moonlight\"" }
   },
   "flins": {
     "name": "Flins",
@@ -5499,15 +5253,15 @@
         "Thunderous Symphony Energy Cost"
       ]
     },
-    "passive1": {"name": "Symphony of Winter"},
-    "passive2": {"name": "Whispering Flame"},
-    "passive3": {"name": "Moonsign Benediction: Old World Secrets"},
-    "c1": {"name": "Part the Veil of Snow"},
-    "c2": {"name": "The Devil's Wall"},
-    "c3": {"name": "Stranger in the Night"},
-    "c4": {"name": "Night on Bald Mountain"},
-    "c5": {"name": "Exile's Shadow"},
-    "c6": {"name": "Songs and Dances of Death"}
+    "passive1": { "name": "Symphony of Winter" },
+    "passive2": { "name": "Whispering Flame" },
+    "passive3": { "name": "Moonsign Benediction: Old World Secrets" },
+    "c1": { "name": "Part the Veil of Snow" },
+    "c2": { "name": "The Devil's Wall" },
+    "c3": { "name": "Stranger in the Night" },
+    "c4": { "name": "Night on Bald Mountain" },
+    "c5": { "name": "Exile's Shadow" },
+    "c6": { "name": "Songs and Dances of Death" }
   },
   "aino": {
     "name": "Aino",
@@ -5534,15 +5288,15 @@
       "name": "Precision Hydronic Cooler",
       "params": ["Water Ball DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Modular Efficiency Protocol"},
-    "passive2": {"name": "Structured Power Booster"},
-    "passive3": {"name": "Moonsign Benediction: Force Limit Analysis"},
-    "c1": {"name": "The Theory of Ash—Field Equilibrium"},
-    "c2": {"name": "The Principle of Transference in Gear Differentials"},
-    "c3": {"name": "Cake and the Art of Mechanism Repair"},
-    "c4": {"name": "Butter and Cats and the Law of Energy Supply"},
-    "c5": {"name": "Perpetual Turbine of Metal and Light"},
-    "c6": {"name": "The Burden of Creative Genius"}
+    "passive1": { "name": "Modular Efficiency Protocol" },
+    "passive2": { "name": "Structured Power Booster" },
+    "passive3": { "name": "Moonsign Benediction: Force Limit Analysis" },
+    "c1": { "name": "The Theory of Ash—Field Equilibrium" },
+    "c2": { "name": "The Principle of Transference in Gear Differentials" },
+    "c3": { "name": "Cake and the Art of Mechanism Repair" },
+    "c4": { "name": "Butter and Cats and the Law of Energy Supply" },
+    "c5": { "name": "Perpetual Turbine of Metal and Light" },
+    "c6": { "name": "The Burden of Creative Genius" }
   },
   "nefer": {
     "name": "Nefer",
@@ -5591,15 +5345,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "A Wager of Moonlight"},
-    "passive2": {"name": "Daughter of the Dust and Sand"},
-    "passive3": {"name": "Moonsign Benediction: Dusklit Eaves"},
-    "c1": {"name": "Planning Breeds Success"},
-    "c2": {"name": "Observation Feeds Strategy"},
-    "c3": {"name": "Deceit Cloaks the Truth"},
-    "c4": {"name": "Delusion Ensnares Reason"},
-    "c5": {"name": "Opportunity Hides in the Margins"},
-    "c6": {"name": "Victory Flows from the Turning of Tides"}
+    "passive1": { "name": "A Wager of Moonlight" },
+    "passive2": { "name": "Daughter of the Dust and Sand" },
+    "passive3": { "name": "Moonsign Benediction: Dusklit Eaves" },
+    "c1": { "name": "Planning Breeds Success" },
+    "c2": { "name": "Observation Feeds Strategy" },
+    "c3": { "name": "Deceit Cloaks the Truth" },
+    "c4": { "name": "Delusion Ensnares Reason" },
+    "c5": { "name": "Opportunity Hides in the Margins" },
+    "c6": { "name": "Victory Flows from the Turning of Tides" }
   },
   "durin": {
     "name": "Durin",
@@ -5646,16 +5400,16 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Light Manifest of the Divine Calculus"},
-    "passive2": {"name": "Chaos Formed Like the Night"},
-    "passive3": {"name": "Echoes of the Surging Earth"},
-    "specialPassive": {"name": "Witch's Eve Rite: Ode to Ascension"},
-    "c1": {"name": "Adamah's Redemption"},
-    "c2": {"name": "Unground Visions"},
-    "c3": {"name": "Flame Mirror's Revelation"},
-    "c4": {"name": "Emanare's Source"},
-    "c5": {"name": "Scouring Flame's Sundering"},
-    "c6": {"name": "Dual Birth"}
+    "passive1": { "name": "Light Manifest of the Divine Calculus" },
+    "passive2": { "name": "Chaos Formed Like the Night" },
+    "passive3": { "name": "Echoes of the Surging Earth" },
+    "specialPassive": { "name": "Witch's Eve Rite: Ode to Ascension" },
+    "c1": { "name": "Adamah's Redemption" },
+    "c2": { "name": "Unground Visions" },
+    "c3": { "name": "Flame Mirror's Revelation" },
+    "c4": { "name": "Emanare's Source" },
+    "c5": { "name": "Scouring Flame's Sundering" },
+    "c6": { "name": "Dual Birth" }
   },
   "jahoda": {
     "name": "Jahoda",
@@ -5703,15 +5457,15 @@
         null
       ]
     },
-    "passive1": {"name": "Plan to Get Paid"},
-    "passive2": {"name": "Sweet Berry Bounty"},
-    "passive3": {"name": "Moonsign Benediction: Rooftop Dash"},
-    "c1": {"name": "One More Flask!"},
-    "c2": {"name": "Rogue's Quick Thinking"},
-    "c3": {"name": "Desperate Gamble"},
-    "c4": {"name": "Wild Berry Amid the Dust"},
-    "c5": {"name": "The Greatest Treasure"},
-    "c6": {"name": "The Littlest Luck"}
+    "passive1": { "name": "Plan to Get Paid" },
+    "passive2": { "name": "Sweet Berry Bounty" },
+    "passive3": { "name": "Moonsign Benediction: Rooftop Dash" },
+    "c1": { "name": "One More Flask!" },
+    "c2": { "name": "Rogue's Quick Thinking" },
+    "c3": { "name": "Desperate Gamble" },
+    "c4": { "name": "Wild Berry Amid the Dust" },
+    "c5": { "name": "The Greatest Treasure" },
+    "c6": { "name": "The Littlest Luck" }
   },
   "columbina": {
     "name": "Columbina",
@@ -5754,15 +5508,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Lunacy's Lure"},
-    "passive2": {"name": "Law of the New Moon"},
-    "passive3": {"name": "Moonsign Benediction: Moonlight, Lent Unto You"},
-    "c1": {"name": "Radiance Over Blossoms and Peaks"},
-    "c2": {"name": "Not in Lone Splendor"},
-    "c3": {"name": "Dreamlike Glow Across Tranquil Waters"},
-    "c4": {"name": "Cloudveiled Ridges in Floral Mists"},
-    "c5": {"name": "Silence Tending One Lone Song"},
-    "c6": {"name": "Through Darkness Led by Moonlight"}
+    "passive1": { "name": "Lunacy's Lure" },
+    "passive2": { "name": "Law of the New Moon" },
+    "passive3": { "name": "Moonsign Benediction: Moonlight, Lent Unto You" },
+    "c1": { "name": "Radiance Over Blossoms and Peaks" },
+    "c2": { "name": "Not in Lone Splendor" },
+    "c3": { "name": "Dreamlike Glow Across Tranquil Waters" },
+    "c4": { "name": "Cloudveiled Ridges in Floral Mists" },
+    "c5": { "name": "Silence Tending One Lone Song" },
+    "c6": { "name": "Through Darkness Led by Moonlight" }
   },
   "zibai": {
     "name": "Zibai",
@@ -5803,15 +5557,15 @@
       "name": "Tri-Sphere Eminence",
       "params": ["Skill 1-Hit DMG", "Skill 2-Hit DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "The Selenic Adeptus Descends"},
-    "passive2": {"name": "Layered Peaks Pierce the Clouds"},
-    "passive3": {"name": "Moonsign Benediction: The Coursing Sun and Moon"},
-    "c1": {"name": "Burst Forth With Vigor, But Enter in Silence"},
-    "c2": {"name": "At Birth Are Souls Born, and in Death Leave But Husks"},
-    "c3": {"name": "Free From Constraints and Worldly Ties"},
-    "c4": {"name": "The Spirit Passes, Then Form Follows"},
-    "c5": {"name": "Perceive the Worthless and Debate It Not"},
-    "c6": {"name": "The World, A Journey in Passing"}
+    "passive1": { "name": "The Selenic Adeptus Descends" },
+    "passive2": { "name": "Layered Peaks Pierce the Clouds" },
+    "passive3": { "name": "Moonsign Benediction: The Coursing Sun and Moon" },
+    "c1": { "name": "Burst Forth With Vigor, But Enter in Silence" },
+    "c2": { "name": "At Birth Are Souls Born, and in Death Leave But Husks" },
+    "c3": { "name": "Free From Constraints and Worldly Ties" },
+    "c4": { "name": "The Spirit Passes, Then Form Follows" },
+    "c5": { "name": "Perceive the Worthless and Debate It Not" },
+    "c6": { "name": "The World, A Journey in Passing" }
   },
   "illuga": {
     "name": "Illuga",
@@ -5854,15 +5608,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Torchforger's Covenant"},
-    "passive2": {"name": "Demonhunter's Dusk"},
-    "passive3": {"name": "Moonsign Benediction: Unwithering in Winter"},
-    "c1": {"name": "Vigilant Sentinel"},
-    "c2": {"name": "Elk With Fanged Antlers"},
-    "c3": {"name": "Earthshaking Maw"},
-    "c4": {"name": "Solarhunting Wolf"},
-    "c5": {"name": "Hurricane Steed"},
-    "c6": {"name": "Nightmare Orioles"}
+    "passive1": { "name": "Torchforger's Covenant" },
+    "passive2": { "name": "Demonhunter's Dusk" },
+    "passive3": { "name": "Moonsign Benediction: Unwithering in Winter" },
+    "c1": { "name": "Vigilant Sentinel" },
+    "c2": { "name": "Elk With Fanged Antlers" },
+    "c3": { "name": "Earthshaking Maw" },
+    "c4": { "name": "Solarhunting Wolf" },
+    "c5": { "name": "Hurricane Steed" },
+    "c6": { "name": "Nightmare Orioles" }
   },
   "varka": {
     "name": "Varka",
@@ -5915,22 +5669,22 @@
       "name": "Northwind Avatar",
       "params": ["Skill 1-Hit DMG", "Skill 2-Hit DMG", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Dawn Wind's March"},
-    "passive2": {"name": "Wind's Vanguard"},
-    "passive3": {"name": "Homebound Wind's Paean"},
-    "specialPassive": {"name": "Witch's Eve Rite: Dawn's Return"},
+    "passive1": { "name": "Dawn Wind's March" },
+    "passive2": { "name": "Wind's Vanguard" },
+    "passive3": { "name": "Homebound Wind's Paean" },
+    "specialPassive": { "name": "Witch's Eve Rite: Dawn's Return" },
     "c1": {
       "name": "\"Come, Friend, Let Us Dance Beneath the Moon's Soft Glow\""
     },
-    "c2": {"name": "\"When Dawn Breaks, Our Journey Shall Take Flight\""},
+    "c2": { "name": "\"When Dawn Breaks, Our Journey Shall Take Flight\"" },
     "c3": {
       "name": "\"O Friend, Quaff Not the Bitter Wine That Brings Tears of Woe\""
     },
-    "c4": {"name": "\"For None May Take From Us Our Freedom of Song\""},
+    "c4": { "name": "\"For None May Take From Us Our Freedom of Song\"" },
     "c5": {
       "name": "\"Fill High the Cup With Fine Wine, for Tyrants Come and Go\""
     },
-    "c6": {"name": "\"Beloved Mondstadt, Steadfast You Shall Shine\""}
+    "c6": { "name": "\"Beloved Mondstadt, Steadfast You Shall Shine\"" }
   },
   "lohen": {
     "name": "Lohen",
@@ -5976,23 +5730,18 @@
     },
     "burst": {
       "name": "Manifest Judgment",
-      "params": [
-        "Skill DMG",
-        "DMG Increase From Will to Win",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Skill DMG", "DMG Increase From Will to Win", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Moratorium on Questioning"},
-    "passive2": {"name": "Flippant Masterpiece"},
-    "passive3": {"name": "When the Mood Strikes"},
-    "specialPassive": {"name": "Witch's Eve Rite: Unhealing Thorn"},
-    "c1": {"name": "O Breezes, That So Oft Bear Sorrowful Lament"},
-    "c2": {"name": "In Flight, I Strike Whatever Flies"},
-    "c3": {"name": "Only the Spear That Wounds Can Heal"},
-    "c4": {"name": "Radiant Love, Laughing Death"},
-    "c5": {"name": "Never Ask, Nor Trouble You to Know"},
-    "c6": {"name": "To Drown, to Sink, Unconscious — Supreme Joy"}
+    "passive1": { "name": "Moratorium on Questioning" },
+    "passive2": { "name": "Flippant Masterpiece" },
+    "passive3": { "name": "When the Mood Strikes" },
+    "specialPassive": { "name": "Witch's Eve Rite: Unhealing Thorn" },
+    "c1": { "name": "O Breezes, That So Oft Bear Sorrowful Lament" },
+    "c2": { "name": "In Flight, I Strike Whatever Flies" },
+    "c3": { "name": "Only the Spear That Wounds Can Heal" },
+    "c4": { "name": "Radiant Love, Laughing Death" },
+    "c5": { "name": "Never Ask, Nor Trouble You to Know" },
+    "c6": { "name": "To Drown, to Sink, Unconscious — Supreme Joy" }
   },
   "linnea": {
     "name": "Linnea",
@@ -6031,15 +5780,15 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Field Observation Notes"},
-    "passive2": {"name": "Universal Naturalist Archive"},
-    "passive3": {"name": "Moonsign Benediction: Habitat Survey"},
-    "c1": {"name": "Provisional Classification"},
-    "c2": {"name": "Tidings of Joy and Sorrow"},
-    "c3": {"name": "Eventful Log Page"},
-    "c4": {"name": "Expert Instinct"},
-    "c5": {"name": "Fairyland's Farewell Gift"},
-    "c6": {"name": "Golden Beagle's Dream"}
+    "passive1": { "name": "Field Observation Notes" },
+    "passive2": { "name": "Universal Naturalist Archive" },
+    "passive3": { "name": "Moonsign Benediction: Habitat Survey" },
+    "c1": { "name": "Provisional Classification" },
+    "c2": { "name": "Tidings of Joy and Sorrow" },
+    "c3": { "name": "Eventful Log Page" },
+    "c4": { "name": "Expert Instinct" },
+    "c5": { "name": "Fairyland's Farewell Gift" },
+    "c6": { "name": "Golden Beagle's Dream" }
   },
   "nicole": {
     "name": "Nicole",
@@ -6080,18 +5829,18 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Methexis"},
-    "passive2": {"name": "Philokalia"},
-    "passive3": {"name": "Nepsis"},
-    "specialPassive": {"name": "Witch's Eve Rite: Light in the Darkness"},
-    "c1": {"name": "\"Do Not Be Afraid, Child Who Is Loved\""},
+    "passive1": { "name": "Methexis" },
+    "passive2": { "name": "Philokalia" },
+    "passive3": { "name": "Nepsis" },
+    "specialPassive": { "name": "Witch's Eve Rite: Light in the Darkness" },
+    "c1": { "name": "\"Do Not Be Afraid, Child Who Is Loved\"" },
     "c2": {
       "name": "\"I Will Guide You and Show You the Path You Should Tread\""
     },
-    "c3": {"name": "\"A Lamp by Your Side, A Light to Shine the Way\""},
-    "c4": {"name": "\"Whether Left or Right, No Matter Which Way You Turn\""},
-    "c5": {"name": "\"You Will Hear My Voice Beside You\""},
-    "c6": {"name": "\"This Is the Path, Walk It Without Delay\""}
+    "c3": { "name": "\"A Lamp by Your Side, A Light to Shine the Way\"" },
+    "c4": { "name": "\"Whether Left or Right, No Matter Which Way You Turn\"" },
+    "c5": { "name": "\"You Will Hear My Voice Beside You\"" },
+    "c6": { "name": "\"This Is the Path, Walk It Without Delay\"" }
   },
   "prune": {
     "name": "Prune",
@@ -6126,11 +5875,11 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Verdict and Punishment"},
-    "passive2": {"name": "Tolling Synchronicity"},
-    "passive3": {"name": "Tinker-Tink, Clank, and Bang!"},
-    "specialPassive": {"name": "Witch's Eve Rite: Witchseeker's Vow"},
-    "c1": {"name": "With a Vow to Rescue, the Journey Begins"},
+    "passive1": { "name": "Verdict and Punishment" },
+    "passive2": { "name": "Tolling Synchronicity" },
+    "passive3": { "name": "Tinker-Tink, Clank, and Bang!" },
+    "specialPassive": { "name": "Witch's Eve Rite: Witchseeker's Vow" },
+    "c1": { "name": "With a Vow to Rescue, the Journey Begins" },
     "c2": {
       "name": "Useful for Cleaning Messy Baggage, Elemental Powers Are Indeed"
     },
@@ -6140,8 +5889,8 @@
     "c4": {
       "name": "Looking Back Following the Wind, One's Shadow Still Halved"
     },
-    "c5": {"name": "100 Defeats? No Problem, Tomorrow, We Go Again"},
-    "c6": {"name": "And That's the Story! Share It With Your Friends!"}
+    "c5": { "name": "100 Defeats? No Problem, Tomorrow, We Go Again" },
+    "c6": { "name": "And That's the Story! Share It With Your Friends!" }
   },
   "sandrone": {
     "name": "Sandrone",
@@ -6181,15 +5930,15 @@
         "Convective Inhibition Ray Stellar Swirl DMG"
       ]
     },
-    "passive1": {"name": "Eternal Speculation Engine"},
-    "passive2": {"name": "A Lady's Code of Conduct"},
-    "passive3": {"name": "Stellar Jubilee: Light of Rationalisme"},
-    "c1": {"name": "Morrow After the Golden Dusk"},
-    "c2": {"name": "An Heiress Gazed Into the Looking-Glass"},
-    "c3": {"name": "Refuse the Wake of Dusk, the Moonlit Yoke"},
-    "c4": {"name": "In Knowledge Lies the World's True Ground"},
-    "c5": {"name": "Of All Beside, She Takes No Part"},
-    "c6": {"name": "Narcissus Wakes, Her Eyes Upon the Dawn"}
+    "passive1": { "name": "Eternal Speculation Engine" },
+    "passive2": { "name": "A Lady's Code of Conduct" },
+    "passive3": { "name": "Stellar Jubilee: Light of Rationalisme" },
+    "c1": { "name": "Morrow After the Golden Dusk" },
+    "c2": { "name": "An Heiress Gazed Into the Looking-Glass" },
+    "c3": { "name": "Refuse the Wake of Dusk, the Moonlit Yoke" },
+    "c4": { "name": "In Knowledge Lies the World's True Ground" },
+    "c5": { "name": "Of All Beside, She Takes No Part" },
+    "c6": { "name": "Narcissus Wakes, Her Eyes Upon the Dawn" }
   },
   "alyosha": {
     "name": "Alyosha",
@@ -6221,23 +5970,17 @@
     },
     "burst": {
       "name": "Hunter's Advance",
-      "params": [
-        "Fulgurite Hunting Field DMG",
-        "Tugarin DMG",
-        "Duration",
-        "CD",
-        "Energy Cost"
-      ]
+      "params": ["Fulgurite Hunting Field DMG", "Tugarin DMG", "Duration", "CD", "Energy Cost"]
     },
-    "passive1": {"name": "Awakened by the Baying Hounds"},
-    "passive2": {"name": "Suffer the Winter Wheat Will"},
-    "passive3": {"name": "Into the Fray"},
-    "c1": {"name": "Frostvale Thunderclap"},
-    "c2": {"name": "Howl From Afar"},
-    "c3": {"name": "Friendly Call"},
-    "c4": {"name": "Harvest the Spoils"},
-    "c5": {"name": "When the Nightbird Falls Silent"},
-    "c6": {"name": "Standard Reclaimed"}
+    "passive1": { "name": "Awakened by the Baying Hounds" },
+    "passive2": { "name": "Suffer the Winter Wheat Will" },
+    "passive3": { "name": "Into the Fray" },
+    "c1": { "name": "Frostvale Thunderclap" },
+    "c2": { "name": "Howl From Afar" },
+    "c3": { "name": "Friendly Call" },
+    "c4": { "name": "Harvest the Spoils" },
+    "c5": { "name": "When the Nightbird Falls Silent" },
+    "c6": { "name": "Standard Reclaimed" }
   },
   "odette": {
     "name": "Odette",
@@ -6287,18 +6030,18 @@
         "Energy Cost"
       ]
     },
-    "passive1": {"name": "Spring Rite of the Chosen One"},
-    "passive2": {"name": "Pathetique of Pateticheskaya"},
-    "passive3": {"name": "Stellar Jubilee: Dance of Aurore"},
-    "c1": {"name": "\"On This Danceless Morn, She Gazes at Her Reflection\""},
+    "passive1": { "name": "Spring Rite of the Chosen One" },
+    "passive2": { "name": "Pathetique of Pateticheskaya" },
+    "passive3": { "name": "Stellar Jubilee: Dance of Aurore" },
+    "c1": { "name": "\"On This Danceless Morn, She Gazes at Her Reflection\"" },
     "c2": {
       "name": "\"I Must See the Snow Swan's Unseen Dream for Myself, She Thought\""
     },
     "c3": {
       "name": "\"I'll Chase the Shouting Wind Along, Climbing Alone As I Go\""
     },
-    "c4": {"name": "\"Up, Up the Long, Delirious, Burning Blue\""},
-    "c5": {"name": "\"Oh! I Have Slipped the Surly Bonds of Earth\""},
-    "c6": {"name": "\"Put Out My Hand, and Touched the Face of the Divine\""}
+    "c4": { "name": "\"Up, Up the Long, Delirious, Burning Blue\"" },
+    "c5": { "name": "\"Oh! I Have Slipped the Surly Bonds of Earth\"" },
+    "c6": { "name": "\"Put Out My Hand, and Touched the Face of the Divine\"" }
   }
 }

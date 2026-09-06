@@ -107,7 +107,7 @@ export type Reaction = HitReaction | TransformativeReaction | SpecialReaction;
 
 export type SpecialReactionMode = "direct" | "indirect";
 
-export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
+export type ComparisonOperator = "<" | "<=" | "==" | "!=" | ">=" | ">";
 
 // ============================================================================
 // 2. Value expressions
@@ -133,100 +133,137 @@ export type ComparisonOperator = "<" | "<=" | "==" | ">=" | ">";
  */
 export type CharacterSubject = "effect-owner" | "damage-owner";
 
-export type ConstantValue = {
-  type: "constant";
-  value: number;
-};
-
-export type ConstantFactor = {
-  type: "constant";
-  value: number;
-};
-
-export type StatFactor = {
+export type StatExpression = {
   type: "stat";
   subject: CharacterSubject;
   stat: CharacterStatKey;
   nonExtra?: true;
-  baseline?: number;
 };
 
-export type InputFactor = {
-  type: "input";
+export type NumberInputExpression = {
+  type: "number-input";
   key: string;
 };
 
-export type TalentFactor = {
-  type: "talent";
+export type ToggleInputExpression = {
+  type: "toggle-input";
+  key: string;
+};
+
+export type SelectedInputExpression = {
+  type: "selected-input";
+  key: string;
+};
+
+export type ConstellationExpression = {
+  type: "constellation";
+  subject: CharacterSubject;
+};
+
+export type TalentLevelExpression = {
+  type: "talent-level";
   subject: CharacterSubject;
   talent: TalentKey;
-  values: readonly number[];
 };
 
-export type RefinementFactor = {
+export type RefinementExpression = {
   type: "refinement";
   subject: CharacterSubject;
-  values: readonly number[];
 };
 
-export type ValueFactor =
-  ConstantFactor | StatFactor | InputFactor | TalentFactor | RefinementFactor;
+export type SumExpression = {
+  type: "sum";
+  values: readonly NumericExpression[];
+};
 
-export type ProductValue = {
+export type ProductExpression = {
   type: "product";
-  factors: readonly ValueFactor[];
+  values: readonly NumericExpression[];
 };
 
-export type InputLookupValue = {
-  type: "input-lookup";
-  key: string;
-  values: Readonly<Record<number, ValueExpression>>;
+export type MinExpression = {
+  type: "min";
+  values: readonly NumericExpression[];
 };
 
-export type StackedValue = {
-  type: "stacked";
-  key: string;
-  valuePerStack: ValueExpression;
+export type MaxExpression = {
+  type: "max";
+  values: readonly NumericExpression[];
 };
 
-export type InputBranchCase = {
+export type ComparisonExpression =
+  NumericExpression | ToggleInputExpression | SelectedInputExpression | boolean | string;
+
+export type BranchExpression<T> = {
+  type: "branch";
+  left: ComparisonExpression;
   operator: ComparisonOperator;
-  value: number;
-  result: ValueExpression;
+  right: ComparisonExpression;
+  pass: T;
+  fail: T;
 };
 
-export type InputBranchValue = {
-  type: "input-branch";
-  key: string;
-  cases: readonly InputBranchCase[];
-};
-
-export type CappedValue = {
-  type: "capped";
-  value: ValueExpression;
-  maximum: ValueExpression;
-};
-
-export type ValueExpression =
-  ConstantValue | ProductValue | InputLookupValue | StackedValue | InputBranchValue | CappedValue;
-
-// ============================================================================
-// 3. Conditions
-// ============================================================================
-
-export type InputToggleCondition = {
-  type: "input-toggle";
-  key: string;
-};
-
-export type InputComparisonCondition = {
-  type: "input-comparison";
-  key: string;
+export interface NumericBranchExpression {
+  type: "branch";
+  left: ComparisonExpression;
   operator: ComparisonOperator;
-  value: number;
+  right: ComparisonExpression;
+  pass: NumericExpression;
+  fail: NumericExpression;
+}
+
+export type LookupKeyExpression = NumericExpression | SelectedInputExpression;
+
+export type NumericLookupExpression = {
+  type: "lookup";
+  key: LookupKeyExpression;
+  values: Readonly<Record<string, NumericExpression>>;
+  fallback: NumericExpression;
 };
 
-export type Condition = InputToggleCondition | InputComparisonCondition;
+export type AtExpression = {
+  type: "at";
+  values: readonly number[];
+  index: NumericExpression;
+};
+
+export type NumericExpression =
+  | number
+  | StatExpression
+  | NumberInputExpression
+  | ConstellationExpression
+  | TalentLevelExpression
+  | RefinementExpression
+  | SumExpression
+  | ProductExpression
+  | MinExpression
+  | MaxExpression
+  | NumericBranchExpression
+  | NumericLookupExpression
+  | AtExpression;
+
+export interface ElementBranchExpression {
+  type: "branch";
+  left: ComparisonExpression;
+  operator: ComparisonOperator;
+  right: ComparisonExpression;
+  pass: ElementExpression;
+  fail: ElementExpression;
+}
+
+export type ElementLookupExpression = {
+  type: "lookup";
+  key: LookupKeyExpression;
+  values: Readonly<Record<string, ElementExpression>>;
+  fallback: ElementExpression;
+};
+
+export type ElementExpression =
+  | DamageElement
+  | undefined
+  | SelectedInputExpression
+  | ElementBranchExpression
+  | ElementLookupExpression;
 
 // ============================================================================
 // 4. Attack definitions
@@ -234,7 +271,7 @@ export type Condition = InputToggleCondition | InputComparisonCondition;
 
 export type BaseDamageScaling = {
   stat: MotionValueStatKey;
-  multiplier: ValueExpression;
+  multiplier: NumericExpression;
 };
 
 export type StandardDamageFormula = {
@@ -265,8 +302,8 @@ export type AttackDefinition = {
   category: AttackCategory | null;
   damageFormula: AttackDamageFormula;
   baseDamageScalings: readonly BaseDamageScaling[];
-  baseDamageMultiplier?: ValueExpression;
-  additiveBaseDamage?: ValueExpression;
+  baseDamageMultiplier?: NumericExpression;
+  additiveBaseDamage?: NumericExpression;
   minConstellation?: number;
   hitOffsets?: readonly number[];
 };
@@ -347,11 +384,9 @@ export type Contribution = {
   label?: string;
 
   target: ContributionTarget;
-  value: ValueExpression;
+  value: NumericExpression;
   extra?: true;
-  condition?: Condition;
   appliesTo?: Applicability;
-  minConstellation?: number;
 };
 
 // ============================================================================
@@ -359,11 +394,9 @@ export type Contribution = {
 // ============================================================================
 
 export type ElementOverride = {
-  element: DamageElement;
+  element: ElementExpression;
   nonOverridable?: true;
   appliesTo?: AttackApplicability;
-  condition?: Condition;
-  minConstellation?: number;
 };
 
 // ============================================================================
@@ -396,7 +429,21 @@ export type NumericInputDefinition = {
   defaultValue?: number;
 };
 
-export type EffectInputDefinition = ToggleInputDefinition | NumericInputDefinition;
+export type SelectInputOption = {
+  value: string;
+  label: string;
+};
+
+export type SelectInputDefinition = {
+  type: "select";
+  key: string;
+  label: string;
+  options: readonly SelectInputOption[];
+  defaultValue?: string;
+};
+
+export type EffectInputDefinition =
+  ToggleInputDefinition | NumericInputDefinition | SelectInputDefinition;
 
 export type EffectDefinition = {
   id: string;
@@ -423,7 +470,7 @@ export type EnemyState = {
 // 14. Runtime identities and value-resolution context
 // ============================================================================
 
-export type InputValue = boolean | number;
+export type InputValue = boolean | number | string;
 export type InputState = Readonly<Record<string, InputValue>>;
 export type EffectInputState = InputState;
 export type AttackInputState = InputState;
@@ -459,7 +506,7 @@ export type StatResolutionContext = {
 };
 
 /**
- * Bindings used while resolving ValueExpressions.
+ * Bindings used while resolving NumericExpressions and ElementExpressions.
  *
  * This removes the old assumption that `context.character` is always both:
  * - the owner of the effect

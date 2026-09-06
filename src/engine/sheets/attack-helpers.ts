@@ -5,8 +5,8 @@ import type {
   AttackCategory,
   AttackDamageFormula,
   AttackDefinition,
+  NumericExpression,
   TalentKey,
-  ValueExpression,
 } from "@/engine/types/core";
 
 import type { PlungeParams, TalentParam } from "./talent-params";
@@ -16,8 +16,8 @@ export type AttackOptions = {
   category?: AttackCategory;
   element?: DamageElement;
   damageFormula?: AttackDamageFormula;
-  baseDamageMultiplier?: ValueExpression;
-  additiveBaseDamage?: ValueExpression;
+  baseDamageMultiplier?: NumericExpression;
+  additiveBaseDamage?: NumericExpression;
   minConstellation?: number;
   hitOffsets?: readonly number[];
 };
