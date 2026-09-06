@@ -1,0 +1,11 @@
+:root {
+  font-family: "HyWenHei", system-ui, sans-serif;
+
+  --element-anemo: oklch(0.905 0.0911 160.86);
+  --element-geo: oklch(0.8814 0.1371 93.73);
+  --element-electro: oklch(0.8496 0.0968 307.85);
+  --element-dendro: oklch(0.8653 0.2112 126.41);
+  --element-hydro: oklch(0.8533 0.1422 207.92);
+  --element-pyro: oklch(0.8017 0.1246 53.12);
+  --element-cryo: oklch(0.934 0.0933 197.34);
+}

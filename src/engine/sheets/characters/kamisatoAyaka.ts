@@ -86,13 +86,11 @@ const attacks = [
   atk.burst("burst_bloom", dm.burst.bloom),
 
   atk.burst("c2_cutting", dm.burst.cutting, {
-    name: `${text.c2.name} Cutting DMG`,
     baseDamageMultiplier: constant(dm.c2.damageMultiplier),
     minConstellation: 2,
     hitOffsets: burstCutOffsets.flatMap((offset) => [offset, offset]),
   }),
   atk.burst("c2_bloom", dm.burst.bloom, {
-    name: `${text.c2.name} Bloom DMG`,
     baseDamageMultiplier: constant(dm.c2.damageMultiplier),
     minConstellation: 2,
     hitOffsets: [0, 0],

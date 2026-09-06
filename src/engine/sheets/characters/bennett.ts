@@ -54,7 +54,7 @@ const dm = {
     er: params.c2[1],
   },
   c4: {
-    dmg: params.c4[0],
+    dmgMult: params.c4[0],
   },
   c6: {
     pyroDmgBonus: params.c6[0],
@@ -85,7 +85,7 @@ const attacks = [
     category: "skill",
     damageFormula: { type: "standard" },
     baseDamageScalings: [talentDamageScaling("atk", "skill", dm.skill.hold1_2.value)],
-    baseDamageMultiplier: constant(dm.c4.dmg),
+    baseDamageMultiplier: constant(dm.c4.dmgMult),
     minConstellation: 4,
   },
 ] as const satisfies readonly AttackDefinition[];
