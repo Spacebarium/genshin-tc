@@ -1,9 +1,7 @@
-import { DAMAGE_ELEMENTS, type DamageElement } from "@/engine/constants/elements";
 import type {
   CharacterState,
   CharacterSubject,
   ComparisonExpression,
-  ElementExpression,
   LookupKeyExpression,
   NumericExpression,
   ValueResolutionContext,
@@ -126,42 +124,6 @@ export function resolveValue(
         throw new Error(`Invalid parameter array index: ${index}`);
       }
       return value;
-    }
-  }
-  return assertNever(expression);
-}
-
-function isDamageElement(value: string): value is DamageElement {
-  return (DAMAGE_ELEMENTS as readonly string[]).includes(value);
-}
-
-export function resolveElement(
-  expression: ElementExpression,
-  context: ValueResolutionContext,
-): DamageElement | undefined {
-  if (expression === undefined) return undefined;
-  if (typeof expression === "string") {
-    if (!isDamageElement(expression)) throw new Error(`Invalid damage element: ${expression}`);
-    return expression;
-  }
-
-  switch (expression.type) {
-    case "selected-input": {
-      const value = resolveSelectedInput(expression.key, context);
-      if (!isDamageElement(value)) throw new Error(`Invalid damage element: ${value}`);
-      return value;
-    }
-    case "branch": {
-      const passes = compare(
-        resolveComparison(expression.left, context),
-        expression.operator,
-        resolveComparison(expression.right, context),
-      );
-      return resolveElement(passes ? expression.pass : expression.fail, context);
-    }
-    case "lookup": {
-      const key = resolveLookupKey(expression.key, context);
-      return resolveElement(expression.values[key] ?? expression.fallback, context);
     }
   }
   return assertNever(expression);

@@ -194,15 +194,6 @@ export type MaxExpression = {
 export type ComparisonExpression =
   NumericExpression | ToggleInputExpression | SelectedInputExpression | boolean | string;
 
-export type BranchExpression<T> = {
-  type: "branch";
-  left: ComparisonExpression;
-  operator: ComparisonOperator;
-  right: ComparisonExpression;
-  pass: T;
-  fail: T;
-};
-
 export interface NumericBranchExpression {
   type: "branch";
   left: ComparisonExpression;
@@ -241,29 +232,6 @@ export type NumericExpression =
   | NumericBranchExpression
   | NumericLookupExpression
   | AtExpression;
-
-export interface ElementBranchExpression {
-  type: "branch";
-  left: ComparisonExpression;
-  operator: ComparisonOperator;
-  right: ComparisonExpression;
-  pass: ElementExpression;
-  fail: ElementExpression;
-}
-
-export type ElementLookupExpression = {
-  type: "lookup";
-  key: LookupKeyExpression;
-  values: Readonly<Record<string, ElementExpression>>;
-  fallback: ElementExpression;
-};
-
-export type ElementExpression =
-  | DamageElement
-  | undefined
-  | SelectedInputExpression
-  | ElementBranchExpression
-  | ElementLookupExpression;
 
 // ============================================================================
 // 4. Attack definitions
@@ -394,7 +362,8 @@ export type Contribution = {
 // ============================================================================
 
 export type ElementOverride = {
-  element: ElementExpression;
+  element: DamageElement;
+  minConstellation?: number;
   nonOverridable?: true;
   appliesTo?: AttackApplicability;
 };
@@ -451,7 +420,7 @@ export type EffectDefinition = {
   recipient: EffectRecipient;
   inputs?: readonly EffectInputDefinition[];
   contributions?: readonly Contribution[];
-  elementOverrides?: readonly ElementOverride[];
+  elementOverride?: ElementOverride;
   duration?: number; // defaulted and editable, until i make a proper effect duration system
   timing?: EffectTiming;
   minConstellation?: number;
@@ -506,7 +475,7 @@ export type StatResolutionContext = {
 };
 
 /**
- * Bindings used while resolving NumericExpressions and ElementExpressions.
+ * Bindings used while resolving NumericExpressions.
  *
  * This removes the old assumption that `context.character` is always both:
  * - the owner of the effect

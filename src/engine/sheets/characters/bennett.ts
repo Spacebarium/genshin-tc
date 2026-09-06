@@ -123,11 +123,10 @@ const effects = [
         value: gte(constellation("effect-owner"), 6, dm.c6.pyroDmgBonus),
       },
     ],
-    elementOverrides: [
-      {
-        element: gte(constellation("effect-owner"), 6, "pyro", undefined),
-      },
-    ],
+    elementOverride: {
+      element: "pyro",
+      minConstellation: 6,
+    },
     timing: {
       applicationInterval: 1,
       applicationOffset: 0,

@@ -1,7 +1,6 @@
 import { calculateAttackDamage, calculateDamage } from "@/engine/calculation/calculate-damage";
 import { isInfusibleAttack } from "@/engine/calculation/attack-element";
 import { matchesAttackApplicability } from "@/engine/calculation/matches-applicability";
-import { resolveElement } from "@/engine/calculation/resolve-value";
 import type { DamageElement } from "@/engine/constants/elements";
 import { meetsConstellationRequirement } from "@/engine/calculation/meets-constellation-requirement";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
@@ -184,40 +183,20 @@ function resolveActiveElementOverrides(
   owner: CharacterState,
 ): readonly ActiveElementOverride[] {
   const active: ActiveElementOverride[] = [];
-  const state = resolveScenarioStateAt(scenario, hit.at);
-  const damageOwner = findCharacter(state, owner.id);
-  const stats = createStatResolver(state, damageOwner);
 
   for (const period of scenario.effects) {
     const provider = findPeriodProvider(scenario, period);
     if (!receivesEffect(scenario, period, owner.id, hit.at, provider)) continue;
-    const periodElements = new Set<DamageElement>();
-    const effectOwner = provider === undefined ? undefined : findCharacter(state, provider.id);
+    const override = period.definition.elementOverride;
+    if (override === undefined) continue;
+    if (!meetsConstellationRequirement(override.minConstellation, provider)) continue;
+    if (!isApplicableElementOverride(override, hit, owner)) continue;
 
-    for (const override of period.definition.elementOverrides ?? []) {
-      if (!isApplicableElementOverride(override, hit, owner)) continue;
-
-      const element = resolveElement(override.element, {
-        effectOwner,
-        damageOwner,
-        inputs: period.inputs,
-        stats,
-      });
-      if (element === undefined) continue;
-
-      periodElements.add(element);
-      active.push({
-        effectPeriodId: period.id,
-        element,
-        nonOverridable: override.nonOverridable === true,
-      });
-    }
-
-    if (periodElements.size > 1) {
-      throw new Error(
-        `Effect period "${period.id}" produces multiple element overrides for attack "${hit.attack.definition.id}"`,
-      );
-    }
+    active.push({
+      effectPeriodId: period.id,
+      element: override.element,
+      nonOverridable: override.nonOverridable === true,
+    });
   }
 
   return active;
@@ -237,9 +216,8 @@ export function resolveAttackElement(
   if (forcedElements.length === 1) return forcedElements[0];
 
   const overridable = overrides.filter(({ nonOverridable }) => !nonOverridable);
-  const elements = [...new Set(overridable.map(({ element }) => element))];
-  if (elements.length === 0) return hit.attack.definition.element;
-  if (elements.length === 1) return elements[0];
+  if (overridable.length === 0) return hit.attack.definition.element;
+  if (overridable.length === 1) return overridable[0].element;
   if (hit.elementOverrideEffectId === null) return hit.attack.definition.element;
   if (hit.elementOverrideEffectId !== undefined) {
     const selected = overridable.find(

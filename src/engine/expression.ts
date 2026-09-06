@@ -1,13 +1,11 @@
 import type {
   AtExpression,
   BaseDamageScaling,
-  BranchExpression,
   CharacterStatKey,
   CharacterSubject,
+  ComparisonExpression,
+  ComparisonOperator,
   ConstellationExpression,
-  ElementBranchExpression,
-  ElementExpression,
-  ElementLookupExpression,
   LookupKeyExpression,
   MaxExpression,
   MinExpression,
@@ -73,13 +71,13 @@ export function max(...values: readonly NumericExpression[]): MaxExpression {
   return { type: "max", values };
 }
 
-function branch<T>(
-  left: BranchExpression<T>["left"],
-  operator: BranchExpression<T>["operator"],
-  right: BranchExpression<T>["right"],
-  pass: T,
-  fail: T,
-): BranchExpression<T> {
+function branch(
+  left: ComparisonExpression,
+  operator: ComparisonOperator,
+  right: ComparisonExpression,
+  pass: NumericExpression,
+  fail: NumericExpression,
+): NumericBranchExpression {
   return { type: "branch", left, operator, right, pass, fail };
 }
 
@@ -99,18 +97,12 @@ export function eq(
   fail?: NumericExpression,
 ): NumericBranchExpression;
 export function eq(
-  left: NumericExpression | DiscreteComparisonExpression,
-  right: NumericExpression | DiscreteComparisonExpression,
-  pass: ElementExpression,
-  fail: ElementExpression,
-): ElementBranchExpression;
-export function eq(
-  left: BranchExpression<NumericExpression | ElementExpression>["left"],
-  right: BranchExpression<NumericExpression | ElementExpression>["right"],
-  pass: NumericExpression | ElementExpression,
-  fail?: NumericExpression | ElementExpression,
-): BranchExpression<NumericExpression | ElementExpression> {
-  return branch(left, "==", right, pass, arguments.length >= 4 ? fail : 0);
+  left: ComparisonExpression,
+  right: ComparisonExpression,
+  pass: NumericExpression,
+  fail: NumericExpression = 0,
+): NumericBranchExpression {
+  return branch(left, "==", right, pass, fail);
 }
 
 export function neq(
@@ -126,50 +118,23 @@ export function neq(
   fail?: NumericExpression,
 ): NumericBranchExpression;
 export function neq(
-  left: NumericExpression | DiscreteComparisonExpression,
-  right: NumericExpression | DiscreteComparisonExpression,
-  pass: ElementExpression,
-  fail: ElementExpression,
-): ElementBranchExpression;
-export function neq(
-  left: BranchExpression<NumericExpression | ElementExpression>["left"],
-  right: BranchExpression<NumericExpression | ElementExpression>["right"],
-  pass: NumericExpression | ElementExpression,
-  fail?: NumericExpression | ElementExpression,
-): BranchExpression<NumericExpression | ElementExpression> {
-  return branch(left, "!=", right, pass, arguments.length >= 4 ? fail : 0);
+  left: ComparisonExpression,
+  right: ComparisonExpression,
+  pass: NumericExpression,
+  fail: NumericExpression = 0,
+): NumericBranchExpression {
+  return branch(left, "!=", right, pass, fail);
 }
 
-type OrderingHelper = {
-  (
-    left: NumericExpression,
-    right: NumericExpression,
-    pass: NumericExpression,
-    fail?: NumericExpression,
-  ): NumericBranchExpression;
-  (
-    left: NumericExpression,
-    right: NumericExpression,
-    pass: ElementExpression,
-    fail: ElementExpression,
-  ): ElementBranchExpression;
-};
+type OrderingHelper = (
+  left: NumericExpression,
+  right: NumericExpression,
+  pass: NumericExpression,
+  fail?: NumericExpression,
+) => NumericBranchExpression;
 
 function ordering(operator: "<" | "<=" | ">" | ">="): OrderingHelper {
-  return ((
-    ...args:
-      | [NumericExpression, NumericExpression, NumericExpression | ElementExpression]
-      | [
-          NumericExpression,
-          NumericExpression,
-          NumericExpression | ElementExpression,
-          NumericExpression | ElementExpression,
-        ]
-  ) => {
-    const [left, right, pass] = args;
-    const fail = args.length === 4 ? args[3] : 0;
-    return branch(left, operator, right, pass, fail);
-  }) as OrderingHelper;
+  return (left, right, pass, fail = 0) => branch(left, operator, right, pass, fail);
 }
 
 export const lt = ordering("<");
@@ -185,19 +150,8 @@ export function lookup(
   key: LookupKeyExpression,
   values: Readonly<Record<string, NumericExpression>>,
   fallback: NumericExpression,
-): NumericLookupExpression;
-export function lookup(
-  key: LookupKeyExpression,
-  values: Readonly<Record<string, ElementExpression>>,
-  fallback: ElementExpression,
-): ElementLookupExpression;
-export function lookup(
-  key: LookupKeyExpression,
-  values: Readonly<Record<string, NumericExpression | ElementExpression>>,
-  fallback: NumericExpression | ElementExpression,
-): NumericLookupExpression | ElementLookupExpression {
-  return { type: "lookup", key, values, fallback } as
-    NumericLookupExpression | ElementLookupExpression;
+): NumericLookupExpression {
+  return { type: "lookup", key, values, fallback };
 }
 
 export function talentDamageScaling(

@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { constellation, eq, gte, inputToggle } from "@/engine/expression";
+import type { DamageElement } from "@/engine/constants/elements";
+import { bennettSheet } from "@/engine/sheets/characters/bennett";
 import { makeCharacter } from "@/engine/testing/make-character";
-import type { Attack, CharacterState, EffectDefinition } from "@/engine/types/core";
+import type {
+  Attack,
+  CharacterState,
+  EffectDefinition,
+  ElementOverride,
+  WeaponType,
+} from "@/engine/types/core";
 
 import { resolveAttackElement, resolveScenarioStateAt } from "./scenario-calculation";
 import type { EffectPeriod, Hit, Scenario } from "./types";
@@ -25,20 +32,25 @@ function effect(id: string, definition: EffectDefinition, providerId = "provider
 
 function override(
   id: string,
-  element: "cryo" | "pyro" | "geo" | "anemo",
-  nonOverridable = false,
+  element: DamageElement,
+  options: Omit<ElementOverride, "element"> = {},
 ): EffectPeriod {
   return effect(id, {
     id: `${id}-definition`,
     name: id,
     recipient: "party",
-    elementOverrides: [{ element, ...(nonOverridable ? { nonOverridable: true as const } : {}) }],
+    elementOverride: { element, ...options },
   });
 }
 
-function setup(effects: readonly EffectPeriod[], selection?: string | null) {
-  const owner = makeCharacter("owner");
-  const provider = { ...makeCharacter("provider"), constellation: 6 };
+function setup(
+  effects: readonly EffectPeriod[],
+  selection?: string | null,
+  providerConstellation = 6,
+  ownerWeaponType: WeaponType = "sword",
+) {
+  const owner = { ...makeCharacter("owner"), weaponType: ownerWeaponType };
+  const provider = { ...makeCharacter("provider"), constellation: providerConstellation };
   const hit: Hit = {
     id: "hit",
     ownerId: owner.id,
@@ -62,22 +74,57 @@ function setup(effects: readonly EffectPeriod[], selection?: string | null) {
   return { scenario, hit, state };
 }
 
-function resolve(effects: readonly EffectPeriod[], selection?: string | null) {
-  const { scenario, hit, state } = setup(effects, selection);
+function resolve(
+  effects: readonly EffectPeriod[],
+  selection?: string | null,
+  providerConstellation = 6,
+  ownerWeaponType: WeaponType = "sword",
+) {
+  const { scenario, hit, state } = setup(
+    effects,
+    selection,
+    providerConstellation,
+    ownerWeaponType,
+  );
   return resolveAttackElement(scenario, hit, state);
 }
 
 describe("scenario attack element resolution", () => {
-  it("uses the intrinsic element without an applicable override", () => {
-    expect(resolve([])).toBe("physical");
+  it("uses a fixed overridable infusion", () => {
+    expect(resolve([override("cryo", "cryo")])).toBe("cryo");
   });
 
-  it("automatically resolves one or multiple same-element overrides", () => {
-    expect(resolve([override("cryo-1", "cryo")])).toBe("cryo");
-    expect(resolve([override("cryo-1", "cryo"), override("cryo-2", "cryo")])).toBe("cryo");
+  it("uses a fixed non-overridable conversion", () => {
+    expect(
+      resolve([override("geo", "geo", { nonOverridable: true })], undefined, 6, "catalyst"),
+    ).toBe("geo");
   });
 
-  it("requires a period selection for distinct overridable elements", () => {
+  it("gates an override by the provider's constellation", () => {
+    const c6 = override("c6", "pyro", { minConstellation: 6 });
+    expect(resolve([c6], undefined, 5)).toBe("physical");
+    expect(resolve([c6], undefined, 6)).toBe("pyro");
+  });
+
+  it("regresses Bennett C6 infusion gating", () => {
+    const field = effect("bennett-field", bennettSheet.effects[0]);
+    expect(resolve([field], undefined, 5)).toBe("physical");
+    expect(resolve([field], undefined, 6)).toBe("pyro");
+  });
+
+  it("filters overrides by attack applicability and active time", () => {
+    const skillOnly = override("skill-only", "cryo", {
+      appliesTo: { categories: ["skill"] },
+    });
+    const normalOnly = override("normal-only", "cryo", {
+      appliesTo: { categories: ["normal"] },
+    });
+    expect(resolve([skillOnly])).toBe("physical");
+    expect(resolve([normalOnly])).toBe("cryo");
+    expect(resolve([{ ...override("expired", "cryo"), endsAt: 5 }])).toBe("physical");
+  });
+
+  it("requires explicit selection between simultaneous overridable effects", () => {
     const effects = [override("cryo", "cryo"), override("pyro", "pyro")];
     expect(() => resolve(effects)).toThrow("multiple active element overrides");
     expect(resolve(effects, null)).toBe("physical");
@@ -86,44 +133,18 @@ describe("scenario attack element resolution", () => {
     expect(() => resolve(effects, "stale")).toThrow("multiple active element overrides");
   });
 
-  it("gives non-overridable elements precedence and rejects forced conflicts", () => {
-    expect(resolve([override("geo", "geo", true), override("cryo", "cryo")])).toBe("geo");
-    expect(() => resolve([override("geo", "geo", true), override("anemo", "anemo", true)])).toThrow(
-      "Conflicting non-overridable element overrides",
-    );
+  it("gives a non-overridable override precedence", () => {
+    expect(
+      resolve([override("geo", "geo", { nonOverridable: true }), override("cryo", "cryo")]),
+    ).toBe("geo");
   });
 
-  it("rejects multiple applicable elements from one period", () => {
-    const malformed = effect("bad", {
-      id: "bad-definition",
-      name: "bad",
-      recipient: "party",
-      elementOverrides: [{ element: "cryo" }, { element: "pyro" }],
-    });
-    expect(() => resolve([malformed])).toThrow("produces multiple element overrides");
-  });
-
-  it("uses expression gates, applicability, and live hit time", () => {
-    const gated = effect("gated", {
-      id: "gated-definition",
-      name: "gated",
-      recipient: "party",
-      inputs: [{ type: "toggle", key: "enabled", label: "Enabled" }],
-      elementOverrides: [
-        {
-          element: eq(
-            inputToggle("enabled"),
-            true,
-            gte(constellation("effect-owner"), 6, "cryo", undefined),
-            undefined,
-          ),
-          appliesTo: { attackIds: ["normal-1"], categories: ["normal"], formulas: ["standard"] },
-        },
-      ],
-    });
-    const enabled = { ...gated, inputs: { enabled: true } };
-    expect(resolve([enabled])).toBe("cryo");
-    expect(resolve([{ ...gated, inputs: { enabled: false } }])).toBe("physical");
-    expect(resolve([{ ...enabled, endsAt: 5 }])).toBe("physical");
+  it("rejects conflicting non-overridable overrides", () => {
+    expect(() =>
+      resolve([
+        override("geo", "geo", { nonOverridable: true }),
+        override("anemo", "anemo", { nonOverridable: true }),
+      ]),
+    ).toThrow("Conflicting non-overridable element overrides");
   });
 });

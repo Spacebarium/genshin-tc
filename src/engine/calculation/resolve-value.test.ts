@@ -29,7 +29,7 @@ import type {
   ValueResolutionContext,
 } from "@/engine/types/core";
 
-import { resolveElement, resolveValue } from "./resolve-value";
+import { resolveValue } from "./resolve-value";
 
 function makeContext(inputs: InputState = {}): ValueResolutionContext {
   const owner: CharacterState = {
@@ -154,27 +154,6 @@ describe("resolveValue", () => {
     context.effectOwner = undefined;
     expect(() => resolveValue(stat("effect-owner", "em"), context)).toThrow(
       '"effect-owner" cannot be resolved because this effect has no character owner',
-    );
-  });
-});
-
-describe("resolveElement", () => {
-  it("resolves literals, selected inputs, and lazy branches", () => {
-    const context = makeContext({ absorbed: "hydro" });
-    expect(resolveElement("pyro", context)).toBe("pyro");
-    expect(resolveElement(selected("absorbed"), context)).toBe("hydro");
-    expect(
-      resolveElement(lookup(selected("absorbed"), { hydro: "cryo" }, undefined), context),
-    ).toBe("cryo");
-    expect(resolveElement(gte(constellation("effect-owner"), 6, "pyro", undefined), context)).toBe(
-      undefined,
-    );
-  });
-
-  it("rejects an invalid final element", () => {
-    const context = makeContext({ absorbed: "invalid" });
-    expect(() => resolveElement(selected("absorbed"), context)).toThrow(
-      "Invalid damage element: invalid",
     );
   });
 });

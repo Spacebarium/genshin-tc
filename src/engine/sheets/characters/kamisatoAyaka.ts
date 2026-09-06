@@ -102,12 +102,10 @@ const effects = [
     name: text.sprint.name,
     recipient: "owner",
     duration: dm.sprint.infusionDuration,
-    elementOverrides: [
-      {
-        element: "cryo",
-        appliesTo: { categories: ["normal", "charged", "plunge"] },
-      },
-    ],
+    elementOverride: {
+      element: "cryo",
+      appliesTo: { categories: ["normal", "charged", "plunge"] },
+    },
   },
   {
     id: id("passive1"),

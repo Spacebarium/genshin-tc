@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveElement, resolveValue } from "@/engine/calculation/resolve-value";
+import { resolveValue } from "@/engine/calculation/resolve-value";
 import { bennettSheet } from "@/engine/sheets/characters/bennett";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type { CharacterState, ValueResolutionContext } from "@/engine/types/core";
@@ -29,14 +29,12 @@ describe("expression migration fixtures", () => {
     const field = bennettSheet.effects[0];
     const atkBonus = field.contributions[0].value;
     const pyroBonus = field.contributions[1].value;
-    const infusion = field.elementOverrides[0].element;
 
     expect(resolveValue(atkBonus, bennettContext(0))).toBeCloseTo(800 * 1.008);
     expect(resolveValue(atkBonus, bennettContext(1))).toBeCloseTo(800 * 1.208);
     expect(resolveValue(pyroBonus, bennettContext(5))).toBe(0);
     expect(resolveValue(pyroBonus, bennettContext(6))).toBe(0.15);
-    expect(resolveElement(infusion, bennettContext(5))).toBeUndefined();
-    expect(resolveElement(infusion, bennettContext(6))).toBe("pyro");
+    expect(field.elementOverride).toEqual({ element: "pyro", minConstellation: 6 });
   });
 
   // TODO(expression-migration): Add the Nahida C2 fixture when a Nahida sheet exists.
