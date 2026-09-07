@@ -37,7 +37,7 @@ function resolveDamageBonus(
   attackStatResolver: StatResolver,
 ): number {
   return (
-    attackStatResolver.read(attacker, "allDamageBonus") +
+    attackStatResolver.read(attacker, "commonDamageBonus") +
     attackStatResolver.read(attacker, getElementDamageBonusProperty(element)) +
     sumContributions(contributions, "damageBonus")
   );

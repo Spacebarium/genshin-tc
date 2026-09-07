@@ -45,7 +45,7 @@ export type CharacterStatComponent =
   | "healingBonus";
 
 export type CharacterDamageBonusKey =
-  | "allDamageBonus"
+  | "commonDamageBonus"
   | "physicalDamageBonus"
   | "anemoDamageBonus"
   | "cryoDamageBonus"

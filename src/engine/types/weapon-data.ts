@@ -1,4 +1,4 @@
-import type { CharacterPropertyKey } from "@/engine/types/core";
+import type { CharacterPropertyKey, WeaponType } from "@/engine/types/core";
 
 export type RefinementValues = readonly number[];
 
@@ -8,13 +8,11 @@ export type GeneratedWeaponSecondaryStat = {
   curve: readonly number[];
 };
 
-export type GeneratedWeaponRefinement = {
-  properties: Partial<Record<CharacterPropertyKey, RefinementValues>>;
-  params: readonly RefinementValues[];
-};
-
 export type GeneratedWeaponData = {
   id: number;
+  weaponType: WeaponType;
+  rarity: number;
+  maxRefinement: 1 | 5;
   baseAtk: {
     base: number;
     curve: readonly number[];
@@ -25,8 +23,23 @@ export type GeneratedWeaponData = {
     normalMaxLevel: number;
     baseAtk: number;
   }[];
+};
 
-  refinement: GeneratedWeaponRefinement;
+export type GeneratedWeaponParams = {
+  passive?: {
+    properties: Partial<Record<CharacterPropertyKey, RefinementValues>>;
+    params: readonly RefinementValues[];
+  };
+};
+
+export type GeneratedWeaponText = {
+  name: string;
+  passive?: {
+    name: string;
+    descriptions: readonly string[];
+  };
 };
 
 export type GeneratedWeaponDatabase = Readonly<Record<string, GeneratedWeaponData>>;
+export type GeneratedWeaponParamsDatabase = Readonly<Record<string, GeneratedWeaponParams>>;
+export type GeneratedWeaponTextDatabase = Readonly<Record<string, GeneratedWeaponText>>;

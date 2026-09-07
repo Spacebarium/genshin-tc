@@ -43,7 +43,7 @@ export function resolveCharacterProgression(
     critDamage: character.inherent.critDamage,
     energyRecharge: character.inherent.energyRecharge,
     healingBonus: 0,
-    allDamageBonus: 0,
+    commonDamageBonus: 0,
     physicalDamageBonus: 0,
     anemoDamageBonus: 0,
     cryoDamageBonus: 0,

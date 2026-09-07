@@ -61,7 +61,7 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
         critDamage: 1,
         energyRecharge: 1,
         healingBonus: 0,
-        allDamageBonus: 0,
+        commonDamageBonus: 0,
         physicalDamageBonus: 0,
         anemoDamageBonus: 0,
         cryoDamageBonus: 0,
@@ -271,7 +271,7 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
     it("adds all, elemental, and contextual damage bonus", () => {
       const attacker = makeCharacter("attacker");
 
-      attacker.properties.allDamageBonus = 0.2;
+      attacker.properties.commonDamageBonus = 0.2;
       attacker.properties.pyroDamageBonus = 0.3;
 
       const result = buildStandardDamageInputs(
@@ -289,7 +289,7 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
 
       attacker.properties.pyroDamageBonus = 0.2;
       attacker.properties.hydroDamageBonus = 0.5;
-      attacker.properties.allDamageBonus = 0.1;
+      attacker.properties.commonDamageBonus = 0.1;
 
       const result = buildStandardDamageInputs(
         makeEvaluation({

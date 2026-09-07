@@ -21,7 +21,7 @@ const CHARACTER_PROPERTY_TARGETS = new Set<CharacterPropertyKey>([
   "critDamage",
   "energyRecharge",
   "healingBonus",
-  "allDamageBonus",
+  "commonDamageBonus",
   "physicalDamageBonus",
   "anemoDamageBonus",
   "cryoDamageBonus",

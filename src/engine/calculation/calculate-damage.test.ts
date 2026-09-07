@@ -38,7 +38,7 @@ function makeCharacter(): CharacterState {
       critDamage: 1,
       energyRecharge: 1,
       healingBonus: 0,
-      allDamageBonus: 0,
+      commonDamageBonus: 0,
       physicalDamageBonus: 0,
       anemoDamageBonus: 0,
       cryoDamageBonus: 0,

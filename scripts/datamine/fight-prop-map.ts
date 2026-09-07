@@ -15,6 +15,7 @@ export const FIGHT_PROP_MAP = {
   FIGHT_PROP_ELEMENT_MASTERY: "em",
   FIGHT_PROP_CHARGE_EFFICIENCY: "energyRecharge",
   FIGHT_PROP_HEAL_ADD: "healingBonus",
+  FIGHT_PROP_ADD_HURT: "commonDamageBonus",
   FIGHT_PROP_FIRE_ADD_HURT: "pyroDamageBonus",
   FIGHT_PROP_WATER_ADD_HURT: "hydroDamageBonus",
   FIGHT_PROP_ELEC_ADD_HURT: "electroDamageBonus",

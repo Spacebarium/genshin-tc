@@ -33,7 +33,7 @@ const dm = {
   charged: {
     dmg1: p.normal(5),
     dmg2: p.normal(6),
-    stamina: p.normal(7).value[0],
+    stamina: p.normal(7).value[1],
   },
   plunge: p.normal([8, 9, 10]),
   skill: {
@@ -52,9 +52,9 @@ const dm = {
     healMult: p.burst(1).value,
     healFlat: p.burst(2).value,
     atkBonusMult: p.burst(3).value,
-    duration: p.burst(4).value[0],
-    cd: p.burst(5).value[0],
-    cost: p.burst(6).value[0],
+    duration: p.burst(4).value[1],
+    cd: p.burst(5).value[1],
+    cost: p.burst(6).value[1],
   },
   c1: {
     addlAtkBonusMult: params.c1[0],

@@ -5,68 +5,26 @@ import stringify from "json-stringify-pretty-compact";
 import type {
   GeneratedWeaponData,
   GeneratedWeaponDatabase,
-  GeneratedWeaponRefinement,
   GeneratedWeaponSecondaryStat,
-  RefinementValues,
 } from "@/engine/types/weapon-data";
 
-import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map.ts";
-import { loadWeaponGrowCurves, type GrowCurves } from "./datamine/load-grow-curves.ts";
-import { trimParams } from "./datamine/params";
-import { nameToKey, readJson } from "./datamine/utils";
+import { FIGHT_PROP_MAP } from "./datamine/fight-prop-map";
+import { loadWeaponGrowCurves, type GrowCurves } from "./datamine/load-grow-curves";
+import { readJson } from "./datamine/utils";
+import {
+  getWeaponGenerationEntries,
+  getWeaponMaxRefinement,
+  getWeaponRefinementRows,
+  type RawEquipAffix,
+  type RawWeapon,
+  type RawWeaponProp,
+} from "./datamine/weapon-generation";
 import { loadTextMap } from "./load-text-map";
-
-const ID_BLACKLIST = [
-  11421, // Prized Isshin Blade
-  11429, // Sword of Narzissenkreuz
-  11506, // Primordial Jade Cutter
-  11507, // One Side
-  12304, // Quartz
-  13506, // Deicide
-  14306, // Amber Bead
-  15504, // Kunwu's Wyrmbane
-  15505, // Primordial Jade Vista
-  15506, // Mirror Breaker
-  12505, // Primordial Jade Greatsword
-  12506, // The Other Side
-  13304, // The Flagstaff
-  11420, // Prized Isshin Blade
-  15306, // Ebony Bow
-  14503, // Lost Ballade
-  11419, // Prized Isshin Blade
-];
-
-type RawWeaponProp = {
-  initValue: number;
-  propType: string;
-  type: string;
-};
-
-type RawWeapon = {
-  id: number;
-  nameTextMapHash: number;
-  weaponPromoteId: number;
-  skillAffix: number[];
-  weaponProp: RawWeaponProp[];
-};
-
-type RawEquipAffix = {
-  id: number;
-  level?: number;
-
-  addProps: {
-    propType?: string;
-    value?: number;
-  }[];
-
-  paramList: number[];
-};
 
 type RawWeaponPromotion = {
   weaponPromoteId: number;
   promoteLevel: number;
   unlockMaxLevel: number;
-
   addProps: {
     propType: string;
     value: number;
@@ -83,11 +41,7 @@ const [rawWeapons, rawWeaponPromotions, rawEquipAffixes, growCurves, textMap] = 
 
 function getGrowCurve(growCurves: GrowCurves, curveType: string): readonly number[] {
   const curve = growCurves[curveType];
-
-  if (!curve) {
-    throw new Error(`Missing weapon grow curve: ${curveType}`);
-  }
-
+  if (!curve) throw new Error(`Missing weapon grow curve: ${curveType}`);
   return curve;
 }
 
@@ -96,12 +50,9 @@ function resolveSecondaryStat(
   prop: RawWeaponProp | undefined,
   growCurves: GrowCurves,
 ): GeneratedWeaponSecondaryStat | null {
-  if (!prop || !prop.propType) {
-    return null;
-  }
+  if (!prop || !prop.propType) return null;
 
   const property = FIGHT_PROP_MAP[prop.propType as keyof typeof FIGHT_PROP_MAP];
-
   if (!property) {
     throw new Error(`Unsupported secondary fight prop ${prop.propType} on weapon ${weaponId}`);
   }
@@ -113,145 +64,65 @@ function resolveSecondaryStat(
   };
 }
 
-function buildRefinement(
-  affixes: RawEquipAffix[],
-  refinementId: number,
-): GeneratedWeaponRefinement {
-  const refinementRows = affixes
-    .filter((affix) => affix.id === refinementId)
-    .sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
-
-  const properties: GeneratedWeaponRefinement["properties"] = {};
-
-  const propTypes = Array.from(
-    new Set(
-      refinementRows.flatMap((row) =>
-        row.addProps
-          .map((prop) => prop.propType)
-          .filter((propType): propType is string => propType !== undefined),
-      ),
-    ),
-  );
-
-  for (const propType of propTypes) {
-    const target = FIGHT_PROP_MAP[propType as keyof typeof FIGHT_PROP_MAP];
-
-    if (!target) {
-      continue;
-    }
-
-    const values: RefinementValues = [
-      -1,
-      ...refinementRows.map(
-        (row) => row.addProps.find((prop) => prop.propType === propType)?.value ?? 0,
-      ),
-    ];
-
-    properties[target] = values;
-  }
-
-  const trimmedParams = refinementRows.map((row) => trimParams(row.paramList));
-  const paramCount = Math.max(0, ...trimmedParams.map((params) => params.length));
-  const params: RefinementValues[] = Array.from(
-    {
-      length: paramCount,
-    },
-    (_, paramIndex) => [-1, ...trimmedParams.map((row) => row[paramIndex] ?? 0)],
-  );
-
-  return {
-    properties,
-    params,
-  };
-}
-
 function generateWeaponData(
-  weapon: RawWeapon,
-  promotions: RawWeaponPromotion[],
-  affixes: RawEquipAffix[],
-  growCurves: GrowCurves,
+  entry: ReturnType<typeof getWeaponGenerationEntries>[number],
+  promotions: readonly RawWeaponPromotion[],
+  affixes: readonly RawEquipAffix[],
+  curves: GrowCurves,
 ): GeneratedWeaponData {
+  const { weapon, weaponType } = entry;
   const baseAtkProp = weapon.weaponProp[0];
-
-  if (!baseAtkProp) {
-    throw new Error(`Weapon ${weapon.id} has no primary weapon prop`);
-  }
-
+  if (!baseAtkProp) throw new Error(`Weapon ${weapon.id} has no primary weapon prop`);
   if (baseAtkProp.propType !== "FIGHT_PROP_BASE_ATTACK") {
     throw new Error(
       `Expected weapon ${weapon.id} primary prop to be FIGHT_PROP_BASE_ATTACK, got ${baseAtkProp.propType}`,
     );
   }
 
-  const secondaryStat = resolveSecondaryStat(weapon.id, weapon.weaponProp[1], growCurves);
-
   const weaponPromotions = promotions
     .filter((promotion) => promotion.weaponPromoteId === weapon.weaponPromoteId)
     .sort((a, b) => a.promoteLevel - b.promoteLevel);
+  const refinementRows = getWeaponRefinementRows(affixes, weapon.skillAffix[0] ?? 0);
 
   return {
     id: weapon.id,
+    weaponType,
+    rarity: weapon.rankLevel,
+    maxRefinement: getWeaponMaxRefinement(refinementRows),
     baseAtk: {
       base: baseAtkProp.initValue,
-      curve: getGrowCurve(growCurves, baseAtkProp.type),
+      curve: getGrowCurve(curves, baseAtkProp.type),
     },
-    secondaryStat,
+    secondaryStat: resolveSecondaryStat(weapon.id, weapon.weaponProp[1], curves),
     ascensions: weaponPromotions.map((promotion, index) => ({
       ascension: promotion.promoteLevel ?? index,
       normalMaxLevel: promotion.unlockMaxLevel,
       baseAtk:
         promotion.addProps.find((prop) => prop.propType === "FIGHT_PROP_BASE_ATTACK")?.value ?? 0,
     })),
-
-    refinement: buildRefinement(affixes, weapon.skillAffix[0] ?? 0),
   };
 }
 
 const generatedWeapons: GeneratedWeaponDatabase = Object.fromEntries(
-  rawWeapons
-    .filter((weapon) => !ID_BLACKLIST.includes(weapon.id))
-    .flatMap((weapon) => {
-      const name = textMap[weapon.nameTextMapHash];
-      if (name === undefined) return [];
-
-      const key = nameToKey(name);
-      return [[key, generateWeaponData(weapon, rawWeaponPromotions, rawEquipAffixes, growCurves)]];
-    }),
+  getWeaponGenerationEntries(rawWeapons, textMap).map((entry) => [
+    entry.key,
+    generateWeaponData(entry, rawWeaponPromotions, rawEquipAffixes, growCurves),
+  ]),
 );
 
 const outputPath = path.resolve("src/engine/generated/weapons.json");
-
 const previousWeapons: GeneratedWeaponDatabase = await fs
   .readFile(outputPath, "utf8")
   .then(JSON.parse)
   .catch(() => ({}));
 
 const previousIds = new Set(Object.values(previousWeapons).map((weapon) => weapon.id));
-
-const newWeapons = Object.entries(generatedWeapons).filter(
-  ([, weapon]) => !previousIds.has(weapon.id),
-);
-
-if (newWeapons.length > 0) {
-  console.log(`\n${newWeapons.length} new weapons detected:`);
-
-  for (const [key, weapon] of newWeapons) {
-    console.log(`+ ${weapon.id}: ${key}`);
-  }
-}
-
 const currentIds = new Set(Object.values(generatedWeapons).map((weapon) => weapon.id));
-
-const removedWeapons = Object.entries(previousWeapons).filter(
-  ([, weapon]) => !currentIds.has(weapon.id),
-);
-
-if (removedWeapons.length > 0) {
-  console.log(`\n${removedWeapons.length} weapons removed:`);
-
-  for (const [key, weapon] of removedWeapons) {
-    console.log(`- ${weapon.id}: ${key}`);
-  }
+for (const [key, weapon] of Object.entries(generatedWeapons)) {
+  if (!previousIds.has(weapon.id)) console.log(`+ ${weapon.id}: ${key}`);
+}
+for (const [key, weapon] of Object.entries(previousWeapons)) {
+  if (!currentIds.has(weapon.id)) console.log(`- ${weapon.id}: ${key}`);
 }
 
 await fs.mkdir(path.dirname(outputPath), { recursive: true });

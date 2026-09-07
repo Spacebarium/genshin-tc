@@ -39,6 +39,4 @@ describe("expression migration fixtures", () => {
 
   // TODO(expression-migration): Add the Nahida C2 fixture when a Nahida sheet exists.
   // TODO(expression-migration): Add the Furina Q/C1/C2 fixture when a Furina sheet exists.
-  // TODO(expression-migration): Add the PJWS fixture when weapon sheets exist.
-  // TODO(expression-migration): Add the Widsith select-input fixture when weapon sheets exist.
 });

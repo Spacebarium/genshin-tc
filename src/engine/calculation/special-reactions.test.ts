@@ -64,7 +64,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
         critDamage: 1,
         energyRecharge: 1,
         healingBonus: 0,
-        allDamageBonus: 0,
+        commonDamageBonus: 0,
         physicalDamageBonus: 0,
         anemoDamageBonus: 0,
         cryoDamageBonus: 0,
@@ -310,7 +310,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
       const attacker = makeCharacter();
 
       attacker.properties.electroDamageBonus = 5;
-      attacker.properties.allDamageBonus = 5;
+      attacker.properties.commonDamageBonus = 5;
 
       const result = buildDirectSpecialReactionDamageInputs(
         makeEvaluation({
@@ -521,7 +521,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
         critDamage: 1,
         energyRecharge: 1,
         healingBonus: 0,
-        allDamageBonus: 0,
+        commonDamageBonus: 0,
         physicalDamageBonus: 0,
         anemoDamageBonus: 0,
         cryoDamageBonus: 0,
@@ -903,7 +903,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
         critDamage: 1,
         energyRecharge: 1,
         healingBonus: 0,
-        allDamageBonus: 0,
+        commonDamageBonus: 0,
         physicalDamageBonus: 0,
         anemoDamageBonus: 0,
         cryoDamageBonus: 0,
