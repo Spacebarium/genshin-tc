@@ -11,7 +11,6 @@ import {
   resolveEffectApplicationTimes,
   resolveOnFieldCharacterAt,
   resolveScenarioStateAt,
-  scenarioCharacters,
 } from "./scenario-calculation";
 import type { EffectPeriod, Hit, Scenario, ScenarioCharacter } from "./types";
 
@@ -346,7 +345,9 @@ describe("scenario effect availability", () => {
     const testScenario = scenario({ characters: { bennett: { effects: [noblesse] } } });
 
     expect(
-      scenarioCharacters(testScenario).map(([key]) => activeEffectsFor(testScenario, 5, key)),
+      (Object.keys(testScenario.characters) as CharacterKey[]).map((key) =>
+        activeEffectsFor(testScenario, 5, key),
+      ),
     ).toEqual(
       expect.arrayContaining([
         expect.arrayContaining([expect.objectContaining({ definition: noblesse.definition })]),

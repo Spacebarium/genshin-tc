@@ -43,7 +43,14 @@ type ScopedEffectPeriod = {
   owner?: CharacterKey;
 };
 
-export function scenarioCharacters(
+/**
+ * Iterates scenario characters as `[owner, character]` entries.
+ *
+ * Owner-aware logic needs the owning `CharacterKey`. Value-only or key-only
+ * callers should use `Object.values`/`Object.keys` on `scenario.characters`
+ * directly instead of destructuring entries and discarding half of each pair.
+ */
+function scenarioCharacterEntries(
   scenario: Scenario,
 ): readonly [CharacterKey, ScenarioCharacter][] {
   return Object.entries(scenario.characters) as [CharacterKey, ScenarioCharacter][];
@@ -79,7 +86,7 @@ function toParty(state: ResolvedScenarioState): readonly CharacterState[] {
 
 function allEffectPeriods(scenario: Scenario): readonly ScopedEffectPeriod[] {
   return [
-    ...scenarioCharacters(scenario).flatMap(([owner, character]) =>
+    ...scenarioCharacterEntries(scenario).flatMap(([owner, character]) =>
       character.effects.map((period) => ({ period, owner })),
     ),
     ...scenario.globalEffects.map((period) => ({ period })),
@@ -132,7 +139,7 @@ function toResolvedEffect(
   };
 }
 
-function receivesRecipient(
+function appliesToRecipient(
   scenario: Scenario,
   period: EffectPeriod,
   ownerKey: CharacterKey | undefined,
@@ -192,14 +199,14 @@ function receivesEffect(
 
   const timing = period.definition.timing;
   if (timing === undefined) {
-    return isActive(period, at) && receivesRecipient(scenario, period, ownerKey, recipientKey, at);
+    return isActive(period, at) && appliesToRecipient(scenario, period, ownerKey, recipientKey, at);
   }
 
   return resolveEffectApplicationTimes(period).some(
     (applicationAt) =>
       applicationAt <= at &&
       at < applicationAt + timing.grantDuration &&
-      receivesRecipient(scenario, period, ownerKey, recipientKey, applicationAt),
+      appliesToRecipient(scenario, period, ownerKey, recipientKey, applicationAt),
   );
 }
 
@@ -316,7 +323,7 @@ export function resolveScenarioStateAt(
   const characters: Partial<Record<CharacterKey, CharacterState>> = {};
 
   // Build every member first so effect owners can reference the same objects.
-  for (const [key, character] of scenarioCharacters(scenario)) {
+  for (const [key, character] of scenarioCharacterEntries(scenario)) {
     characters[key] = {
       ...character.build,
       activeEffects: [],
@@ -325,7 +332,7 @@ export function resolveScenarioStateAt(
 
   const scopedEffects = allEffectPeriods(scenario);
 
-  for (const [recipientKey] of scenarioCharacters(scenario)) {
+  for (const recipientKey of Object.keys(scenario.characters) as CharacterKey[]) {
     const recipient = characters[recipientKey]!;
     const activeEffects: ResolvedEffect[] = [];
 
@@ -364,7 +371,7 @@ function validateOnFieldState(scenario: Scenario): void {
     throw new Error("The first on-field declaration must start at 0");
   }
 
-  const characterKeys = new Set(scenarioCharacters(scenario).map(([key]) => key));
+  const characterKeys = new Set(Object.keys(scenario.characters));
   for (let index = 0; index < scenario.onField.length; index += 1) {
     const entry = scenario.onField[index];
     if (!(entry.from >= 0 && entry.from < scenario.duration)) {
@@ -386,8 +393,7 @@ function validateTimelineBounds(scenario: Scenario): void {
     }
   }
 
-  for (const character of scenarioCharacters(scenario)) {
-    const [, data] = character;
+  for (const data of Object.values(scenario.characters)) {
     for (const hit of data.hits) assertTimeInDuration(`Hit "${hit.id}"`, hit.at);
     for (const snapshot of data.snapshots) {
       assertTimeInDuration(`Snapshot "${snapshot.id}"`, snapshot.at);
@@ -414,13 +420,12 @@ function validateTimelineBounds(scenario: Scenario): void {
 }
 
 function validateScenario(scenario: Scenario): void {
-  const allHits = scenarioCharacters(scenario).flatMap(([, character]) => character.hits);
-  const allTransformative = scenarioCharacters(scenario).flatMap(
-    ([, character]) => character.transformativeReactions,
-  );
+  const characters = Object.values(scenario.characters);
+  const allHits = characters.flatMap((character) => character.hits);
+  const allTransformative = characters.flatMap((character) => character.transformativeReactions);
   const allPeriods = allEffectPeriods(scenario).map(({ period }) => period);
 
-  if (scenarioCharacters(scenario).length > 4) {
+  if (characters.length > 4) {
     throw new Error("Scenario may contain at most 4 characters");
   }
 
@@ -428,7 +433,7 @@ function validateScenario(scenario: Scenario): void {
   assertUniqueIds("Effect period", allPeriods);
   assertUniqueIds("Reaction hit", allTransformative);
   assertUniqueIds("Special reaction proc", scenario.specialReactionProcs);
-  for (const [, character] of scenarioCharacters(scenario)) {
+  for (const character of characters) {
     assertUniqueIds("Snapshot", character.snapshots);
   }
   validateOnFieldState(scenario);
@@ -564,7 +569,7 @@ export function calculateScenario(scenario: Scenario) {
     ReturnType<typeof calculateSpecialReactionProc>
   > = {};
 
-  for (const [ownerKey, character] of scenarioCharacters(scenario)) {
+  for (const [ownerKey, character] of scenarioCharacterEntries(scenario)) {
     for (const hit of character.hits) {
       hits[hit.id] = calculateHit(ownerKey, hit);
     }
