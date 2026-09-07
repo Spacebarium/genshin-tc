@@ -119,6 +119,22 @@ function resolve(
     ownerWeaponType,
     providerKey,
   });
+  return resolveAttackElement(scenario, hit, ownerKey, state).element;
+}
+
+function resolveFull(
+  effects: readonly EffectPeriod[],
+  selection?: string | null,
+  providerConstellation = 6,
+  ownerWeaponType: WeaponType = "sword",
+  providerKey: CharacterKey = PROVIDER_KEY,
+) {
+  const { scenario, hit, state, ownerKey } = setup(effects, {
+    selection,
+    providerConstellation,
+    ownerWeaponType,
+    providerKey,
+  });
   return resolveAttackElement(scenario, hit, ownerKey, state);
 }
 
@@ -179,5 +195,39 @@ describe("scenario attack element resolution", () => {
         override("anemo", "anemo", { nonOverridable: true }),
       ]),
     ).toThrow("Conflicting non-overridable element overrides");
+  });
+});
+
+describe("resolveAttackElement provenance", () => {
+  it("reports an auto-resolved single overridable infusion", () => {
+    const resolved = resolveFull([override("cryo", "cryo")]);
+
+    expect(resolved.element).toBe("cryo");
+    expect(resolved.override?.effectPeriodId).toBe("cryo");
+    expect(resolved.override?.nonOverridable).toBe(false);
+  });
+
+  it("reports a forced non-overridable conversion", () => {
+    const resolved = resolveFull(
+      [override("geo", "geo", { nonOverridable: true })],
+      undefined,
+      6,
+      "catalyst",
+    );
+
+    expect(resolved.element).toBe("geo");
+    expect(resolved.override?.effectPeriodId).toBe("geo");
+    expect(resolved.override?.nonOverridable).toBe(true);
+  });
+
+  it("reports no override when the base element is used", () => {
+    expect(resolveFull([{ ...override("expired", "cryo"), endsAt: 5 }]).override).toBeUndefined();
+  });
+
+  it("reports the explicitly selected override among several", () => {
+    const effects = [override("cryo", "cryo"), override("pyro", "pyro")];
+
+    expect(resolveFull(effects, "pyro").override?.effectPeriodId).toBe("pyro");
+    expect(resolveFull(effects, null).override).toBeUndefined();
   });
 });

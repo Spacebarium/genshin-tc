@@ -142,7 +142,7 @@ const effects = [
       {
         label: "Energy Recharge",
         target: "energyRecharge",
-        value: dm.c2.er,
+        value: gte(constellation("effect-owner"), 2, dm.c2.er),
       },
     ],
   },

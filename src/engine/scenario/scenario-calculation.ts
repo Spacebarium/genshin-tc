@@ -121,7 +121,7 @@ function onFieldCharacterAt(scenario: Scenario, at: number): CharacterKey {
   throw new Error(`No on-field character was found at ${at}`);
 }
 
-function resolveEffectPeriod(
+function toResolvedEffect(
   period: EffectPeriod,
   effectOwner: CharacterState | undefined,
 ): ResolvedEffect {
@@ -203,7 +203,7 @@ function receivesEffect(
   );
 }
 
-type ActiveElementOverride = {
+export type ActiveElementOverride = {
   effectPeriodId: string;
   element: DamageElement;
   nonOverridable: boolean;
@@ -252,29 +252,53 @@ function resolveActiveElementOverrides(
   return active;
 }
 
+export type ResolvedAttackElement = {
+  element: DamageElement;
+  /**
+   * The element-override effect period that decided the element, when one did.
+   *
+   * This is populated for forced (non-overridable) conversions and for
+   * auto-resolved single infusions, so callers can show where an infusion
+   * came from even when the hit did not select it explicitly.
+   */
+  override?: ActiveElementOverride;
+};
+
+/**
+ * Resolves a hit's final damage element.
+ *
+ * The returned `override` is populated for forced (non-overridable)
+ * conversions and for auto-resolved single infusions, so callers can show
+ * where an infusion came from even when the hit did not select it explicitly.
+ * Element-only callers can read `.element`.
+ */
 export function resolveAttackElement(
   scenario: Scenario,
   hit: Hit,
   hitOwnerKey: CharacterKey,
   owner: CharacterState,
-): DamageElement {
+): ResolvedAttackElement {
   const overrides = resolveActiveElementOverrides(scenario, hit, hitOwnerKey, owner);
   const forced = overrides.filter(({ nonOverridable }) => nonOverridable);
   const forcedElements = [...new Set(forced.map(({ element }) => element))];
   if (forcedElements.length > 1) {
     throw new Error("Conflicting non-overridable element overrides");
   }
-  if (forcedElements.length === 1) return forcedElements[0];
+  if (forcedElements.length === 1) {
+    return { element: forcedElements[0], override: forced[0] };
+  }
 
   const overridable = overrides.filter(({ nonOverridable }) => !nonOverridable);
-  if (overridable.length === 0) return hit.attack.definition.element;
-  if (overridable.length === 1) return overridable[0].element;
-  if (hit.elementOverrideEffectId === null) return hit.attack.definition.element;
+  if (overridable.length === 0) return { element: hit.attack.definition.element };
+  if (overridable.length === 1) {
+    return { element: overridable[0].element, override: overridable[0] };
+  }
+  if (hit.elementOverrideEffectId === null) return { element: hit.attack.definition.element };
   if (hit.elementOverrideEffectId !== undefined) {
     const selected = overridable.find(
       ({ effectPeriodId }) => effectPeriodId === hit.elementOverrideEffectId,
     );
-    if (selected) return selected.element;
+    if (selected) return { element: selected.element, override: selected };
   }
   throw new Error(
     `Attack "${hit.attack.definition.id}" has multiple active element overrides; select an effect or no infusion`,
@@ -309,7 +333,7 @@ export function resolveScenarioStateAt(
       if (!receivesEffect(scenario, period, owner, recipientKey, time)) continue;
 
       activeEffects.push(
-        resolveEffectPeriod(period, owner === undefined ? undefined : characters[owner]),
+        toResolvedEffect(period, owner === undefined ? undefined : characters[owner]),
       );
     }
 
@@ -417,7 +441,7 @@ export function calculateScenario(scenario: Scenario) {
   const stateCache = new Map<number, ResolvedScenarioState>();
   const snapshotResolverCache = new Map<string, StatResolver>();
 
-  function stateAt(time: number): ResolvedScenarioState {
+  function cachedStateAt(time: number): ResolvedScenarioState {
     const cached = stateCache.get(time);
 
     if (cached) return cached;
@@ -430,9 +454,9 @@ export function calculateScenario(scenario: Scenario) {
   }
 
   function calculateHit(ownerKey: CharacterKey, hit: Hit) {
-    const hitState = stateAt(hit.at);
+    const hitState = cachedStateAt(hit.at);
     const owner = getCharacterState(hitState, ownerKey);
-    const element = resolveAttackElement(scenario, hit, ownerKey, owner);
+    const { element, override } = resolveAttackElement(scenario, hit, ownerKey, owner);
 
     const instance: AttackDamageInstance = {
       type: "attack",
@@ -447,10 +471,21 @@ export function calculateScenario(scenario: Scenario) {
       instance,
     };
 
-    if (hit.snapshotId === undefined) {
-      return calculateAttackDamage(evaluation);
-    }
+    const damage =
+      hit.snapshotId === undefined
+        ? calculateAttackDamage(evaluation)
+        : calculateAttackDamage(evaluation, snapshotStatResolver(ownerKey, hit));
 
+    return {
+      ...damage,
+      element,
+      // Provenance: which element-override effect period decided this hit's
+      // element, when one did (including auto-resolved single infusions).
+      overrideEffectId: override?.effectPeriodId,
+    };
+  }
+
+  function snapshotStatResolver(ownerKey: CharacterKey, hit: Hit): StatResolver {
     const snapshotCacheKey = `${ownerKey}:${hit.snapshotId}`;
     let attackStatResolver = snapshotResolverCache.get(snapshotCacheKey);
 
@@ -465,7 +500,7 @@ export function calculateScenario(scenario: Scenario) {
         );
       }
 
-      const snapshotState = stateAt(snapshot.at);
+      const snapshotState = cachedStateAt(snapshot.at);
       const snapshotOwner = getCharacterState(snapshotState, ownerKey);
       const snapshotContext: StatResolutionContext = { party: toParty(snapshotState) };
 
@@ -474,11 +509,11 @@ export function calculateScenario(scenario: Scenario) {
       snapshotResolverCache.set(snapshotCacheKey, attackStatResolver);
     }
 
-    return calculateAttackDamage(evaluation, attackStatResolver);
+    return attackStatResolver;
   }
 
   function calculateTransformativeReaction(ownerKey: CharacterKey, reaction: TransformativeReactionHit) {
-    const state = stateAt(reaction.at);
+    const state = cachedStateAt(reaction.at);
 
     const instance: TransformativeReactionDamageInstance = {
       type: "transformative-reaction",
@@ -503,7 +538,7 @@ export function calculateScenario(scenario: Scenario) {
       throw new Error("Special reaction proc contributors must be unique");
     }
 
-    const state = stateAt(proc.at);
+    const state = cachedStateAt(proc.at);
 
     const instance: SpecialReactionProcDamageInstance = {
       type: "special-reaction-proc",
