@@ -2,7 +2,6 @@ import type { CharacterState, EvaluationContext, ResolvedContribution } from "@/
 
 import type { StatResolver } from "./stat-resolver";
 import { resolveEffectContributions } from "./resolve-effect-contributions";
-import { findEffectProvider } from "./util/effect-resolution-helpers";
 
 export function resolveActiveContributions(
   evaluation: EvaluationContext,
@@ -16,7 +15,7 @@ export function resolveActiveContributions(
       ...resolveEffectContributions(effect, {
         instance: evaluation.instance,
         statResolver,
-        effectOwner: findEffectProvider(evaluation, effect),
+        effectOwner: effect.effectOwner,
         recipient,
       }),
     );

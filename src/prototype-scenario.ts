@@ -17,7 +17,6 @@ const pyronado: Attack = {
 function pyronadoHit(at: number): Hit {
   return {
     id: `pyronado-${at}`,
-    ownerId: "xiangling",
     at,
     attack: pyronado,
     snapshotId: "pyronado-cast",
@@ -26,54 +25,62 @@ function pyronadoHit(at: number): Hit {
 
 export const prototypeScenario: Scenario = {
   duration: 15,
-  characters: [
-    makeCharacter("bennett", {
-      baseAtk: 865,
-      critRate: 0.45,
-      critDamage: 0.9,
-      energyRecharge: 2.1,
-    }),
-    makeCharacter("xiangling", {
-      baseAtk: 920,
-      critRate: 0.62,
-      critDamage: 1.24,
-      pyroDamageBonus: 0.466,
-      em: 180,
-    }),
-  ],
-  onField: [{ from: 0, characterId: "xiangling" }],
-  hits: [pyronadoHit(6), pyronadoHit(9), pyronadoHit(12)],
-  snapshots: [{ id: "pyronado-cast", at: 5 }],
-  effects: [
-    {
-      id: "bennett-field-period",
-      providerId: "bennett",
-      startsAt: 2,
-      endsAt: 8,
-      definition: {
-        id: "prototype-bennett-field",
-        name: "Inspiration Field",
-        recipient: "onfield",
-        contributions: [
-          {
-            label: "Inspiration Field",
-            target: "flatAtk",
-            value: {
-              type: "product",
-              values: [{ type: "stat", subject: "effect-owner", stat: "baseAtk" }, 0.8],
+  characters: {
+    bennett: {
+      build: makeCharacter("bennett", {
+        baseAtk: 865,
+        critRate: 0.45,
+        critDamage: 0.9,
+        energyRecharge: 2.1,
+      }),
+      hits: [],
+      snapshots: [],
+      effects: [
+        {
+          id: "bennett-field-period",
+          startsAt: 2,
+          endsAt: 8,
+          definition: {
+            id: "prototype-bennett-field",
+            name: "Inspiration Field",
+            recipient: "onfield",
+            contributions: [
+              {
+                label: "Inspiration Field",
+                target: "flatAtk",
+                value: {
+                  type: "product",
+                  values: [{ type: "stat", subject: "effect-owner", stat: "baseAtk" }, 0.8],
+                },
+              },
+            ],
+            timing: {
+              applicationInterval: 1,
+              applicationOffset: 0,
+              grantDuration: 2.1,
             },
           },
-        ],
-        timing: {
-          applicationInterval: 1,
-          applicationOffset: 0,
-          grantDuration: 2.1,
+          inputs: {},
         },
-      },
-      inputs: {},
+      ],
+      transformativeReactions: [],
     },
-  ],
-  transformativeReactions: [],
+    xiangling: {
+      build: makeCharacter("xiangling", {
+        baseAtk: 920,
+        critRate: 0.62,
+        critDamage: 1.24,
+        pyroDamageBonus: 0.466,
+        em: 180,
+      }),
+      hits: [pyronadoHit(6), pyronadoHit(9), pyronadoHit(12)],
+      snapshots: [{ id: "pyronado-cast", at: 5 }],
+      effects: [],
+      transformativeReactions: [],
+    },
+  },
+  globalEffects: [],
   specialReactionProcs: [],
+  onField: [{ from: 0, character: "xiangling" }],
   enemy: { level: 90, resistances: { pyro: 0.1 } },
 };

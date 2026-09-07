@@ -2,17 +2,21 @@ import { describe, expect, it } from "vitest";
 
 import type { DamageElement } from "@/engine/constants/elements";
 import { bennettSheet } from "@/engine/sheets/characters/bennett";
+import type { CharacterKey } from "@/engine/sheets/generated-data";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type {
   Attack,
-  CharacterState,
+  CharacterBuild,
   EffectDefinition,
   ElementOverride,
   WeaponType,
 } from "@/engine/types/core";
 
 import { resolveAttackElement, resolveScenarioStateAt } from "./scenario-calculation";
-import type { EffectPeriod, Hit, Scenario } from "./types";
+import type { EffectPeriod, Hit, Scenario, ScenarioCharacter } from "./types";
+
+const OWNER_KEY: CharacterKey = "diluc";
+const PROVIDER_KEY: CharacterKey = "lisa";
 
 const attack: Attack = {
   definition: {
@@ -26,8 +30,22 @@ const attack: Attack = {
   inputs: {},
 };
 
-function effect(id: string, definition: EffectDefinition, providerId = "provider"): EffectPeriod {
-  return { id, definition, providerId, inputs: {}, startsAt: 0, endsAt: 10 };
+function scenarioCharacter(
+  build: CharacterBuild,
+  overrides: Partial<Omit<ScenarioCharacter, "build">> = {},
+): ScenarioCharacter {
+  return {
+    build,
+    hits: [],
+    snapshots: [],
+    effects: [],
+    transformativeReactions: [],
+    ...overrides,
+  };
+}
+
+function effect(id: string, definition: EffectDefinition): EffectPeriod {
+  return { id, definition, inputs: {}, startsAt: 0, endsAt: 10 };
 }
 
 function override(
@@ -45,33 +63,47 @@ function override(
 
 function setup(
   effects: readonly EffectPeriod[],
-  selection?: string | null,
-  providerConstellation = 6,
-  ownerWeaponType: WeaponType = "sword",
+  options: {
+    selection?: string | null;
+    providerKey?: CharacterKey;
+    providerConstellation?: number;
+    ownerWeaponType?: WeaponType;
+  } = {},
 ) {
-  const owner = { ...makeCharacter("owner"), weaponType: ownerWeaponType };
-  const provider = { ...makeCharacter("provider"), constellation: providerConstellation };
+  const {
+    selection,
+    providerKey = PROVIDER_KEY,
+    providerConstellation = 6,
+    ownerWeaponType = "sword",
+  } = options;
+  const ownerKey = OWNER_KEY;
+  const ownerBuild = { ...makeCharacter(ownerKey), weaponType: ownerWeaponType };
+  const providerBuild = { ...makeCharacter(providerKey), constellation: providerConstellation };
+
   const hit: Hit = {
     id: "hit",
-    ownerId: owner.id,
     at: 5,
     attack,
     ...(selection !== undefined ? { elementOverrideEffectId: selection } : {}),
   };
+
+  const characters: Partial<Record<CharacterKey, ScenarioCharacter>> = {
+    [ownerKey]: scenarioCharacter(ownerBuild, { hits: [hit] }),
+    [providerKey]: scenarioCharacter(providerBuild, { effects }),
+  };
+
   const scenario: Scenario = {
     duration: 10,
-    characters: [owner, provider],
-    onField: [{ from: 0, characterId: owner.id }],
-    hits: [hit],
-    snapshots: [],
-    effects,
-    transformativeReactions: [],
+    characters,
+    globalEffects: [],
     specialReactionProcs: [],
+    onField: [{ from: 0, character: ownerKey }],
     enemy: { level: 90, resistances: {} },
   };
+
   const context = resolveScenarioStateAt(scenario, hit.at);
-  const state = context.party.find(({ id }) => id === owner.id)! as CharacterState;
-  return { scenario, hit, state };
+  const state = context.characters[ownerKey]!;
+  return { scenario, hit, state, ownerKey };
 }
 
 function resolve(
@@ -79,14 +111,15 @@ function resolve(
   selection?: string | null,
   providerConstellation = 6,
   ownerWeaponType: WeaponType = "sword",
+  providerKey: CharacterKey = PROVIDER_KEY,
 ) {
-  const { scenario, hit, state } = setup(
-    effects,
+  const { scenario, hit, state, ownerKey } = setup(effects, {
     selection,
     providerConstellation,
     ownerWeaponType,
-  );
-  return resolveAttackElement(scenario, hit, state);
+    providerKey,
+  });
+  return resolveAttackElement(scenario, hit, ownerKey, state);
 }
 
 describe("scenario attack element resolution", () => {
@@ -108,8 +141,8 @@ describe("scenario attack element resolution", () => {
 
   it("regresses Bennett C6 infusion gating", () => {
     const field = effect("bennett-field", bennettSheet.effects[0]);
-    expect(resolve([field], undefined, 5)).toBe("physical");
-    expect(resolve([field], undefined, 6)).toBe("pyro");
+    expect(resolve([field], undefined, 5, "sword", "bennett")).toBe("physical");
+    expect(resolve([field], undefined, 6, "sword", "bennett")).toBe("pyro");
   });
 
   it("filters overrides by attack applicability and active time", () => {

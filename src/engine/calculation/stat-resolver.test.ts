@@ -24,12 +24,13 @@ function makeContext(
   recipientIndex = 0,
   providerIndex = 0,
 ): StatResolutionContext {
-  const party = characters.map<CharacterState>((character, index) => ({
+  const party = characters.map<CharacterState>((character) => ({
     ...character,
-    activeEffects:
-      index === recipientIndex
-        ? effects.map((effect) => ({ ...effect, providerId: characters[providerIndex].id }))
-        : [],
+    activeEffects: [],
+  }));
+  party[recipientIndex].activeEffects = effects.map((effect) => ({
+    ...effect,
+    effectOwner: party[providerIndex],
   }));
   return { party };
 }

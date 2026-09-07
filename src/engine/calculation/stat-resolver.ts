@@ -10,10 +10,7 @@ import type {
 } from "@/engine/types/core";
 
 import { resolveValue } from "./resolve-value";
-import {
-  findEffectProvider,
-  getContributionResolutionKind,
-} from "./util/effect-resolution-helpers";
+import { getContributionResolutionKind } from "./util/effect-resolution-helpers";
 
 export type { StatResolver } from "@/engine/types/core";
 
@@ -27,7 +24,6 @@ function findCharacterInState(
 }
 
 function resolveStatModifiersWithResolver(
-  context: StatResolutionContext,
   recipient: CharacterState,
   stat: CharacterPropertyKey,
   mode: ReadMode,
@@ -38,7 +34,7 @@ function resolveStatModifiersWithResolver(
 
   // Resolution combines the target/mode filters with expression evaluation.
   function resolveEffect(effect: ResolvedEffect): void {
-    const effectOwner = findEffectProvider(context, effect);
+    const effectOwner = effect.effectOwner;
     const valueContext: ValueResolutionContext = {
       effectOwner,
       damageOwner,
@@ -88,7 +84,6 @@ export function resolveStatModifiers(
   const statResolver = createStatResolver(context, damageOwnerInState);
 
   return resolveStatModifiersWithResolver(
-    context,
     recipientInState,
     stat,
     "total",
@@ -111,7 +106,6 @@ export function createStatResolver(
     const characterInState = findCharacterInState(context, character);
 
     const modifiers = resolveStatModifiersWithResolver(
-      context,
       characterInState,
       stat,
       mode,

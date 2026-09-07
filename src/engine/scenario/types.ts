@@ -1,4 +1,5 @@
 import type { DamageElement } from "@/engine/constants/elements";
+import type { CharacterKey } from "@/engine/sheets/generated-data";
 import type {
   Attack,
   CharacterBuild,
@@ -11,7 +12,6 @@ import type {
 
 export type Hit = {
   id: string;
-  ownerId: string;
   at: number;
   attack: Attack;
   elementOverrideEffectId?: string | null;
@@ -27,14 +27,12 @@ export type EffectPeriod = {
   id: string;
   definition: EffectDefinition;
   inputs: EffectInputState;
-  providerId?: string;
   startsAt: number;
   endsAt: number;
 };
 
 export type TransformativeReactionHit = {
   id: string;
-  ownerId: string;
   at: number;
   reaction: TransformativeReaction;
   element: DamageElement;
@@ -45,22 +43,33 @@ export type IndirectSpecialReactionHit = {
   at: number;
   reaction: SpecialReactionProc;
   element: DamageElement;
-  contributorIds: readonly string[];
+  contributors: readonly CharacterKey[];
 };
 
 export type OnField = {
   from: number;
-  characterId: string;
+  character: CharacterKey;
 };
 
-export type Scenario = {
-  duration: number;
-  characters: readonly CharacterBuild[];
-  onField: readonly [OnField, ...OnField[]];
+/**
+ * Everything that belongs to one character inside a scenario.
+ *
+ * Containment expresses singular ownership:
+ * `scenario.characters[key].hits` etc. are owned by `key`.
+ */
+export type ScenarioCharacter = {
+  build: CharacterBuild;
   hits: readonly Hit[];
   snapshots: readonly Snapshot[];
   effects: readonly EffectPeriod[];
   transformativeReactions: readonly TransformativeReactionHit[];
+};
+
+export type Scenario = {
+  duration: number;
+  characters: Partial<Record<CharacterKey, ScenarioCharacter>>;
+  globalEffects: readonly EffectPeriod[];
   specialReactionProcs: readonly IndirectSpecialReactionHit[];
+  onField: readonly [OnField, ...OnField[]];
   enemy: EnemyState;
 };

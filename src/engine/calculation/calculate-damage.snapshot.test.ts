@@ -43,7 +43,7 @@ function withEffect(
   effect: Effect,
   provider: CharacterState,
 ): CharacterState {
-  return { ...recipient, activeEffects: [{ ...effect, providerId: provider.id }] };
+  return { ...recipient, activeEffects: [{ ...effect, effectOwner: provider }] };
 }
 
 function evaluation(

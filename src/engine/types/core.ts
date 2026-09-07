@@ -552,8 +552,13 @@ export type Effect = {
 };
 
 export type ResolvedEffect = Effect & {
-  /** Character who provides the effect for this calculation state. */
-  providerId?: string;
+  /**
+   * Resolved runtime character that owns/provides this effect.
+   *
+   * Not stored on the persisted scenario; derived from containment and
+   * attached while resolving scenario state.
+   */
+  effectOwner?: CharacterState;
 };
 
 export type ResolvedContribution = {

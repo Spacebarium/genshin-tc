@@ -9,12 +9,9 @@ import type {
   InputState,
   EvaluationContext,
   CharacterBuild,
-  ResolvedEffect,
-  StatResolutionContext,
 } from "@/engine/types/core";
 import { resolveEffectContributions as resolveEffectContributionsExplicit } from "./resolve-effect-contributions";
 import { createStatResolver } from "./stat-resolver";
-import { findEffectProvider } from "./util/effect-resolution-helpers";
 
 {
   function resolveEffectContributions(
@@ -195,39 +192,6 @@ import { findEffectProvider } from "./util/effect-resolution-helpers";
       });
 
       expect(result[0]?.value).toBe(720);
-    });
-  });
-}
-
-{
-  function effect(providerId?: string): ResolvedEffect {
-    return {
-      definition: {
-        id: "test-effect",
-        name: "Test Effect",
-        recipient: "onfield",
-      },
-      inputs: {},
-      providerId,
-    };
-  }
-
-  describe("findEffectProvider", () => {
-    const provider = { ...makeCharacter("provider"), activeEffects: [] };
-    const context: StatResolutionContext = { party: [provider] };
-
-    it("returns undefined when the effect has no provider ID", () => {
-      expect(findEffectProvider(context, effect())).toBeUndefined();
-    });
-
-    it("returns the matching party member", () => {
-      expect(findEffectProvider(context, effect(provider.id))).toBe(provider);
-    });
-
-    it("throws when the provider ID is not in the party", () => {
-      expect(() => findEffectProvider(context, effect("unknown"))).toThrow(
-        'Effect provider "unknown" was not found in calculation state',
-      );
     });
   });
 }

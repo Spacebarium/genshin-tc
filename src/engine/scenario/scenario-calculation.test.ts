@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveStatModifiers } from "@/engine/calculation/stat-resolver";
+import type { CharacterKey } from "@/engine/sheets/generated-data";
 import { makeCharacter } from "@/engine/testing/make-character";
 import type { Attack, EffectDefinition } from "@/engine/types/core";
 
 import {
   calculateScenario,
-  resolveEffectApplicationTimes,
   resolveActiveEffectPeriodsAt,
+  resolveEffectApplicationTimes,
   resolveOnFieldCharacterAt,
   resolveScenarioStateAt,
+  scenarioCharacters,
 } from "./scenario-calculation";
-import type { EffectPeriod, Hit, Scenario } from "./types";
+import type { EffectPeriod, Hit, Scenario, ScenarioCharacter } from "./types";
 
 const pyroAttack: Attack = {
   definition: {
@@ -39,61 +41,88 @@ function statEffect(
   };
 }
 
+function character(
+  id: string,
+  properties: Parameters<typeof makeCharacter>[1] = {},
+  overrides: Partial<ScenarioCharacter> = {},
+): ScenarioCharacter {
+  return {
+    build: makeCharacter(id, properties),
+    hits: [],
+    snapshots: [],
+    effects: [],
+    transformativeReactions: [],
+    ...overrides,
+  };
+}
+
 function period(
   id: string,
   definition: EffectDefinition,
-  providerId: string | undefined,
   startsAt = 0,
   endsAt = 10,
 ): EffectPeriod {
-  return { id, definition, providerId, startsAt, endsAt, inputs: {} };
+  return { id, definition, startsAt, endsAt, inputs: {} };
 }
 
 function hit(
   id: string,
-  ownerId: string,
   at: number,
   options: Partial<Pick<Hit, "snapshotId" | "attack">> = {},
 ): Hit {
   return {
     id,
-    ownerId,
     at,
     attack: options.attack ?? pyroAttack,
     snapshotId: options.snapshotId,
   };
 }
 
-function scenario(overrides: Partial<Scenario> = {}): Scenario {
+type ScenarioOverrides = Omit<Partial<Scenario>, "characters"> & {
+  characters?: Partial<Record<CharacterKey, Partial<ScenarioCharacter>>>;
+};
+
+function scenario(overrides: ScenarioOverrides = {}): Scenario {
+  const { characters: characterOverrides, ...rest } = overrides;
+  const defaults: Partial<Record<CharacterKey, ScenarioCharacter>> = {
+    bennett: character("bennett", { baseAtk: 800 }),
+    xiangling: character("xiangling", { baseAtk: 1000 }),
+    xingqiu: character("xingqiu", { baseAtk: 900 }),
+    shenhe: character("shenhe", { baseAtk: 1000 }),
+  };
+
+  const keys = [
+    ...Object.keys(defaults),
+    ...Object.keys(characterOverrides ?? {}),
+  ] as CharacterKey[];
+  const characters: Partial<Record<CharacterKey, ScenarioCharacter>> = {};
+  for (const key of keys) {
+    characters[key] = {
+      ...(defaults[key] ?? character(key)),
+      ...characterOverrides?.[key],
+    };
+  }
+
   return {
     duration: 20,
-    characters: [
-      makeCharacter("bennett", { baseAtk: 800 }),
-      makeCharacter("xiangling", { baseAtk: 1000 }),
-      makeCharacter("xingqiu", { baseAtk: 900 }),
-      makeCharacter("shenhe", { baseAtk: 1000 }),
-    ],
-    onField: [{ from: 0, characterId: "bennett" }],
-    hits: [],
-    snapshots: [],
-    effects: [],
-    transformativeReactions: [],
+    characters,
+    onField: [{ from: 0, character: "bennett" }],
+    globalEffects: [],
     specialReactionProcs: [],
     enemy: { level: 90, resistances: {} },
-    ...overrides,
+    ...rest,
   };
 }
 
-function activeEffectsFor(testScenario: Scenario, time: number, characterId: string) {
-  return resolveScenarioStateAt(testScenario, time).party.find(({ id }) => id === characterId)!
-    .activeEffects;
+function activeEffectsFor(testScenario: Scenario, time: number, characterKey: CharacterKey) {
+  return resolveScenarioStateAt(testScenario, time).characters[characterKey]!.activeEffects;
 }
 
 describe("effect definition metadata", () => {
   it("does not constrain authored period uptime to definition duration", () => {
     const definition = { ...statEffect("short", "party", "flatAtk", 1), duration: 2 };
     const testScenario = scenario({
-      effects: [period("long-period", definition, "bennett", 0, 10)],
+      characters: { bennett: { effects: [period("long-period", definition, 0, 10)] } },
     });
 
     expect(resolveActiveEffectPeriodsAt(testScenario, 9)).toHaveLength(1);
@@ -104,17 +133,24 @@ describe("effect definition metadata", () => {
       ...statEffect("c2", "owner", "flatAtk", 1),
       minConstellation: 2,
     };
-    const effect = period("c2-period", definition, "bennett");
+    const effect = period("c2-period", definition);
 
-    expect(resolveActiveEffectPeriodsAt(scenario({ effects: [effect] }), 1)).toHaveLength(0);
+    expect(
+      resolveActiveEffectPeriodsAt(
+        scenario({ characters: { bennett: { effects: [effect] } } }),
+        1,
+      ),
+    ).toHaveLength(0);
 
-    const bennettC2 = { ...makeCharacter("bennett"), constellation: 2 };
     expect(
       resolveActiveEffectPeriodsAt(
         scenario({
-          characters: [bennettC2],
-          effects: [effect],
-          onField: [{ from: 0, characterId: "bennett" }],
+          characters: {
+            bennett: {
+              build: { ...makeCharacter("bennett"), constellation: 2 },
+              effects: [effect],
+            },
+          },
         }),
         1,
       ),
@@ -124,9 +160,9 @@ describe("effect definition metadata", () => {
 
 describe("scenario duration and on-field state", () => {
   const onField = [
-    { from: 0, characterId: "bennett" },
-    { from: 3.2, characterId: "xiangling" },
-    { from: 6.1, characterId: "xingqiu" },
+    { from: 0, character: "bennett" },
+    { from: 3.2, character: "xiangling" },
+    { from: 6.1, character: "xingqiu" },
   ] as const;
 
   it.each([
@@ -136,9 +172,9 @@ describe("scenario duration and on-field state", () => {
     [6.09, "xiangling"],
     [6.1, "xingqiu"],
     [9.99, "xingqiu"],
-  ])("resolves the on-field character at %s", (time, characterId) => {
-    expect(resolveOnFieldCharacterAt(scenario({ duration: 10, onField }), time).id).toBe(
-      characterId,
+  ])("resolves the on-field character at %s", (time, characterKey) => {
+    expect(resolveOnFieldCharacterAt(scenario({ duration: 10, onField }), time)).toBe(
+      characterKey,
     );
   });
 
@@ -162,23 +198,23 @@ describe("scenario duration and on-field state", () => {
 
   it("rejects an on-field sequence that does not start at 0", () => {
     expect(() =>
-      calculateScenario(scenario({ onField: [{ from: 1, characterId: "bennett" }] })),
+      calculateScenario(scenario({ onField: [{ from: 1, character: "bennett" }] })),
     ).toThrow("The first on-field declaration must start at 0");
   });
 
   it.each([
     {
       invalidOnField: [
-        { from: 0, characterId: "bennett" },
-        { from: 3, characterId: "xiangling" },
-        { from: 3, characterId: "xingqiu" },
+        { from: 0, character: "bennett" },
+        { from: 3, character: "xiangling" },
+        { from: 3, character: "xingqiu" },
       ],
     },
     {
       invalidOnField: [
-        { from: 0, characterId: "bennett" },
-        { from: 4, characterId: "xiangling" },
-        { from: 3, characterId: "xingqiu" },
+        { from: 0, character: "bennett" },
+        { from: 4, character: "xiangling" },
+        { from: 3, character: "xingqiu" },
       ],
     },
   ])("rejects non-increasing on-field declaration times", ({ invalidOnField }) => {
@@ -193,8 +229,8 @@ describe("scenario duration and on-field state", () => {
         scenario({
           duration: 10,
           onField: [
-            { from: 0, characterId: "bennett" },
-            { from: 10, characterId: "xiangling" },
+            { from: 0, character: "bennett" },
+            { from: 10, character: "xiangling" },
           ],
         }),
       ),
@@ -203,25 +239,28 @@ describe("scenario duration and on-field state", () => {
 
   it("rejects an unknown on-field character", () => {
     expect(() =>
-      calculateScenario(scenario({ onField: [{ from: 0, characterId: "unknown" }] })),
+      calculateScenario(
+        scenario({ onField: [{ from: 0, character: "unknown" as CharacterKey }] }),
+      ),
     ).toThrow('On-field character "unknown" was not found in scenario');
   });
 
-  it.each([
-    ["hit", { hits: [hit("late-hit", "bennett", 10)] }],
-    ["snapshot", { snapshots: [{ id: "late-snapshot", at: 10 }] }],
+  const timelineCases: [string, ScenarioOverrides][] = [
+    ["hit", { characters: { bennett: { hits: [hit("late-hit", 10)] } } }],
+    [
+      "snapshot",
+      { characters: { bennett: { snapshots: [{ id: "late-snapshot", at: 10 }] } } },
+    ],
     [
       "reaction",
       {
-        transformativeReactions: [
-          {
-            id: "late-reaction",
-            ownerId: "bennett",
-            at: 10,
-            reaction: "overloaded" as const,
-            element: "pyro" as const,
+        characters: {
+          bennett: {
+            transformativeReactions: [
+              { id: "late-reaction", at: 10, reaction: "overloaded", element: "pyro" },
+            ],
           },
-        ],
+        },
       },
     ],
     [
@@ -231,14 +270,16 @@ describe("scenario duration and on-field state", () => {
           {
             id: "late-proc",
             at: 10,
-            reaction: "lunar-charged" as const,
-            element: "electro" as const,
-            contributorIds: ["bennett"],
+            reaction: "lunar-charged",
+            element: "electro",
+            contributors: ["bennett"],
           },
         ],
       },
     ],
-  ])("rejects a %s outside the scenario duration", (_label, overrides) => {
+  ];
+
+  it.each(timelineCases)("rejects a %s outside the scenario duration", (_label, overrides) => {
     expect(() => calculateScenario(scenario({ duration: 10, ...overrides }))).toThrow(
       "outside scenario duration",
     );
@@ -253,11 +294,14 @@ describe("scenario duration and on-field state", () => {
     const invalidPeriod = period(
       "invalid-period",
       statEffect("invalid", "party", "flatAtk", 1),
-      "bennett",
       boundaries.startsAt,
       boundaries.endsAt,
     );
-    expect(() => calculateScenario(scenario({ duration: 10, effects: [invalidPeriod] }))).toThrow();
+    expect(() =>
+      calculateScenario(
+        scenario({ duration: 10, characters: { bennett: { effects: [invalidPeriod] } } }),
+      ),
+    ).toThrow();
   });
 });
 
@@ -266,15 +310,14 @@ describe("scenario effect availability", () => {
     const bennett = period(
       "bennett-field",
       statEffect("bennett-atk", "onfield", "flatAtk", 500),
-      "bennett",
       2,
       8,
     );
     const testScenario = scenario({
-      effects: [bennett],
+      characters: { bennett: { effects: [bennett] } },
       onField: [
-        { from: 0, characterId: "bennett" },
-        { from: 4, characterId: "xiangling" },
+        { from: 0, character: "bennett" },
+        { from: 4, character: "xiangling" },
       ],
     });
 
@@ -286,12 +329,8 @@ describe("scenario effect availability", () => {
   });
 
   it("automatically applies owner effects only to their provider", () => {
-    const weapon = period(
-      "self-passive",
-      statEffect("self-passive", "owner", "flatAtk", 200),
-      "xiangling",
-    );
-    const testScenario = scenario({ effects: [weapon] });
+    const weapon = period("self-passive", statEffect("self-passive", "owner", "flatAtk", 200));
+    const testScenario = scenario({ characters: { xiangling: { effects: [weapon] } } });
 
     expect(activeEffectsFor(testScenario, 5, "xiangling")).toHaveLength(1);
     expect(activeEffectsFor(testScenario, 5, "xingqiu")).toEqual([]);
@@ -301,13 +340,14 @@ describe("scenario effect availability", () => {
     const noblesse = period(
       "noblesse",
       statEffect("noblesse", "party", "atkPercent", 0.2),
-      "bennett",
       2,
       8,
     );
-    const testScenario = scenario({ effects: [noblesse] });
+    const testScenario = scenario({ characters: { bennett: { effects: [noblesse] } } });
 
-    expect(testScenario.characters.map(({ id }) => activeEffectsFor(testScenario, 5, id))).toEqual(
+    expect(
+      scenarioCharacters(testScenario).map(([key]) => activeEffectsFor(testScenario, 5, key)),
+    ).toEqual(
       expect.arrayContaining([
         expect.arrayContaining([expect.objectContaining({ definition: noblesse.definition })]),
         expect.arrayContaining([expect.objectContaining({ definition: noblesse.definition })]),
@@ -319,12 +359,8 @@ describe("scenario effect availability", () => {
   });
 
   it("applies party-except-owner to everyone but its provider", () => {
-    const effect = period(
-      "other-party",
-      statEffect("other-party", "party-except-owner", "flatAtk", 1),
-      "bennett",
-    );
-    const testScenario = scenario({ effects: [effect] });
+    const effect = period("other-party", statEffect("other-party", "party-except-owner", "flatAtk", 1));
+    const testScenario = scenario({ characters: { bennett: { effects: [effect] } } });
 
     expect(activeEffectsFor(testScenario, 5, "bennett")).toEqual([]);
     expect(activeEffectsFor(testScenario, 5, "xiangling")).toHaveLength(1);
@@ -350,19 +386,21 @@ describe("captured recipient grants", () => {
       ],
       timing: { grantDuration: 2.1, applicationInterval: 1 },
     },
-    "bennett",
     6,
     8,
   );
 
   const swaps = [
-    { from: 0, characterId: "bennett" },
-    { from: 6, characterId: "xiangling" },
-    { from: 6.4, characterId: "xingqiu" },
+    { from: 0, character: "bennett" },
+    { from: 6, character: "xiangling" },
+    { from: 6.4, character: "xingqiu" },
   ] as const;
 
   it("captures recipients at each application and deduplicates overlapping refreshes", () => {
-    const testScenario = scenario({ effects: [bennettPeriod], onField: swaps });
+    const testScenario = scenario({
+      characters: { bennett: { effects: [bennettPeriod] } },
+      onField: swaps,
+    });
 
     expect(resolveEffectApplicationTimes(bennettPeriod)).toEqual([6, 7]);
     expect(activeEffectsFor(testScenario, 6.5, "xiangling")).toHaveLength(1);
@@ -374,8 +412,11 @@ describe("captured recipient grants", () => {
   });
 
   it("lets the final grant outlive its source without granting later swap-ins", () => {
-    const laterSwap = [...swaps, { from: 8.2, characterId: "shenhe" }] as const;
-    const testScenario = scenario({ effects: [bennettPeriod], onField: laterSwap });
+    const laterSwap = [...swaps, { from: 8.2, character: "shenhe" }] as const;
+    const testScenario = scenario({
+      characters: { bennett: { effects: [bennettPeriod] } },
+      onField: laterSwap,
+    });
 
     expect(resolveActiveEffectPeriodsAt(testScenario, 8.1)).toEqual([]);
     expect(activeEffectsFor(testScenario, 8.5, "xingqiu")).toHaveLength(1);
@@ -384,10 +425,14 @@ describe("captured recipient grants", () => {
 
   it("snapshots a retained grant after its recipient leaves the field", () => {
     const testScenario = scenario({
-      effects: [bennettPeriod],
-      onField: [...swaps, { from: 7.2, characterId: "shenhe" }],
-      snapshots: [{ id: "xingqiu-cast", at: 7.5 }],
-      hits: [hit("xingqiu-hit", "xingqiu", 10, { snapshotId: "xingqiu-cast" })],
+      characters: {
+        bennett: { effects: [bennettPeriod] },
+        xingqiu: {
+          snapshots: [{ id: "xingqiu-cast", at: 7.5 }],
+          hits: [hit("xingqiu-hit", 10, { snapshotId: "xingqiu-cast" })],
+        },
+      },
+      onField: [...swaps, { from: 7.2, character: "shenhe" }],
     });
 
     expect(activeEffectsFor(testScenario, 7.5, "xingqiu")).toHaveLength(1);
@@ -396,48 +441,56 @@ describe("captured recipient grants", () => {
 });
 
 describe("nested provider stats and applicability", () => {
-  const noblesse = period(
-    "noblesse",
-    statEffect("noblesse", "party", "atkPercent", 0.2),
-    "bennett",
-  );
-  const quill = period(
-    "quill",
-    {
-      id: "icy-quill",
-      name: "Icy Quill",
-      recipient: "party",
-      contributions: [
-        {
-          label: "Icy Quill",
-          target: "additiveBaseDamage",
-          appliesTo: { elements: ["cryo"] },
-          value: {
-            type: "product",
-            values: [{ type: "stat", subject: "effect-owner", stat: "atk" }],
-          },
+  const noblesse = period("noblesse", statEffect("noblesse", "party", "atkPercent", 0.2));
+  const quill = period("quill", {
+    id: "icy-quill",
+    name: "Icy Quill",
+    recipient: "party",
+    contributions: [
+      {
+        label: "Icy Quill",
+        target: "additiveBaseDamage",
+        appliesTo: { elements: ["cryo"] },
+        value: {
+          type: "product",
+          values: [{ type: "stat", subject: "effect-owner", stat: "atk" }],
         },
-      ],
-    },
-    "shenhe",
-  );
+      },
+    ],
+  });
   const cryoAttack: Attack = {
     ...pyroAttack,
     definition: { ...pyroAttack.definition, id: "cryo-hit", element: "cryo" },
   };
 
+  function quillScenario(attack: Attack, hitId: string): Scenario {
+    return {
+      duration: 20,
+      characters: {
+        bennett: character("bennett", { baseAtk: 800 }, { effects: [noblesse] }),
+        shenhe: character("shenhe", { baseAtk: 1000 }, { effects: [quill] }),
+        kamisatoAyaka: character(
+          "kamisatoAyaka",
+          { baseAtk: 100 },
+          { hits: [hit(hitId, 5, { attack })] },
+        ),
+      },
+      globalEffects: [],
+      specialReactionProcs: [],
+      onField: [{ from: 0, character: "bennett" }],
+      enemy: { level: 90, resistances: {} },
+    };
+  }
+
   it("lets Quill read Shenhe's current party-buffed ATK", () => {
-    const ayaka = makeCharacter("ayaka", { baseAtk: 100 });
-    const testScenario = scenario({
-      characters: [...scenario().characters, ayaka],
-      effects: [noblesse, quill],
-      hits: [hit("ayaka-cryo", "ayaka", 5, { attack: cryoAttack })],
-    });
+    const testScenario = quillScenario(cryoAttack, "ayaka-cryo");
 
     expect(calculateScenario(testScenario).hits["ayaka-cryo"].nonCritHit).toBe(660);
     const state = resolveScenarioStateAt(testScenario, 5);
-    const shenhe = state.party.find(({ id }) => id === "shenhe")!;
-    expect(resolveStatModifiers(state, shenhe, "atkPercent")).toEqual([
+    const shenhe = state.characters.shenhe!;
+    expect(
+      resolveStatModifiers({ party: Object.values(state.characters) }, shenhe, "atkPercent"),
+    ).toEqual([
       expect.objectContaining({
         target: "atkPercent",
         value: 0.2,
@@ -447,12 +500,7 @@ describe("nested provider stats and applicability", () => {
   });
 
   it("excludes Quill from an ineligible non-Cryo hit", () => {
-    const ayaka = makeCharacter("ayaka", { baseAtk: 100 });
-    const testScenario = scenario({
-      characters: [...scenario().characters, ayaka],
-      effects: [noblesse, quill],
-      hits: [hit("ayaka-pyro", "ayaka", 5)],
-    });
+    const testScenario = quillScenario(pyroAttack, "ayaka-pyro");
 
     expect(calculateScenario(testScenario).hits["ayaka-pyro"].nonCritHit).toBe(60);
   });

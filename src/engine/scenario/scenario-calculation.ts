@@ -1,15 +1,15 @@
 import { calculateAttackDamage, calculateDamage } from "@/engine/calculation/calculate-damage";
 import { isInfusibleAttack } from "@/engine/calculation/attack-element";
 import { matchesAttackApplicability } from "@/engine/calculation/matches-applicability";
-import type { DamageElement } from "@/engine/constants/elements";
 import { meetsConstellationRequirement } from "@/engine/calculation/meets-constellation-requirement";
 import { createStatResolver } from "@/engine/calculation/stat-resolver";
+import type { CharacterKey } from "@/engine/sheets/generated-data";
+import type { DamageElement } from "@/engine/constants/elements";
 import type {
   AttackDamageInstance,
   AttackEvaluationContext,
   CharacterBuild,
   CharacterState,
-  DamageResult,
   ElementOverride,
   ResolvedEffect,
   SpecialReactionProcDamageInstance,
@@ -21,85 +21,122 @@ import type {
 import type {
   EffectPeriod,
   Hit,
-  TransformativeReactionHit,
   Scenario,
+  ScenarioCharacter,
+  TransformativeReactionHit,
   IndirectSpecialReactionHit,
 } from "./types";
 
-function isActive(period: EffectPeriod, time: number): boolean {
-  return period.startsAt <= time && time < period.endsAt;
+/**
+ * Keyed runtime state for one scenario timestamp.
+ *
+ * `CharacterKey` identifies a character; containment supplies ownership.
+ * Convert to the core `StatResolutionContext`/`EvaluationContext` array form
+ * at the boundary with the damage engine.
+ */
+export type ResolvedScenarioState = {
+  characters: Partial<Record<CharacterKey, CharacterState>>;
+};
+
+type ScopedEffectPeriod = {
+  period: EffectPeriod;
+  owner?: CharacterKey;
+};
+
+export function scenarioCharacters(
+  scenario: Scenario,
+): readonly [CharacterKey, ScenarioCharacter][] {
+  return Object.entries(scenario.characters) as [CharacterKey, ScenarioCharacter][];
 }
 
-function findPeriodProvider(scenario: Scenario, period: EffectPeriod): CharacterBuild | undefined {
-  if (period.providerId === undefined) return undefined;
-  const provider = scenario.characters.find(({ id }) => id === period.providerId);
-  if (!provider) {
-    throw new Error(`Effect provider "${period.providerId}" was not found in scenario`);
+export function getScenarioCharacter(scenario: Scenario, key: CharacterKey): ScenarioCharacter {
+  const character = scenario.characters[key];
+
+  if (!character) {
+    throw new Error(`Character "${key}" was not found in scenario`);
   }
-  return provider;
+
+  return character;
+}
+
+function getCharacterState(state: ResolvedScenarioState, key: CharacterKey): CharacterState {
+  const character = state.characters[key];
+
+  if (!character) {
+    throw new Error(`Character "${key}" was not found in scenario state`);
+  }
+
+  return character;
+}
+
+function ownerBuild(scenario: Scenario, owner: CharacterKey | undefined): CharacterBuild | undefined {
+  return owner === undefined ? undefined : getScenarioCharacter(scenario, owner).build;
+}
+
+function toParty(state: ResolvedScenarioState): readonly CharacterState[] {
+  return Object.values(state.characters);
+}
+
+function allEffectPeriods(scenario: Scenario): readonly ScopedEffectPeriod[] {
+  return [
+    ...scenarioCharacters(scenario).flatMap(([owner, character]) =>
+      character.effects.map((period) => ({ period, owner })),
+    ),
+    ...scenario.globalEffects.map((period) => ({ period })),
+  ];
+}
+
+function isActive(period: EffectPeriod, time: number): boolean {
+  return period.startsAt <= time && time < period.endsAt;
 }
 
 export function resolveActiveEffectPeriodsAt(
   scenario: Scenario,
   time: number,
 ): readonly EffectPeriod[] {
-  return scenario.effects.filter((period) => {
-    if (!isActive(period, time)) return false;
-    return meetsConstellationRequirement(
-      period.definition.minConstellation,
-      findPeriodProvider(scenario, period),
-    );
-  });
+  return allEffectPeriods(scenario)
+    .filter(({ period }) => isActive(period, time))
+    .filter(({ period, owner }) =>
+      meetsConstellationRequirement(period.definition.minConstellation, ownerBuild(scenario, owner)),
+    )
+    .map(({ period }) => period);
 }
 
-export function resolveOnFieldCharacterAt(scenario: Scenario, time: number): CharacterBuild {
+export function resolveOnFieldCharacterAt(scenario: Scenario, time: number): CharacterKey {
   validateScenario(scenario);
 
   if (!(time >= 0 && time < scenario.duration)) {
     throw new Error(`On-field query time ${time} is outside scenario duration`);
   }
 
+  return onFieldCharacterAt(scenario, time);
+}
+
+function onFieldCharacterAt(scenario: Scenario, at: number): CharacterKey {
   for (let index = scenario.onField.length - 1; index >= 0; index -= 1) {
     const entry = scenario.onField[index];
-    if (entry.from <= time) {
-      return scenario.characters.find((character) => character.id === entry.characterId)!;
-    }
+    if (entry.from <= at) return entry.character;
   }
 
-  throw new Error(`No on-field character was found at ${time}`);
+  throw new Error(`No on-field character was found at ${at}`);
 }
 
-function findCharacter(state: StatResolutionContext, characterId: string): CharacterState {
-  const character = state.party.find((partyMember) => partyMember.id === characterId);
-
-  if (!character) {
-    throw new Error(`Character "${characterId}" was not found in scenario state`);
-  }
-
-  return character;
-}
-
-function resolveEffectPeriod(period: EffectPeriod): ResolvedEffect {
+function resolveEffectPeriod(
+  period: EffectPeriod,
+  effectOwner: CharacterState | undefined,
+): ResolvedEffect {
   return {
     definition: period.definition,
     inputs: period.inputs,
-    providerId: period.providerId,
+    effectOwner,
   };
-}
-
-function onFieldCharacterIdAt(scenario: Scenario, at: number): string {
-  for (let index = scenario.onField.length - 1; index >= 0; index -= 1) {
-    const entry = scenario.onField[index];
-    if (entry.from <= at) return entry.characterId;
-  }
-  throw new Error(`No on-field character was found at ${at}`);
 }
 
 function receivesRecipient(
   scenario: Scenario,
   period: EffectPeriod,
-  provider: CharacterBuild | undefined,
-  characterId: string,
+  ownerKey: CharacterKey | undefined,
+  recipientKey: CharacterKey,
   at: number,
 ): boolean {
   const effectRecipient = period.definition.recipient;
@@ -108,17 +145,17 @@ function receivesRecipient(
     case "party":
       return true;
     case "onfield":
-      return onFieldCharacterIdAt(scenario, at) === characterId;
+      return onFieldCharacterAt(scenario, at) === recipientKey;
     case "owner":
     case "party-except-owner": {
-      if (provider === undefined) {
+      if (ownerKey === undefined) {
         throw new Error(
-          `${effectRecipient} effect period "${period.id}" requires a provider`,
+          `${effectRecipient} effect period "${period.id}" requires a character owner`,
         );
       }
       return effectRecipient === "owner"
-        ? provider.id === characterId
-        : provider.id !== characterId;
+        ? ownerKey === recipientKey
+        : ownerKey !== recipientKey;
     }
   }
 }
@@ -143,22 +180,26 @@ export function resolveEffectApplicationTimes(period: EffectPeriod): readonly nu
 function receivesEffect(
   scenario: Scenario,
   period: EffectPeriod,
-  characterId: string,
+  ownerKey: CharacterKey | undefined,
+  recipientKey: CharacterKey,
   at: number,
-  provider: CharacterBuild | undefined = findPeriodProvider(scenario, period),
 ): boolean {
-  if (!meetsConstellationRequirement(period.definition.minConstellation, provider)) return false;
+  if (
+    !meetsConstellationRequirement(period.definition.minConstellation, ownerBuild(scenario, ownerKey))
+  ) {
+    return false;
+  }
 
   const timing = period.definition.timing;
   if (timing === undefined) {
-    return isActive(period, at) && receivesRecipient(scenario, period, provider, characterId, at);
+    return isActive(period, at) && receivesRecipient(scenario, period, ownerKey, recipientKey, at);
   }
 
   return resolveEffectApplicationTimes(period).some(
     (applicationAt) =>
       applicationAt <= at &&
       at < applicationAt + timing.grantDuration &&
-      receivesRecipient(scenario, period, provider, characterId, applicationAt),
+      receivesRecipient(scenario, period, ownerKey, recipientKey, applicationAt),
   );
 }
 
@@ -182,16 +223,23 @@ function isApplicableElementOverride(
 function resolveActiveElementOverrides(
   scenario: Scenario,
   hit: Hit,
+  hitOwnerKey: CharacterKey,
   owner: CharacterState,
 ): readonly ActiveElementOverride[] {
   const active: ActiveElementOverride[] = [];
 
-  for (const period of scenario.effects) {
-    const provider = findPeriodProvider(scenario, period);
-    if (!receivesEffect(scenario, period, owner.id, hit.at, provider)) continue;
+  for (const { period, owner: effectOwnerKey } of allEffectPeriods(scenario)) {
+    if (!receivesEffect(scenario, period, effectOwnerKey, hitOwnerKey, hit.at)) continue;
     const override = period.definition.elementOverride;
     if (override === undefined) continue;
-    if (!meetsConstellationRequirement(override.minConstellation, provider)) continue;
+    if (
+      !meetsConstellationRequirement(
+        override.minConstellation,
+        ownerBuild(scenario, effectOwnerKey),
+      )
+    ) {
+      continue;
+    }
     if (!isApplicableElementOverride(override, hit, owner)) continue;
 
     active.push({
@@ -207,9 +255,10 @@ function resolveActiveElementOverrides(
 export function resolveAttackElement(
   scenario: Scenario,
   hit: Hit,
+  hitOwnerKey: CharacterKey,
   owner: CharacterState,
 ): DamageElement {
-  const overrides = resolveActiveElementOverrides(scenario, hit, owner);
+  const overrides = resolveActiveElementOverrides(scenario, hit, hitOwnerKey, owner);
   const forced = overrides.filter(({ nonOverridable }) => nonOverridable);
   const forcedElements = [...new Set(forced.map(({ element }) => element))];
   if (forcedElements.length > 1) {
@@ -232,19 +281,42 @@ export function resolveAttackElement(
   );
 }
 
-export function resolveScenarioStateAt(scenario: Scenario, time: number): StatResolutionContext {
-  const party = scenario.characters.map<CharacterState>((character) => {
-    const activeEffects = scenario.effects
-      .filter((period) => receivesEffect(scenario, period, character.id, time))
-      .map(resolveEffectPeriod);
+/**
+ * Resolves the full scenario state at a timestamp into a keyed party whose
+ * members carry their own resolved active effects.
+ */
+export function resolveScenarioStateAt(
+  scenario: Scenario,
+  time: number,
+): ResolvedScenarioState {
+  const characters: Partial<Record<CharacterKey, CharacterState>> = {};
 
-    return {
-      ...character,
-      activeEffects,
+  // Build every member first so effect owners can reference the same objects.
+  for (const [key, character] of scenarioCharacters(scenario)) {
+    characters[key] = {
+      ...character.build,
+      activeEffects: [],
     };
-  });
+  }
 
-  return { party };
+  const scopedEffects = allEffectPeriods(scenario);
+
+  for (const [recipientKey] of scenarioCharacters(scenario)) {
+    const recipient = characters[recipientKey]!;
+    const activeEffects: ResolvedEffect[] = [];
+
+    for (const { period, owner } of scopedEffects) {
+      if (!receivesEffect(scenario, period, owner, recipientKey, time)) continue;
+
+      activeEffects.push(
+        resolveEffectPeriod(period, owner === undefined ? undefined : characters[owner]),
+      );
+    }
+
+    recipient.activeEffects = activeEffects;
+  }
+
+  return { characters };
 }
 
 function assertUniqueIds(label: string, declarations: readonly { id: string }[]): void {
@@ -268,7 +340,7 @@ function validateOnFieldState(scenario: Scenario): void {
     throw new Error("The first on-field declaration must start at 0");
   }
 
-  const characterIds = new Set(scenario.characters.map(({ id }) => id));
+  const characterKeys = new Set(scenarioCharacters(scenario).map(([key]) => key));
   for (let index = 0; index < scenario.onField.length; index += 1) {
     const entry = scenario.onField[index];
     if (!(entry.from >= 0 && entry.from < scenario.duration)) {
@@ -277,8 +349,8 @@ function validateOnFieldState(scenario: Scenario): void {
     if (index > 0 && entry.from <= scenario.onField[index - 1].from) {
       throw new Error("On-field declaration times must be strictly increasing");
     }
-    if (!characterIds.has(entry.characterId)) {
-      throw new Error(`On-field character "${entry.characterId}" was not found in scenario`);
+    if (!characterKeys.has(entry.character)) {
+      throw new Error(`On-field character "${entry.character}" was not found in scenario`);
     }
   }
 }
@@ -290,36 +362,51 @@ function validateTimelineBounds(scenario: Scenario): void {
     }
   }
 
-  for (const hit of scenario.hits) assertTimeInDuration(`Hit "${hit.id}"`, hit.at);
-  for (const snapshot of scenario.snapshots) {
-    assertTimeInDuration(`Snapshot "${snapshot.id}"`, snapshot.at);
-  }
-  for (const reaction of scenario.transformativeReactions) {
-    assertTimeInDuration(`Reaction hit "${reaction.id}"`, reaction.at);
+  for (const character of scenarioCharacters(scenario)) {
+    const [, data] = character;
+    for (const hit of data.hits) assertTimeInDuration(`Hit "${hit.id}"`, hit.at);
+    for (const snapshot of data.snapshots) {
+      assertTimeInDuration(`Snapshot "${snapshot.id}"`, snapshot.at);
+    }
+    for (const reaction of data.transformativeReactions) {
+      assertTimeInDuration(`Reaction hit "${reaction.id}"`, reaction.at);
+    }
   }
   for (const proc of scenario.specialReactionProcs) {
     assertTimeInDuration(`Special reaction proc "${proc.id}"`, proc.at);
   }
-  for (const effect of scenario.effects) {
-    if (!(effect.startsAt >= 0)) {
-      throw new Error(`Effect period "${effect.id}" starts before scenario time 0`);
+  for (const effect of allEffectPeriods(scenario)) {
+    const period = effect.period;
+    if (!(period.startsAt >= 0)) {
+      throw new Error(`Effect period "${period.id}" starts before scenario time 0`);
     }
-    if (!(effect.endsAt <= scenario.duration)) {
-      throw new Error(`Effect period "${effect.id}" ends after scenario duration`);
+    if (!(period.endsAt <= scenario.duration)) {
+      throw new Error(`Effect period "${period.id}" ends after scenario duration`);
     }
-    if (!(effect.startsAt < effect.endsAt)) {
-      throw new Error(`Effect period "${effect.id}" must start before it ends`);
+    if (!(period.startsAt < period.endsAt)) {
+      throw new Error(`Effect period "${period.id}" must start before it ends`);
     }
   }
 }
 
 function validateScenario(scenario: Scenario): void {
-  assertUniqueIds("Character", scenario.characters);
-  assertUniqueIds("Hit", scenario.hits);
-  assertUniqueIds("Snapshot", scenario.snapshots);
-  assertUniqueIds("Effect period", scenario.effects);
-  assertUniqueIds("Reaction hit", scenario.transformativeReactions);
+  const allHits = scenarioCharacters(scenario).flatMap(([, character]) => character.hits);
+  const allTransformative = scenarioCharacters(scenario).flatMap(
+    ([, character]) => character.transformativeReactions,
+  );
+  const allPeriods = allEffectPeriods(scenario).map(({ period }) => period);
+
+  if (scenarioCharacters(scenario).length > 4) {
+    throw new Error("Scenario may contain at most 4 characters");
+  }
+
+  assertUniqueIds("Hit", allHits);
+  assertUniqueIds("Effect period", allPeriods);
+  assertUniqueIds("Reaction hit", allTransformative);
   assertUniqueIds("Special reaction proc", scenario.specialReactionProcs);
+  for (const [, character] of scenarioCharacters(scenario)) {
+    assertUniqueIds("Snapshot", character.snapshots);
+  }
   validateOnFieldState(scenario);
   validateTimelineBounds(scenario);
 }
@@ -327,26 +414,25 @@ function validateScenario(scenario: Scenario): void {
 export function calculateScenario(scenario: Scenario) {
   validateScenario(scenario);
 
-  const stateCache = new Map<string, StatResolutionContext>();
+  const stateCache = new Map<number, ResolvedScenarioState>();
   const snapshotResolverCache = new Map<string, StatResolver>();
 
-  function stateAt(time: number): StatResolutionContext {
-    const key = String(time);
+  function stateAt(time: number): ResolvedScenarioState {
+    const cached = stateCache.get(time);
 
-    const cached = stateCache.get(key);
     if (cached) return cached;
 
     const state = resolveScenarioStateAt(scenario, time);
 
-    stateCache.set(key, state);
+    stateCache.set(time, state);
 
     return state;
   }
 
-  function calculateHit(hit: Hit): DamageResult {
+  function calculateHit(ownerKey: CharacterKey, hit: Hit) {
     const hitState = stateAt(hit.at);
-    const owner = findCharacter(hitState, hit.ownerId);
-    const element = resolveAttackElement(scenario, hit, owner);
+    const owner = getCharacterState(hitState, ownerKey);
+    const element = resolveAttackElement(scenario, hit, ownerKey, owner);
 
     const instance: AttackDamageInstance = {
       type: "attack",
@@ -356,7 +442,7 @@ export function calculateScenario(scenario: Scenario) {
     };
 
     const evaluation: AttackEvaluationContext = {
-      ...hitState,
+      party: toParty(hitState),
       enemy: scenario.enemy,
       instance,
     };
@@ -365,80 +451,99 @@ export function calculateScenario(scenario: Scenario) {
       return calculateAttackDamage(evaluation);
     }
 
-    let attackStatResolver = snapshotResolverCache.get(hit.snapshotId);
+    const snapshotCacheKey = `${ownerKey}:${hit.snapshotId}`;
+    let attackStatResolver = snapshotResolverCache.get(snapshotCacheKey);
 
     if (!attackStatResolver) {
-      const snapshot = scenario.snapshots.find((candidate) => candidate.id === hit.snapshotId);
+      const snapshot = getScenarioCharacter(scenario, ownerKey).snapshots.find(
+        (candidate) => candidate.id === hit.snapshotId,
+      );
 
       if (!snapshot) {
-        throw new Error(`Snapshot "${hit.snapshotId}" was not found`);
+        throw new Error(
+          `Snapshot "${hit.snapshotId}" was not found for character "${ownerKey}"`,
+        );
       }
 
       const snapshotState = stateAt(snapshot.at);
-      const snapshotOwner = findCharacter(snapshotState, hit.ownerId);
+      const snapshotOwner = getCharacterState(snapshotState, ownerKey);
+      const snapshotContext: StatResolutionContext = { party: toParty(snapshotState) };
 
-      attackStatResolver = createStatResolver(snapshotState, snapshotOwner);
+      attackStatResolver = createStatResolver(snapshotContext, snapshotOwner);
 
-      snapshotResolverCache.set(hit.snapshotId, attackStatResolver);
+      snapshotResolverCache.set(snapshotCacheKey, attackStatResolver);
     }
 
     return calculateAttackDamage(evaluation, attackStatResolver);
   }
 
-  function calculateTransformativeReaction(reaction: TransformativeReactionHit): DamageResult {
+  function calculateTransformativeReaction(ownerKey: CharacterKey, reaction: TransformativeReactionHit) {
     const state = stateAt(reaction.at);
 
     const instance: TransformativeReactionDamageInstance = {
       type: "transformative-reaction",
-      owner: findCharacter(state, reaction.ownerId),
+      owner: getCharacterState(state, ownerKey),
       reaction: reaction.reaction,
       element: reaction.element,
     };
 
     return calculateDamage({
-      ...state,
+      party: toParty(state),
       enemy: scenario.enemy,
       instance,
     });
   }
 
-  function calculateSpecialReactionProc(proc: IndirectSpecialReactionHit): DamageResult {
-    if (proc.contributorIds.length === 0) {
-      throw new Error("Expected at least one special reaction proc contributor ID");
+  function calculateSpecialReactionProc(proc: IndirectSpecialReactionHit) {
+    if (proc.contributors.length === 0) {
+      throw new Error("Expected at least one special reaction proc contributor");
     }
 
-    if (new Set(proc.contributorIds).size !== proc.contributorIds.length) {
-      throw new Error("Special reaction proc contributor IDs must be unique");
+    if (new Set(proc.contributors).size !== proc.contributors.length) {
+      throw new Error("Special reaction proc contributors must be unique");
     }
 
     const state = stateAt(proc.at);
 
     const instance: SpecialReactionProcDamageInstance = {
       type: "special-reaction-proc",
-      contributors: proc.contributorIds.map((id) => findCharacter(state, id)),
+      contributors: proc.contributors.map((key) => getCharacterState(state, key)),
       reaction: proc.reaction,
       element: proc.element,
     };
 
     return calculateDamage({
-      ...state,
+      party: toParty(state),
       enemy: scenario.enemy,
       instance,
     });
   }
 
+  const hits: Record<string, ReturnType<typeof calculateHit>> = {};
+  const transformativeReactions: Record<
+    string,
+    ReturnType<typeof calculateTransformativeReaction>
+  > = {};
+  const specialReactionProcs: Record<
+    string,
+    ReturnType<typeof calculateSpecialReactionProc>
+  > = {};
+
+  for (const [ownerKey, character] of scenarioCharacters(scenario)) {
+    for (const hit of character.hits) {
+      hits[hit.id] = calculateHit(ownerKey, hit);
+    }
+    for (const reaction of character.transformativeReactions) {
+      transformativeReactions[reaction.id] = calculateTransformativeReaction(ownerKey, reaction);
+    }
+  }
+  for (const proc of scenario.specialReactionProcs) {
+    specialReactionProcs[proc.id] = calculateSpecialReactionProc(proc);
+  }
+
   return {
-    hits: Object.fromEntries(scenario.hits.map((hit) => [hit.id, calculateHit(hit)])),
-
-    transformativeReactions: Object.fromEntries(
-      scenario.transformativeReactions.map((reaction) => [
-        reaction.id,
-        calculateTransformativeReaction(reaction),
-      ]),
-    ),
-
-    specialReactionProcs: Object.fromEntries(
-      scenario.specialReactionProcs.map((proc) => [proc.id, calculateSpecialReactionProc(proc)]),
-    ),
+    hits,
+    transformativeReactions,
+    specialReactionProcs,
   };
 }
