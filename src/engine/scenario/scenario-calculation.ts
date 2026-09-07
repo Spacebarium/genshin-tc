@@ -102,7 +102,9 @@ function receivesRecipient(
   characterId: string,
   at: number,
 ): boolean {
-  switch (period.definition.recipient) {
+  const effectRecipient = period.definition.recipient;
+
+  switch (effectRecipient) {
     case "party":
       return true;
     case "onfield":
@@ -111,10 +113,10 @@ function receivesRecipient(
     case "party-except-owner": {
       if (provider === undefined) {
         throw new Error(
-          `${period.definition.recipient} effect period "${period.id}" requires a provider`,
+          `${effectRecipient} effect period "${period.id}" requires a provider`,
         );
       }
-      return period.definition.recipient === "owner"
+      return effectRecipient === "owner"
         ? provider.id === characterId
         : provider.id !== characterId;
     }

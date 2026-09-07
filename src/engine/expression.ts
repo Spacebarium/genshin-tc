@@ -81,8 +81,8 @@ function branch(
   return { type: "branch", left, operator, right, pass, fail };
 }
 
-type DiscreteComparisonExpression =
-  ToggleInputExpression | SelectedInputExpression | boolean | string;
+type BooleanComparisonExpression = ToggleInputExpression | boolean;
+type StringComparisonExpression = SelectedInputExpression | string;
 
 export function eq(
   left: NumericExpression,
@@ -91,8 +91,14 @@ export function eq(
   fail?: NumericExpression,
 ): NumericBranchExpression;
 export function eq(
-  left: DiscreteComparisonExpression,
-  right: DiscreteComparisonExpression,
+  left: BooleanComparisonExpression,
+  right: BooleanComparisonExpression,
+  pass: NumericExpression,
+  fail?: NumericExpression,
+): NumericBranchExpression;
+export function eq(
+  left: StringComparisonExpression,
+  right: StringComparisonExpression,
   pass: NumericExpression,
   fail?: NumericExpression,
 ): NumericBranchExpression;
@@ -112,8 +118,14 @@ export function neq(
   fail?: NumericExpression,
 ): NumericBranchExpression;
 export function neq(
-  left: DiscreteComparisonExpression,
-  right: DiscreteComparisonExpression,
+  left: BooleanComparisonExpression,
+  right: BooleanComparisonExpression,
+  pass: NumericExpression,
+  fail?: NumericExpression,
+): NumericBranchExpression;
+export function neq(
+  left: StringComparisonExpression,
+  right: StringComparisonExpression,
   pass: NumericExpression,
   fail?: NumericExpression,
 ): NumericBranchExpression;
