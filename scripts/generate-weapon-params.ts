@@ -22,7 +22,7 @@ import {
 import { loadTextMap } from "./load-text-map";
 
 const IGNORED_PASSIVE_FIGHT_PROPS = new Set([
-  // Shield Strength is outside the current damage/stat model.
+  // TODO: Shield Strength is outside the current damage/stat model.
   "FIGHT_PROP_SHIELD_COST_MINUS_RATIO",
 ]);
 
@@ -65,17 +65,11 @@ function buildPassiveParams(rows: readonly RawEquipAffix[]): GeneratedWeaponPara
   return { properties, params };
 }
 
-function requiredText(hash: number, label: string): string {
-  const value = textMap[hash];
-  if (value === undefined) throw new Error(`Missing ${label} text map hash ${hash}`);
-  return value;
-}
-
 function buildWeaponText(name: string, rows: readonly RawEquipAffix[]): GeneratedWeaponText {
   if (rows.length === 0) return { name };
 
   const passiveNames = new Set(
-    rows.map((row) => requiredText(row.nameTextMapHash, "weapon passive name")),
+    rows.map((row) => textMap[row.nameTextMapHash]!),
   );
   if (passiveNames.size !== 1) {
     throw new Error(`Weapon "${name}" has inconsistent passive names across refinements`);
@@ -85,9 +79,7 @@ function buildWeaponText(name: string, rows: readonly RawEquipAffix[]): Generate
     name,
     passive: {
       name: passiveNames.values().next().value!,
-      descriptions: rows.map((row) =>
-        requiredText(row.descTextMapHash, "weapon passive description"),
-      ),
+      descriptions: rows.map((row) => textMap[row.descTextMapHash]!),
     },
   };
 }
