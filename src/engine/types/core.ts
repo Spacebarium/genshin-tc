@@ -1,4 +1,5 @@
 import type { DamageElement } from "@/engine/constants/elements";
+import type { CharacterKey } from "@/engine/sheets/generated-data";
 
 /**
  * Core type model for the genshin-tc calculation engine.
@@ -461,6 +462,7 @@ export type CharacterBuild = {
 };
 
 export type CharacterState = CharacterBuild & {
+  key: CharacterKey;
   /** Effects whose timing, recipient, and effect-level requirements are already resolved. */
   activeEffects: readonly ResolvedEffect[];
 };

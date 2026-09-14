@@ -35,6 +35,7 @@ import { calculateStandardDamage } from "./calculate-standard-damage";
     overrides: Partial<CharacterState["properties"]> = {},
   ): CharacterState {
     return {
+      key: "bennett",
       id,
       weaponType: "sword",
       characterGroups: [],

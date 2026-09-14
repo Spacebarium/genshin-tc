@@ -12,6 +12,7 @@ import { getReactionLevelMultiplier } from "./get-reaction-level-multiplier";
 
 function makeCharacter(): CharacterState {
   return {
+    key: "bennett",
     id: "attacker",
     weaponType: "sword",
     characterGroups: [],

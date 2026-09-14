@@ -36,6 +36,21 @@ function makeContext(
 }
 
 describe("StatResolver", () => {
+  it("matches runtime characters by scenario key rather than build ID", () => {
+    const live = {
+      ...makeCharacter("live-build", { baseAtk: 200 }),
+      key: "bennett" as const,
+      activeEffects: [],
+    };
+    const detached = {
+      ...makeCharacter("detached-build", { baseAtk: 100 }),
+      key: "bennett" as const,
+      activeEffects: [],
+    };
+
+    expect(createStatResolver({ party: [live] }, detached).read(detached, "baseAtk")).toBe(200);
+  });
+
   it("separates ordinary and extra modifiers without creating separate stats", () => {
     const character = makeCharacter("attacker", { baseAtk: 100, flatAtk: 20 });
     const activeEffects = [

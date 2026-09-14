@@ -320,7 +320,7 @@ describe("scenario effect availability", () => {
       ],
     });
 
-    expect(resolveActiveEffectPeriodsAt(testScenario, 5)).toEqual([bennett]);
+    expect(resolveActiveEffectPeriodsAt(testScenario, 5)).toEqual([["bennett", bennett]]);
     expect(resolveActiveEffectPeriodsAt(testScenario, 1)).toEqual([]);
     expect(activeEffectsFor(testScenario, 5, "xiangling")).toHaveLength(1);
     expect(activeEffectsFor(testScenario, 5, "bennett")).toEqual([]);

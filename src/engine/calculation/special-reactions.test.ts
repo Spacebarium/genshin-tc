@@ -38,6 +38,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
 
   function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): CharacterState {
     return {
+      key: "bennett",
       id: "attacker",
       weaponType: "sword",
       characterGroups: [],
@@ -495,6 +496,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
 
   function makeCharacter(overrides: Partial<CharacterState["properties"]> = {}): CharacterState {
     return {
+      key: "bennett",
       id: "attacker",
       weaponType: "sword",
       characterGroups: [],
@@ -877,6 +879,7 @@ import { aggregateIndirectSpecialReactionDamage } from "./aggregate-indirect-spe
     overrides: Partial<CharacterState["properties"]> = {},
   ): CharacterState {
     return {
+      key: "bennett",
       id,
       weaponType: "sword",
       characterGroups: [],

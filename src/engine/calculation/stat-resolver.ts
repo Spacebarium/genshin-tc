@@ -16,11 +16,17 @@ export type { StatResolver } from "@/engine/types/core";
 
 type ReadMode = "total" | "non-extra";
 
-function findCharacterInState(
+function resolveCharacterInContext(
   context: StatResolutionContext,
   character: CharacterState,
 ): CharacterState {
-  return context.party.find((partyMember) => partyMember.id === character.id) ?? character;
+  const resolved = context.party.find((partyMember) => partyMember.key === character.key);
+
+  if (!resolved) {
+    throw new Error(`Character "${character.key}" was not found in stat resolution context`);
+  }
+
+  return resolved;
 }
 
 function resolveStatModifiersWithResolver(
@@ -78,8 +84,8 @@ export function resolveStatModifiers(
   stat: CharacterPropertyKey,
   damageOwner: CharacterState = recipient,
 ): ResolvedContribution[] {
-  const recipientInState = findCharacterInState(context, recipient);
-  const damageOwnerInState = findCharacterInState(context, damageOwner);
+  const recipientInState = resolveCharacterInContext(context, recipient);
+  const damageOwnerInState = resolveCharacterInContext(context, damageOwner);
 
   const statResolver = createStatResolver(context, damageOwnerInState);
 
@@ -96,14 +102,14 @@ export function createStatResolver(
   context: StatResolutionContext,
   damageOwner: CharacterState,
 ): StatResolver {
-  const damageOwnerInState = findCharacterInState(context, damageOwner);
+  const damageOwnerInState = resolveCharacterInContext(context, damageOwner);
 
   function resolveStatComponent(
     character: CharacterState,
     stat: CharacterPropertyKey,
     mode: ReadMode,
   ): number {
-    const characterInState = findCharacterInState(context, character);
+    const characterInState = resolveCharacterInContext(context, character);
 
     const modifiers = resolveStatModifiersWithResolver(
       characterInState,

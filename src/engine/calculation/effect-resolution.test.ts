@@ -8,7 +8,6 @@ import type {
   Contribution,
   InputState,
   EvaluationContext,
-  CharacterBuild,
 } from "@/engine/types/core";
 import { resolveEffectContributions as resolveEffectContributionsExplicit } from "./resolve-effect-contributions";
 import { createStatResolver } from "./stat-resolver";
@@ -42,7 +41,9 @@ import { createStatResolver } from "./stat-resolver";
     baseDamageScalings: [],
   };
 
-  function makeEvaluation(attacker: CharacterBuild = makeCharacter("attacker")): EvaluationContext {
+  function makeEvaluation(
+    attacker: ReturnType<typeof makeCharacter> = makeCharacter("attacker"),
+  ): EvaluationContext {
     return {
       party: [{ ...attacker, activeEffects: [] }],
       instance: {

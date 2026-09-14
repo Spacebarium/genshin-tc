@@ -8,7 +8,6 @@ import type { DamageElement } from "@/engine/constants/elements";
 import type {
   AttackDamageInstance,
   AttackEvaluationContext,
-  CharacterBuild,
   CharacterState,
   ElementOverride,
   ResolvedEffect,
@@ -17,12 +16,12 @@ import type {
   StatResolver,
   TransformativeReactionDamageInstance,
 } from "@/engine/types/core";
+import { typedEntries } from "@/util/typed-entries";
 
 import type {
   EffectPeriod,
   Hit,
   Scenario,
-  ScenarioCharacter,
   TransformativeReactionHit,
   IndirectSpecialReactionHit,
 } from "./types";
@@ -38,33 +37,7 @@ export type ResolvedScenarioState = {
   characters: Partial<Record<CharacterKey, CharacterState>>;
 };
 
-type ScopedEffectPeriod = {
-  period: EffectPeriod;
-  owner?: CharacterKey;
-};
-
-/**
- * Iterates scenario characters as `[owner, character]` entries.
- *
- * Owner-aware logic needs the owning `CharacterKey`. Value-only or key-only
- * callers should use `Object.values`/`Object.keys` on `scenario.characters`
- * directly instead of destructuring entries and discarding half of each pair.
- */
-function scenarioCharacterEntries(
-  scenario: Scenario,
-): readonly [CharacterKey, ScenarioCharacter][] {
-  return Object.entries(scenario.characters) as [CharacterKey, ScenarioCharacter][];
-}
-
-export function getScenarioCharacter(scenario: Scenario, key: CharacterKey): ScenarioCharacter {
-  const character = scenario.characters[key];
-
-  if (!character) {
-    throw new Error(`Character "${key}" was not found in scenario`);
-  }
-
-  return character;
-}
+export type ScopedEffectPeriod = readonly [owner: CharacterKey | undefined, period: EffectPeriod];
 
 function getCharacterState(state: ResolvedScenarioState, key: CharacterKey): CharacterState {
   const character = state.characters[key];
@@ -76,20 +49,16 @@ function getCharacterState(state: ResolvedScenarioState, key: CharacterKey): Cha
   return character;
 }
 
-function ownerBuild(scenario: Scenario, owner: CharacterKey | undefined): CharacterBuild | undefined {
-  return owner === undefined ? undefined : getScenarioCharacter(scenario, owner).build;
-}
-
 function toParty(state: ResolvedScenarioState): readonly CharacterState[] {
   return Object.values(state.characters);
 }
 
 function allEffectPeriods(scenario: Scenario): readonly ScopedEffectPeriod[] {
   return [
-    ...scenarioCharacterEntries(scenario).flatMap(([owner, character]) =>
-      character.effects.map((period) => ({ period, owner })),
+    ...typedEntries(scenario.characters).flatMap(([owner, character]) =>
+      character.effects.map((period) => [owner, period] as const),
     ),
-    ...scenario.globalEffects.map((period) => ({ period })),
+    ...scenario.globalEffects.map((period) => [undefined, period] as const),
   ];
 }
 
@@ -100,18 +69,18 @@ function isActive(period: EffectPeriod, time: number): boolean {
 export function resolveActiveEffectPeriodsAt(
   scenario: Scenario,
   time: number,
-): readonly EffectPeriod[] {
+): readonly ScopedEffectPeriod[] {
   return allEffectPeriods(scenario)
-    .filter(({ period }) => isActive(period, time))
-    .filter(({ period, owner }) =>
-      meetsConstellationRequirement(period.definition.minConstellation, ownerBuild(scenario, owner)),
-    )
-    .map(({ period }) => period);
+    .filter(([, period]) => isActive(period, time))
+    .filter(([owner, period]) =>
+      meetsConstellationRequirement(
+        period.definition.minConstellation,
+        owner === undefined ? undefined : scenario.characters[owner]?.build,
+      ),
+    );
 }
 
 export function resolveOnFieldCharacterAt(scenario: Scenario, time: number): CharacterKey {
-  validateScenario(scenario);
-
   if (!(time >= 0 && time < scenario.duration)) {
     throw new Error(`On-field query time ${time} is outside scenario duration`);
   }
@@ -126,17 +95,6 @@ function onFieldCharacterAt(scenario: Scenario, at: number): CharacterKey {
   }
 
   throw new Error(`No on-field character was found at ${at}`);
-}
-
-function toResolvedEffect(
-  period: EffectPeriod,
-  effectOwner: CharacterState | undefined,
-): ResolvedEffect {
-  return {
-    definition: period.definition,
-    inputs: period.inputs,
-    effectOwner,
-  };
 }
 
 function appliesToRecipient(
@@ -160,9 +118,7 @@ function appliesToRecipient(
           `${effectRecipient} effect period "${period.id}" requires a character owner`,
         );
       }
-      return effectRecipient === "owner"
-        ? ownerKey === recipientKey
-        : ownerKey !== recipientKey;
+      return effectRecipient === "owner" ? ownerKey === recipientKey : ownerKey !== recipientKey;
     }
   }
 }
@@ -192,7 +148,10 @@ function receivesEffect(
   at: number,
 ): boolean {
   if (
-    !meetsConstellationRequirement(period.definition.minConstellation, ownerBuild(scenario, ownerKey))
+    !meetsConstellationRequirement(
+      period.definition.minConstellation,
+      ownerKey === undefined ? undefined : scenario.characters[ownerKey]?.build,
+    )
   ) {
     return false;
   }
@@ -235,14 +194,14 @@ function resolveActiveElementOverrides(
 ): readonly ActiveElementOverride[] {
   const active: ActiveElementOverride[] = [];
 
-  for (const { period, owner: effectOwnerKey } of allEffectPeriods(scenario)) {
+  for (const [effectOwnerKey, period] of allEffectPeriods(scenario)) {
     if (!receivesEffect(scenario, period, effectOwnerKey, hitOwnerKey, hit.at)) continue;
     const override = period.definition.elementOverride;
     if (override === undefined) continue;
     if (
       !meetsConstellationRequirement(
         override.minConstellation,
-        ownerBuild(scenario, effectOwnerKey),
+        effectOwnerKey === undefined ? undefined : scenario.characters[effectOwnerKey]?.build,
       )
     ) {
       continue;
@@ -282,10 +241,9 @@ export type ResolvedAttackElement = {
 export function resolveAttackElement(
   scenario: Scenario,
   hit: Hit,
-  hitOwnerKey: CharacterKey,
   owner: CharacterState,
 ): ResolvedAttackElement {
-  const overrides = resolveActiveElementOverrides(scenario, hit, hitOwnerKey, owner);
+  const overrides = resolveActiveElementOverrides(scenario, hit, owner.key, owner);
   const forced = overrides.filter(({ nonOverridable }) => nonOverridable);
   const forcedElements = [...new Set(forced.map(({ element }) => element))];
   if (forcedElements.length > 1) {
@@ -316,16 +274,14 @@ export function resolveAttackElement(
  * Resolves the full scenario state at a timestamp into a keyed party whose
  * members carry their own resolved active effects.
  */
-export function resolveScenarioStateAt(
-  scenario: Scenario,
-  time: number,
-): ResolvedScenarioState {
+export function resolveScenarioStateAt(scenario: Scenario, time: number): ResolvedScenarioState {
   const characters: Partial<Record<CharacterKey, CharacterState>> = {};
 
   // Build every member first so effect owners can reference the same objects.
-  for (const [key, character] of scenarioCharacterEntries(scenario)) {
+  for (const [key, character] of typedEntries(scenario.characters)) {
     characters[key] = {
       ...character.build,
+      key,
       activeEffects: [],
     };
   }
@@ -336,12 +292,14 @@ export function resolveScenarioStateAt(
     const recipient = characters[recipientKey]!;
     const activeEffects: ResolvedEffect[] = [];
 
-    for (const { period, owner } of scopedEffects) {
+    for (const [owner, period] of scopedEffects) {
       if (!receivesEffect(scenario, period, owner, recipientKey, time)) continue;
 
-      activeEffects.push(
-        toResolvedEffect(period, owner === undefined ? undefined : characters[owner]),
-      );
+      activeEffects.push({
+        definition: period.definition,
+        inputs: period.inputs,
+        effectOwner: owner === undefined ? undefined : characters[owner],
+      });
     }
 
     recipient.activeEffects = activeEffects;
@@ -405,8 +363,7 @@ function validateTimelineBounds(scenario: Scenario): void {
   for (const proc of scenario.specialReactionProcs) {
     assertTimeInDuration(`Special reaction proc "${proc.id}"`, proc.at);
   }
-  for (const effect of allEffectPeriods(scenario)) {
-    const period = effect.period;
+  for (const [, period] of allEffectPeriods(scenario)) {
     if (!(period.startsAt >= 0)) {
       throw new Error(`Effect period "${period.id}" starts before scenario time 0`);
     }
@@ -423,7 +380,7 @@ function validateScenario(scenario: Scenario): void {
   const characters = Object.values(scenario.characters);
   const allHits = characters.flatMap((character) => character.hits);
   const allTransformative = characters.flatMap((character) => character.transformativeReactions);
-  const allPeriods = allEffectPeriods(scenario).map(({ period }) => period);
+  const allPeriods = allEffectPeriods(scenario).map(([, period]) => period);
 
   if (characters.length > 4) {
     throw new Error("Scenario may contain at most 4 characters");
@@ -461,7 +418,7 @@ export function calculateScenario(scenario: Scenario) {
   function calculateHit(ownerKey: CharacterKey, hit: Hit) {
     const hitState = cachedStateAt(hit.at);
     const owner = getCharacterState(hitState, ownerKey);
-    const { element, override } = resolveAttackElement(scenario, hit, ownerKey, owner);
+    const { element, override } = resolveAttackElement(scenario, hit, owner);
 
     const instance: AttackDamageInstance = {
       type: "attack",
@@ -495,14 +452,12 @@ export function calculateScenario(scenario: Scenario) {
     let attackStatResolver = snapshotResolverCache.get(snapshotCacheKey);
 
     if (!attackStatResolver) {
-      const snapshot = getScenarioCharacter(scenario, ownerKey).snapshots.find(
+      const snapshot = scenario.characters[ownerKey]?.snapshots.find(
         (candidate) => candidate.id === hit.snapshotId,
       );
 
       if (!snapshot) {
-        throw new Error(
-          `Snapshot "${hit.snapshotId}" was not found for character "${ownerKey}"`,
-        );
+        throw new Error(`Snapshot "${hit.snapshotId}" was not found for character "${ownerKey}"`);
       }
 
       const snapshotState = cachedStateAt(snapshot.at);
@@ -517,7 +472,10 @@ export function calculateScenario(scenario: Scenario) {
     return attackStatResolver;
   }
 
-  function calculateTransformativeReaction(ownerKey: CharacterKey, reaction: TransformativeReactionHit) {
+  function calculateTransformativeReaction(
+    ownerKey: CharacterKey,
+    reaction: TransformativeReactionHit,
+  ) {
     const state = cachedStateAt(reaction.at);
 
     const instance: TransformativeReactionDamageInstance = {
@@ -564,12 +522,9 @@ export function calculateScenario(scenario: Scenario) {
     string,
     ReturnType<typeof calculateTransformativeReaction>
   > = {};
-  const specialReactionProcs: Record<
-    string,
-    ReturnType<typeof calculateSpecialReactionProc>
-  > = {};
+  const specialReactionProcs: Record<string, ReturnType<typeof calculateSpecialReactionProc>> = {};
 
-  for (const [ownerKey, character] of scenarioCharacterEntries(scenario)) {
+  for (const [ownerKey, character] of typedEntries(scenario.characters)) {
     for (const hit of character.hits) {
       hits[hit.id] = calculateHit(ownerKey, hit);
     }

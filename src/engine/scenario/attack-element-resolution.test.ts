@@ -113,13 +113,13 @@ function resolve(
   ownerWeaponType: WeaponType = "sword",
   providerKey: CharacterKey = PROVIDER_KEY,
 ) {
-  const { scenario, hit, state, ownerKey } = setup(effects, {
+  const { scenario, hit, state } = setup(effects, {
     selection,
     providerConstellation,
     ownerWeaponType,
     providerKey,
   });
-  return resolveAttackElement(scenario, hit, ownerKey, state).element;
+  return resolveAttackElement(scenario, hit, state).element;
 }
 
 function resolveFull(
@@ -129,13 +129,13 @@ function resolveFull(
   ownerWeaponType: WeaponType = "sword",
   providerKey: CharacterKey = PROVIDER_KEY,
 ) {
-  const { scenario, hit, state, ownerKey } = setup(effects, {
+  const { scenario, hit, state } = setup(effects, {
     selection,
     providerConstellation,
     ownerWeaponType,
     providerKey,
   });
-  return resolveAttackElement(scenario, hit, ownerKey, state);
+  return resolveAttackElement(scenario, hit, state);
 }
 
 describe("scenario attack element resolution", () => {

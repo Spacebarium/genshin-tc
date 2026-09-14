@@ -34,6 +34,7 @@ import { calculateTransformativeReactionDamage } from "./calculate-transformativ
     overrides: Partial<CharacterState["properties"]> = {},
   ): CharacterState {
     return {
+      key: "bennett",
       id,
       weaponType: "sword",
       characterGroups: [],

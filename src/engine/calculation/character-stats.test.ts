@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type {
   CharacterPropertyKey,
   CharacterStatKey,
-  CharacterBuild,
+  CharacterState,
   AttackCategory,
   AttackDefinition,
   EvaluationContext,
@@ -20,41 +20,44 @@ import { createStatResolver } from "./stat-resolver";
 {
   function makeState(
     properties: Partial<Record<CharacterPropertyKey, number>> = {},
-  ): CharacterBuild {
-    return makeCharacter("test", {
-      baseHp: 10_000,
-      flatHp: 0,
-      hpPercent: 0,
+  ): CharacterState {
+    return {
+      ...makeCharacter("test", {
+        baseHp: 10_000,
+        flatHp: 0,
+        hpPercent: 0,
 
-      baseAtk: 900,
-      flatAtk: 300,
-      atkPercent: 0.5,
+        baseAtk: 900,
+        flatAtk: 300,
+        atkPercent: 0.5,
 
-      baseDef: 700,
-      flatDef: 0,
-      defPercent: 0,
+        baseDef: 700,
+        flatDef: 0,
+        defPercent: 0,
 
-      em: 0,
-      critRate: 0.05,
-      critDamage: 0.5,
-      energyRecharge: 1,
-      healingBonus: 0,
+        em: 0,
+        critRate: 0.05,
+        critDamage: 0.5,
+        energyRecharge: 1,
+        healingBonus: 0,
 
-      commonDamageBonus: 0,
-      physicalDamageBonus: 0,
-      anemoDamageBonus: 0,
-      cryoDamageBonus: 0,
-      dendroDamageBonus: 0,
-      electroDamageBonus: 0,
-      geoDamageBonus: 0,
-      hydroDamageBonus: 0,
-      pyroDamageBonus: 0,
+        commonDamageBonus: 0,
+        physicalDamageBonus: 0,
+        anemoDamageBonus: 0,
+        cryoDamageBonus: 0,
+        dendroDamageBonus: 0,
+        electroDamageBonus: 0,
+        geoDamageBonus: 0,
+        hydroDamageBonus: 0,
+        pyroDamageBonus: 0,
 
-      ...properties,
-    });
+        ...properties,
+      }),
+      activeEffects: [],
+    };
   }
 
-  function readCharacterStat(character: CharacterBuild, stat: CharacterStatKey): number {
+  function readCharacterStat(character: CharacterState, stat: CharacterStatKey): number {
     const owner = { ...character, activeEffects: [] };
     const evaluation = {
       party: [owner],

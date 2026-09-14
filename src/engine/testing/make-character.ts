@@ -1,11 +1,14 @@
 import type { CharacterBuild, CharacterPropertyKey } from "@/engine/types/core";
+import type { CharacterKey } from "@/engine/sheets/generated-data";
 
 export function makeCharacter(
   id?: string,
   properties: Partial<Record<CharacterPropertyKey, number>> = {},
-): CharacterBuild {
+): CharacterBuild & { key: CharacterKey } {
+  const resolvedId = id ?? "test";
   return {
-    id: id ?? "test",
+    id: resolvedId,
+    key: resolvedId as CharacterKey,
     weaponType: "sword",
     characterGroups: [],
     level: 90,
