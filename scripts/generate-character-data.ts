@@ -22,6 +22,8 @@ import {
 import { readJson } from "./datamine/utils";
 import { loadTextMap } from "./load-text-map";
 
+const INHERENT_EM_KEY = "AOBCHLDFLOD";
+
 type RawCharacter = CharacterIdentity & {
   avatarPromoteId: number;
   weaponType: string;
@@ -32,7 +34,7 @@ type RawCharacter = CharacterIdentity & {
   critical: number;
   criticalHurt: number;
   chargeEfficiency: number;
-  elementMastery?: number;
+  [INHERENT_EM_KEY]?: number;
   propGrowCurves: { type: string; growCurve: string }[];
 };
 
@@ -114,7 +116,7 @@ function generateCharacterData(
       critRate: character.critical,
       critDamage: character.criticalHurt,
       energyRecharge: character.chargeEfficiency,
-      em: character.elementMastery ?? 0,
+      em: character[INHERENT_EM_KEY] ?? 0,
     },
     ascensions: characterPromotions.map((promotion, index) => {
       const ascensionProp = promotion.addProps[3];

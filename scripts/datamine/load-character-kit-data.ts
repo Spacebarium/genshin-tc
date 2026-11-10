@@ -1,8 +1,10 @@
 import { transposeLevelledParams, trimParams } from "./params";
 import { readJson } from "./utils";
 
-const INHERENT_PROUD_SKILL_OPENS_KEY = "FDCALBEEAOM";
-const SPECIAL_PROUD_SKILL_OPENS_KEY = "MONOHPPNDHN";
+// ordinary passive talents: ascension/utility passives available at A0
+const INHERENT_PROUD_SKILL_OPENS_KEY = "inherentProudSkillOpens";
+// extra passive talents with special unlock conditions, typically quests (Traveler, Witch's Eve Rite, Witch's Revelation)
+const SPECIAL_PROUD_SKILL_OPENS_KEY = "LHFOOPMJHBN";
 
 export type RawSkillDepot = {
   id: number;
@@ -95,11 +97,14 @@ export function getSkillParams(datamine: CharacterKitDatamine, skillId: number):
   const skill = datamine.skills.get(skillId);
 
   if (!skill) {
-    throw new Error(`Missing skill ${skillId}`);
+    throw new Error(`Missing AvatarSkillExcelConfigData.json[id=${skillId}]`);
   }
 
   if (!skill.proudSkillGroupId) {
-    throw new Error(`Skill ${skillId} has no proudSkillGroupId`);
+    throw new Error(
+      `AvatarSkillExcelConfigData.json[id=${skillId}] has no proudSkillGroupId; ` +
+        "cannot read its parameter rows from ProudSkillExcelConfigData.json",
+    );
   }
 
   const rows = datamine.proudSkillsByGroup.get(skill.proudSkillGroupId) ?? [];

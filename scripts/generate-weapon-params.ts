@@ -68,9 +68,7 @@ function buildPassiveParams(rows: readonly RawEquipAffix[]): GeneratedWeaponPara
 function buildWeaponText(name: string, rows: readonly RawEquipAffix[]): GeneratedWeaponText {
   if (rows.length === 0) return { name };
 
-  const passiveNames = new Set(
-    rows.map((row) => textMap[row.nameTextMapHash]!),
-  );
+  const passiveNames = new Set(rows.map((row) => textMap[row.nameTextMapHash]!));
   if (passiveNames.size !== 1) {
     throw new Error(`Weapon "${name}" has inconsistent passive names across refinements`);
   }

@@ -44,7 +44,10 @@ function buildParams(
 ): GeneratedCharacterParams {
   const normalId = depot.skills[0];
   const skillId = depot.skills[1];
-  const sprintId = depot.skills[2] || undefined;
+  // if have proudSkillGroupId == alt sprint (for now at least)
+  const sprintId = datamine.skills.get(depot.skills[2])?.proudSkillGroupId
+    ? depot.skills[2]
+    : undefined;
   const passiveIds = getInherentProudSkillGroupIds(depot);
   const specialPassiveIds = getSpecialProudSkillGroupIds(depot);
   if (specialPassiveIds.length > 1) {
@@ -166,12 +169,21 @@ function validateCharacterText(
 
 const artifacts = getCharacterGenerationEntries(rawCharacters, textMap).map(
   ({ key, character, depotId }) => {
-    const depot = kitDatamine.skillDepots.get(depotId);
-    if (!depot) throw new Error(`Missing skill depot ${depotId} for ${key}`);
-    const params = buildParams(kitDatamine, depot);
-    const text = buildCharacterText(character, depot, params);
-    validateCharacterText(key, params, text);
-    return { key, params, text };
+    try {
+      const depot = kitDatamine.skillDepots.get(depotId);
+      if (!depot) throw new Error(`Missing AvatarSkillDepotExcelConfigData.json[id=${depotId}]`);
+      const params = buildParams(kitDatamine, depot);
+      const text = buildCharacterText(character, depot, params);
+      validateCharacterText(key, params, text);
+      return { key, params, text };
+    } catch (cause) {
+      throw new Error(
+        `Failed to generate ${textMap[character.nameTextMapHash] ?? key} (${key}; avatar ${
+          character.id
+        }; skill depot ${depotId}): ${cause instanceof Error ? cause.message : String(cause)}`,
+        { cause },
+      );
+    }
   },
 );
 
