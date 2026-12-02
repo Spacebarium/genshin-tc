@@ -19,8 +19,9 @@
     "data:generate-weapon": "pnpm data:generate-weapon-data && pnpm data:generate-weapon-params",
     "data:generate-weapon-data": "tsx --tsconfig tsconfig.node.json scripts/generate-weapon-data.ts",
     "data:generate-weapon-params": "tsx --tsconfig tsconfig.node.json scripts/generate-weapon-params.ts",
+    "data:generate-artifact": "tsx --tsconfig tsconfig.node.json scripts/generate-artifact-sets.ts",
     "data:generate-reaction-level": "tsx --tsconfig tsconfig.node.json scripts/generate-reaction-level-multiplier.ts",
-    "data:update": "pnpm data:fetch && pnpm data:generate-char && pnpm data:generate-weapon",
+    "data:update": "pnpm data:fetch && pnpm data:generate-char && pnpm data:generate-weapon && pnpm data:generate-artifact",
     "test:char": "tsx --tsconfig tsconfig.node.json scripts/test-character.ts",
     "sheet": "tsx --tsconfig tsconfig.node.json scripts/print-sheet.ts"
   },

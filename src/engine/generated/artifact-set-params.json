@@ -1,0 +1,380 @@
+{
+  "resolutionOfSojourner": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": []},
+      "4": {"properties": {}, "params": [0.3]}
+    }
+  },
+  "braveHeart": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": []},
+      "4": {"properties": {}, "params": [0.3, 0.5]}
+    }
+  },
+  "defendersWill": {
+    "bonuses": {
+      "2": {"properties": {"defPercent": 0.3}, "params": []},
+      "4": {"properties": {}, "params": [0.3]}
+    }
+  },
+  "tinyMiracle": {
+    "bonuses": {
+      "2": {"properties": {}, "params": [0.2]},
+      "4": {"properties": {}, "params": [0.3, 10, 10]}
+    }
+  },
+  "berserker": {
+    "bonuses": {
+      "2": {"properties": {"critRate": 0.12}, "params": []},
+      "4": {"properties": {}, "params": [0.24, 0.7]}
+    }
+  },
+  "martialArtist": {
+    "bonuses": {
+      "2": {"properties": {}, "params": [0.15]},
+      "4": {"properties": {}, "params": [8, 1, 0.25]}
+    }
+  },
+  "instructor": {
+    "bonuses": {
+      "2": {"properties": {"em": 80}, "params": []},
+      "4": {"properties": {}, "params": [8, 120]}
+    }
+  },
+  "gambler": {
+    "bonuses": {
+      "2": {"properties": {}, "params": [0.2]},
+      "4": {"properties": {}, "params": [15, 1]}
+    }
+  },
+  "theExile": {
+    "bonuses": {
+      "2": {"properties": {"energyRecharge": 0.2}, "params": []},
+      "4": {"properties": {}, "params": [2, 6]}
+    }
+  },
+  "adventurer": {
+    "bonuses": {
+      "2": {"properties": {"flatHp": 1000}, "params": []},
+      "4": {"properties": {}, "params": [5, 1, 0.06]}
+    }
+  },
+  "luckyDog": {
+    "bonuses": {
+      "2": {"properties": {"flatDef": 100}, "params": []},
+      "4": {"properties": {}, "params": [300]}
+    }
+  },
+  "scholar": {
+    "bonuses": {
+      "2": {"properties": {"energyRecharge": 0.2}, "params": []},
+      "4": {"properties": {}, "params": [3]}
+    }
+  },
+  "travelingDoctor": {
+    "bonuses": {
+      "2": {
+        "properties": {},
+        "unsupportedProperties": {"FIGHT_PROP_HEALED_ADD": 0.2},
+        "params": []
+      },
+      "4": {"properties": {}, "params": [0.2]}
+    }
+  },
+  "blizzardStrayer": {
+    "bonuses": {
+      "2": {"properties": {"cryoDamageBonus": 0.15}, "params": []},
+      "4": {"properties": {}, "params": [0.2, 0.2]}
+    }
+  },
+  "thundersoother": {
+    "bonuses": {
+      "2": {
+        "properties": {},
+        "unsupportedProperties": {"FIGHT_PROP_ELEC_SUB_HURT": 0.4},
+        "params": []
+      },
+      "4": {"properties": {}, "params": [0.35]}
+    }
+  },
+  "lavawalker": {
+    "bonuses": {
+      "2": {
+        "properties": {},
+        "unsupportedProperties": {"FIGHT_PROP_FIRE_SUB_HURT": 0.4},
+        "params": []
+      },
+      "4": {"properties": {}, "params": [0.35]}
+    }
+  },
+  "maidenBeloved": {
+    "bonuses": {
+      "2": {"properties": {"healingBonus": 0.15}, "params": []},
+      "4": {"properties": {}, "params": [0.2, 10]}
+    }
+  },
+  "gladiatorsFinale": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": []},
+      "4": {"properties": {}, "params": [0.35]}
+    }
+  },
+  "viridescentVenerer": {
+    "bonuses": {
+      "2": {"properties": {"anemoDamageBonus": 0.15}, "params": []},
+      "4": {"properties": {}, "params": [0.6, 0.4, 10, 0.2]}
+    }
+  },
+  "wanderersTroupe": {
+    "bonuses": {
+      "2": {"properties": {"em": 80}, "params": []},
+      "4": {"properties": {}, "params": [0.35]}
+    }
+  },
+  "thunderingFury": {
+    "bonuses": {
+      "2": {"properties": {"electroDamageBonus": 0.15}, "params": []},
+      "4": {"properties": {}, "params": [0.4, 0.8, 0.2, 0.2]}
+    }
+  },
+  "crimsonWitchOfFlames": {
+    "bonuses": {
+      "2": {"properties": {"pyroDamageBonus": 0.15}, "params": []},
+      "4": {"properties": {}, "params": [0.4, 0.15, 0.15, 0.5, 10]}
+    }
+  },
+  "noblesseOblige": {
+    "bonuses": {
+      "2": {"properties": {}, "params": [0.2]},
+      "4": {"properties": {}, "params": [0.2, 12]}
+    }
+  },
+  "bloodstainedChivalry": {
+    "bonuses": {
+      "2": {"properties": {"physicalDamageBonus": 0.25}, "params": []},
+      "4": {"properties": {}, "params": [10, 0.5, -5, 0.1]}
+    }
+  },
+  "prayersForIllumination": {
+    "bonuses": {"1": {"properties": {}, "params": [0.4]}}
+  },
+  "prayersForDestiny": {"bonuses": {"1": {"properties": {}, "params": [0.4]}}},
+  "prayersForWisdom": {"bonuses": {"1": {"properties": {}, "params": [0.4]}}},
+  "prayersToSpringtime": {
+    "bonuses": {"1": {"properties": {}, "params": [0.4]}}
+  },
+  "archaicPetra": {
+    "bonuses": {
+      "2": {"properties": {"geoDamageBonus": 0.15}, "params": []},
+      "4": {"properties": {}, "params": [0.35, 10]}
+    }
+  },
+  "retracingBolide": {
+    "bonuses": {
+      "2": {
+        "properties": {},
+        "unsupportedProperties": {"FIGHT_PROP_SHIELD_COST_MINUS_RATIO": 0.35},
+        "params": []
+      },
+      "4": {"properties": {}, "params": [0.4]}
+    }
+  },
+  "heartOfDepth": {
+    "bonuses": {
+      "2": {"properties": {"hydroDamageBonus": 0.15}, "params": []},
+      "4": {"properties": {}, "params": [0.3, 1, 15]}
+    }
+  },
+  "tenacityOfTheMillelith": {
+    "bonuses": {
+      "2": {"properties": {"hpPercent": 0.2}, "params": []},
+      "4": {"properties": {}, "params": [0.2, 0.3, 3, 0.5]}
+    }
+  },
+  "paleFlame": {
+    "bonuses": {
+      "2": {"properties": {"physicalDamageBonus": 0.25}, "params": []},
+      "4": {"properties": {}, "params": [0.09, 7, 0.3, 0.25]}
+    }
+  },
+  "shimenawasReminiscence": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": []},
+      "4": {"properties": {}, "params": [15, 0.5, 10]}
+    }
+  },
+  "emblemOfSeveredFate": {
+    "bonuses": {
+      "2": {"properties": {"energyRecharge": 0.2}, "params": []},
+      "4": {"properties": {}, "params": [0.25, 0.75]}
+    }
+  },
+  "huskOfOpulentDreams": {
+    "bonuses": {
+      "2": {"properties": {"defPercent": 0.3}, "params": [0.3]},
+      "4": {"properties": {}, "params": [0.3, 3, 0.06, 0.06, 6]}
+    }
+  },
+  "oceanHuedClam": {
+    "bonuses": {
+      "2": {"properties": {"healingBonus": 0.15}, "params": [0.15]},
+      "4": {"properties": {}, "params": [3, 0.9, 0, 3.5, 30000]}
+    }
+  },
+  "vermillionHereafter": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": [0.18]},
+      "4": {"properties": {}, "params": [16, 0.08, 0.1, 4, 0.8]}
+    }
+  },
+  "echoesOfAnOffering": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": [0.18]},
+      "4": {"properties": {}, "params": [0.36, 0.7, 0.05, 0.2, 0.2, 0.2]}
+    }
+  },
+  "deepwoodMemories": {
+    "bonuses": {
+      "2": {"properties": {"dendroDamageBonus": 0.15}, "params": [0.15]},
+      "4": {"properties": {}, "params": [0.3, 8]}
+    }
+  },
+  "gildedDreams": {
+    "bonuses": {
+      "2": {"properties": {"em": 80}, "params": [80]},
+      "4": {"properties": {}, "params": [0.14, 50, 8, 8]}
+    }
+  },
+  "desertPavilionChronicle": {
+    "bonuses": {
+      "2": {"properties": {"anemoDamageBonus": 0.15}, "params": [0.15]},
+      "4": {"properties": {}, "params": [0.1, 0.4, 15]}
+    }
+  },
+  "flowerOfParadiseLost": {
+    "bonuses": {
+      "2": {"properties": {"em": 80}, "params": []},
+      "4": {"properties": {}, "params": [0.4, 0.4, 0.4, 10, 4, 0.25, 1, 0.1]}
+    }
+  },
+  "nymphsDream": {
+    "bonuses": {
+      "2": {"properties": {"hydroDamageBonus": 0.15}, "params": [0.15]},
+      "4": {"properties": {}, "params": [8, 0.07, 0.16, 0.25, 0.04, 0.09, 0.15]}
+    }
+  },
+  "vourukashasGlow": {
+    "bonuses": {
+      "2": {"properties": {"hpPercent": 0.2}, "params": [0.2]},
+      "4": {"properties": {}, "params": [0.1, 0.8, 5, 5]}
+    }
+  },
+  "marechausseeHunter": {
+    "bonuses": {
+      "2": {"properties": {}, "params": [0.15]},
+      "4": {"properties": {}, "params": [0.12, 5, 3]}
+    }
+  },
+  "goldenTroupe": {
+    "bonuses": {
+      "2": {"properties": {}, "params": [0.2]},
+      "4": {"properties": {}, "params": [0.25, 1, 2]}
+    }
+  },
+  "songOfDaysPast": {
+    "bonuses": {
+      "2": {"properties": {"healingBonus": 0.15}, "params": []},
+      "4": {"properties": {}, "params": [6, 10, 5, 0.08, 15000]}
+    }
+  },
+  "nighttimeWhispersInTheEchoingWoods": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": []},
+      "4": {"properties": {}, "params": [10, 0.2, 1.5, 1]}
+    }
+  },
+  "fragmentOfHarmonicWhimsy": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": []},
+      "4": {"properties": {}, "params": [0.18, 6, 3]}
+    }
+  },
+  "unfinishedReverie": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": []},
+      "4": {"properties": {}, "params": [5, 0.1, 6, 1, 1, 3]}
+    }
+  },
+  "scrollOfTheHeroOfCinderCity": {
+    "bonuses": {
+      "2": {"properties": {}, "params": [6]},
+      "4": {"properties": {}, "params": [0.12, 15, 0.28, 20]}
+    }
+  },
+  "obsidianCodex": {
+    "bonuses": {
+      "2": {"properties": {}, "params": [0.15]},
+      "4": {"properties": {}, "params": [1, 0.4, 6, 1]}
+    }
+  },
+  "longNightsOath": {
+    "bonuses": {
+      "2": {"properties": {}, "params": [0.25]},
+      "4": {"properties": {}, "params": [1, 2, 2, 0.15, 6, 1, 5]}
+    }
+  },
+  "finaleOfTheDeepGalleries": {
+    "bonuses": {
+      "2": {"properties": {"cryoDamageBonus": 0.15}, "params": []},
+      "4": {"properties": {}, "params": [0.6, 0.6, 6]}
+    }
+  },
+  "nightOfTheSkysUnveiling": {
+    "bonuses": {
+      "2": {"properties": {"em": 80}, "params": []},
+      "4": {"properties": {}, "params": [4, 0.15, 0.3, 0.1]}
+    }
+  },
+  "silkenMoonsSerenade": {
+    "bonuses": {
+      "2": {"properties": {"energyRecharge": 0.2}, "params": []},
+      "4": {"properties": {}, "params": [8, 60, 120, 0.1]}
+    }
+  },
+  "aubadeOfMorningstarAndMoon": {
+    "bonuses": {
+      "2": {"properties": {"em": 80}, "params": []},
+      "4": {"properties": {}, "params": [0.2, 0.4, 3]}
+    }
+  },
+  "aDayCarvedFromRisingWinds": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": []},
+      "4": {"properties": {}, "params": [6, 0.25, 0.2]}
+    }
+  },
+  "celestialGift": {
+    "bonuses": {
+      "2": {"properties": {"energyRecharge": 0.2}, "params": []},
+      "4": {"properties": {}, "params": [0.2, 20, 0.4]}
+    }
+  },
+  "disenchantmentInDeepShadow": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": []},
+      "4": {"properties": {}, "params": [0.8, 0.16, 0.4]}
+    }
+  },
+  "scarletProof": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": [0.18]},
+      "4": {"properties": {}, "params": [0.16, 0.4, 10]}
+    }
+  },
+  "heartOfTheFurnace": {
+    "bonuses": {
+      "2": {"properties": {"atkPercent": 0.18}, "params": [0.18]},
+      "4": {"properties": {}, "params": [0.12, 0.5, 12]}
+    }
+  }
+}
